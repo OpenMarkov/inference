@@ -58,7 +58,7 @@ import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MPADType;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
-import org.openmarkov.inference.variableElimination.VariableEliminationScheme;
+import org.openmarkov.inference.variableElimination.VariableEliminationEssential;
 
 /**
  * Variable elimination algorithm for Bayesian networks and influence diagrams.
@@ -89,7 +89,7 @@ public class VEResolution extends Resolution {
 
     InferenceState inferenceState;
 
-    private VariableEliminationScheme variableEliminationCode = null;
+    private VariableEliminationEssential variableEliminationCode = null;
 
     /**
      * This type is used when invoking method 'performInference'. Purpose of the
@@ -310,18 +310,20 @@ public class VEResolution extends Resolution {
         EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
                 evidence.getVariables(),conditioningVariables,variablesToEliminate);
 
-        try {
+       try {
             variableEliminationCode =
-                    new VariableEliminationScheme(network,heuristic,evidence,variablesToEliminate);
+                    new VariableEliminationEssential(network,heuristic,variablesToEliminate);
+
         } catch (NotEvaluableNetworkException e) {
             e.printStackTrace();
         }
+
 
         List<Variable> orderOfDecisions = network.getPartialOrder().getAnAdmissibleOrderOfDecisions();
 
         if (variableEliminationCode != null) {
             try {
-                variableEliminationCode.performVariableEliminationScheme(new ArrayList<Variable>(),
+                variableEliminationCode.performVariableElimination(new ArrayList<Variable>(),
                         evidence,
                         conditioningVariables,
                         network, true, orderOfDecisions);
@@ -597,10 +599,10 @@ public class VEResolution extends Resolution {
         // Create heuristic instance
         EliminationHeuristic heuristic = heuristicFactory(markovNetworkInference, queryVariables,
                 evidence.getVariables(), conditioningVariables,variablesToEliminate);
-        VariableEliminationScheme variableEliminationScheme = null;
-        try {
+        VariableEliminationEssential variableEliminationScheme = null;
+       try {
             variableEliminationScheme =
-                    new VariableEliminationScheme(markovNetworkInference,heuristic,evidence,variablesToEliminate);
+                    new VariableEliminationEssential(markovNetworkInference,heuristic,variablesToEliminate);
         } catch (NotEvaluableNetworkException e) {
             e.printStackTrace();
         }
@@ -610,7 +612,7 @@ public class VEResolution extends Resolution {
         List<Variable> orderOfDecisions = markovNetworkInference.getPartialOrder().getAnAdmissibleOrderOfDecisions();
 
         if (variableEliminationScheme != null) {
-            variableEliminationScheme.performVariableEliminationScheme(queryVariables,
+            variableEliminationScheme.performVariableElimination(queryVariables,
                             evidence,
                             conditioningVariables,
                             markovNetworkInference, true, orderOfDecisions);
