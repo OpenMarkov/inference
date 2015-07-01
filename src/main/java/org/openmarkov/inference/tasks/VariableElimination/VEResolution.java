@@ -83,7 +83,7 @@ public class VEResolution extends Resolution {
 
     InferenceState inferenceState;
 
-    private VariableEliminationCore variableEliminationCode = null;
+    private VariableEliminationCore variableEliminationCore = null;
 
     /**
      * This type is used when invoking method 'performInference'. Purpose of the
@@ -192,7 +192,7 @@ public class VEResolution extends Resolution {
     }
 
     public Map<? extends Variable, ? extends Potential> getStrategy() {
-        return variableEliminationCode.getStrategy();
+        return variableEliminationCore.getStrategy();
     }
 
     public TablePotential getGlobalUtility() {
@@ -296,36 +296,33 @@ public class VEResolution extends Resolution {
         List<Variable> conditioningVariables = getConditioningVariables();
 
         // Build list of variables to eliminate
-        //List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
-        List<List<Variable>> variablesToEliminate = BasicOperations.calculatePartialOrder(probNet);
+        List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
+        List<List<Variable>> variablesToEliminate2 = BasicOperations.calculatePartialOrder(probNet);
         //TODO: eliminate the observable variables (DANs)
 
         // Create heuristic instance
-        EliminationHeuristic heuristic = null;
-        //heuristicFactory(network, new ArrayList<Variable>(),
-        //evidence.getVariables(),conditioningVariables,variablesToEliminate);
+        EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),evidence.getVariables(),conditioningVariables,variablesToEliminate);
 
-        // try {
-        variableEliminationCode = null;
-        //new VariableEliminationEssential(network,heuristic,variablesToEliminate);
-/*
+        try {
+            variableEliminationCore = new VariableEliminationCore(network,heuristic,variablesToEliminate2);
         } catch (NotEvaluableNetworkException e) {
             e.printStackTrace();
-        }*/
+        }
 
 
         //List<Variable> orderOfDecisions = network.getPartialOrder().getAnAdmissibleOrderOfDecisions();
         List<Variable> orderOfDecisions = BasicOperations.getAnAdmissibleOrderOfDecisions(network);
 
-        if (variableEliminationCode != null) {
-/*            try {
-                variableEliminationCode.performVariableElimination(new ArrayList<Variable>(),
+        if (variableEliminationCore != null) {
+           try {
+/*               variableEliminationCore.performVariableElimination(new ArrayList<Variable>(),
                         evidence,
                         conditioningVariables,
-                        network, true, orderOfDecisions);
-            } catch (IncompatibleEvidenceException e) {
-                e.printStackTrace();
-            }*/
+                        network, true, orderOfDecisions);*/
+               variableEliminationCore.performVariableElimination();
+            } catch (UnexpectedInferenceException e) {
+               e.printStackTrace();
+           }
         }
     }
 

@@ -6,11 +6,6 @@
 
 package org.openmarkov.inference.tasks;
 
-import junit.framework.Test;
-import junit.framework.TestSuite;
-
-import static org.junit.Assert.assertTrue;
-
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceResolutionTaskBNTest;
 import org.openmarkov.core.inference.tasks.Resolution;
@@ -21,23 +16,7 @@ import org.openmarkov.inference.tasks.VariableElimination.VEResolution;
 /**
  * Unit test for VEResolution.
  */
-public class VEResolutionTests extends InferenceResolutionTaskBNTest {
-
-    /**
-     * @return the suite of tests being tested
-     */
-    public static Test suite()
-    {
-        return new TestSuite( VEResolutionTests.class );
-    }
-
-    /**
-     * Rigourous Test :-)
-     */
-    public void testApp()
-    {
-        assertTrue( true );
-    }
+public class VEResolutionBNTests extends InferenceResolutionTaskBNTest {
 
     @Override
     public Resolution buildInferenceTask(ProbNet probNet) throws NotEvaluableNetworkException {
