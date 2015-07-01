@@ -1,6 +1,4 @@
-package org.openmarkov.inference.variableElimination;
-
-import static org.junit.Assert.*;
+package org.openmarkov.inference.tasks;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -12,15 +10,11 @@ import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.ParserException;
-import org.openmarkov.core.inference.InferenceAlgorithm;
-import org.openmarkov.core.inference.InferenceAlgorithmIDTest;
 import org.openmarkov.core.inference.InferenceResolutionTaskIDTest;
-import org.openmarkov.core.inference.tasks.Resolution;
 import org.openmarkov.core.inference.tasks.Task;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.factory.IDFactory;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.UniformPotential;
