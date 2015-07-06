@@ -458,7 +458,7 @@ public class VEResolution extends Resolution {
      *            <code>List<Variable></code>
      * @return <code>EliminationHeuristic</code>
      */
-    protected EliminationHeuristic heuristicFactory(MarkovDecisionNetwork markovNetworkInference,
+    protected EliminationHeuristic heuristicFactory(ProbNet markovNetworkInference,
                                                     List<Variable> queryVariables, List<Variable> evidenceVariables,
                                                     List<Variable> conditioningVariables, List<Variable> variablesToEliminate) {
 	/*PartialOrder partialOrder = markovNetworkInference.getPartialOrder();
@@ -527,7 +527,7 @@ public class VEResolution extends Resolution {
                                               List<Variable> queryVariables, EvidenceCase evidence)
             throws UnexpectedInferenceException, IncompatibleEvidenceException {
 
-        MarkovDecisionNetwork markovNetworkInference;
+        ProbNet markovNetworkInference;
         ProbNet prunedProbNet;
         List<TablePotential> projectedTablePotentials;
         TablePotential posteriorProbOrUtil;
@@ -574,7 +574,8 @@ public class VEResolution extends Resolution {
                     + e1.getMessage());
         }
 
-        markovNetworkInference = createMarkovDecisionNetwork(prunedProbNet,projectedTablePotentials); //,purpose
+        markovNetworkInference = prunedProbNet.getMarkovDecisionNetwork(projectedTablePotentials);
+//        		createMarkovDecisionNetwork(prunedProbNet,projectedTablePotentials); //,purpose
 
         // Conditioning variables
         List<Variable> conditioningVariables = getConditioningVariables();
@@ -664,7 +665,7 @@ public class VEResolution extends Resolution {
 
 
     protected TablePotential calculatePosteriorProbOrUtil(InferencePurpose purpose,
-                                                          MarkovDecisionNetwork markovNetworkInference,
+                                                          ProbNet markovNetworkInference,
                                                           List<Variable> queryVariables, List<Variable> orderOfDecisions, List<Variable> conditioningVariables)
             throws IncompatibleEvidenceException {
         TablePotential posteriorProbOrUtil = null;
