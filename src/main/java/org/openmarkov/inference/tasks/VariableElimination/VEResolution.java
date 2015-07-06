@@ -33,7 +33,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.MarkovDecisionNetwork;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.TemporalNetOperations;
@@ -284,14 +283,14 @@ public class VEResolution extends Resolution {
         }
 
         //8. Project the tables and build the Markov decision network.
-        MarkovDecisionNetwork markovNetworkInference = ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
+        ProbNet markovNetworkInference = ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
         //9. Invoke variable elimination; variables to eliminate: all in the Markov decision network except those in observable variables
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
         //TODO: should this step be moved to the core?
         completeStrategyWithUniformPoliciesIfNecessary();
     }
 
-    private void InvokeVariableEliminationCore(MarkovDecisionNetwork network, EvidenceCase evidence) {
+    private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence) {
         // Conditioning variables
         List<Variable> conditioningVariables = getConditioningVariables();
 
@@ -326,13 +325,13 @@ public class VEResolution extends Resolution {
         }
     }
 
-    private MarkovDecisionNetwork ProjectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence) {
-        MarkovDecisionNetwork markovNetworkInference = null;
+    private ProbNet ProjectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence) {
+        ProbNet markovNetworkInference = null;
         List<TablePotential> projectedTablePotentials;
         try {
             projectedTablePotentials = network.tableProjectPotentials(evidence);
-            markovNetworkInference = createMarkovDecisionNetwork(network,projectedTablePotentials); //,purpose
-        } catch (NonProjectablePotentialException | IncompatibleEvidenceException | WrongCriterionException | UnexpectedInferenceException e) {
+            markovNetworkInference = network.getMarkovDecisionNetwork(projectedTablePotentials); //,purpose
+        } catch (NonProjectablePotentialException | WrongCriterionException e) {
             e.printStackTrace();
         }
         return markovNetworkInference;
@@ -643,7 +642,7 @@ public class VEResolution extends Resolution {
      * @throws UnexpectedInferenceException
      * @throws IncompatibleEvidenceException
      */
-    protected MarkovDecisionNetwork createMarkovDecisionNetwork(
+    protected ProbNet createMarkovDecisionNetwork(
             ProbNet prunedProbNet,
             List<TablePotential> projectedTablePotentials) throws UnexpectedInferenceException, IncompatibleEvidenceException {
         /*protected MarkovDecisionNetwork createMarkovDecisionNetwork(
@@ -653,11 +652,9 @@ public class VEResolution extends Resolution {
         // Remove constant potentials
         Set<TablePotential> constantPotentials = removeConstantPotentials(projectedTablePotentials); //, purpose
 
-        MarkovDecisionNetwork markovNetworkInference;
         // Build equivalent Markov network with the TablePotentials obtained when projecting
         // the potentials of the ProbNet according to the evidence
-
-        markovNetworkInference = new MarkovDecisionNetwork(prunedProbNet, projectedTablePotentials);
+        ProbNet markovNetworkInference = ProbNet.getMarkovDecisionNetwork(projectedTablePotentials);
 
         markovNetworkInference.setConstantPotentials(constantPotentials);
         return markovNetworkInference;
