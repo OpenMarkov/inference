@@ -330,7 +330,7 @@ public class VEResolution extends Resolution {
         List<TablePotential> projectedTablePotentials;
         try {
             projectedTablePotentials = network.tableProjectPotentials(evidence);
-            markovNetworkInference = network.getMarkovDecisionNetwork(projectedTablePotentials); //,purpose
+            markovNetworkInference = ProbNet.getMarkovDecisionNetwork(projectedTablePotentials); //,purpose
         } catch (NonProjectablePotentialException | WrongCriterionException e) {
             e.printStackTrace();
         }
