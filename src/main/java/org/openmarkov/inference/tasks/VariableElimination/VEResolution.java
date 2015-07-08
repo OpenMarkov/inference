@@ -330,7 +330,7 @@ public class VEResolution extends Resolution {
         List<TablePotential> projectedTablePotentials;
         try {
             projectedTablePotentials = network.tableProjectPotentials(evidence);
-            markovNetworkInference = ProbNet.getMarkovDecisionNetwork(projectedTablePotentials); //,purpose
+            markovNetworkInference = network.getMarkovDecisionNetwork(projectedTablePotentials); //,purpose
         } catch (NonProjectablePotentialException | WrongCriterionException e) {
             e.printStackTrace();
         }
@@ -654,7 +654,7 @@ public class VEResolution extends Resolution {
 
         // Build equivalent Markov network with the TablePotentials obtained when projecting
         // the potentials of the ProbNet according to the evidence
-        ProbNet markovNetworkInference = ProbNet.getMarkovDecisionNetwork(projectedTablePotentials);
+        ProbNet markovNetworkInference = prunedProbNet.getMarkovDecisionNetwork(projectedTablePotentials);
 
         markovNetworkInference.setConstantPotentials(constantPotentials);
         return markovNetworkInference;

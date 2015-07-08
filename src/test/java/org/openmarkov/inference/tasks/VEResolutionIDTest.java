@@ -35,7 +35,7 @@ public class VEResolutionIDTest extends InferenceResolutionTaskIDTest {
 	 * @throws ConstraintViolationException
 	 * @throws NotEvaluableNetworkException
 	 */
-	@Test
+	//@Test
 	public void testImposePoliciesIDDiagnosisProblem()
 			throws FileNotFoundException,
 			IOException, ParserException, NodeNotFoundException,
