@@ -194,9 +194,9 @@ public class VEResolution extends Resolution {
         return variableEliminationCore.getStrategy();
     }
 
-    public TablePotential getGlobalUtility() {
-        //return variableEliminationCode.getGlobalUtility();
-        return this.globalUtility;
+    public TablePotential getGlobalUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
+        return variableEliminationCore.getGlobalUtility();
+//        return this.globalUtility;
     }
 
     @Override
