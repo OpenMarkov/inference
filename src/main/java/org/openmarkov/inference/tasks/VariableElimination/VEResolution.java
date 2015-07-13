@@ -194,25 +194,26 @@ public class VEResolution extends Resolution {
         return variableEliminationCore.getStrategy();
     }
 
-    public TablePotential getGlobalUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
+    public TablePotential getGlobalUtility() 
+    		throws IncompatibleEvidenceException, UnexpectedInferenceException {
         return variableEliminationCore.getGlobalUtility();
-//        return this.globalUtility;
     }
 
     @Override
-    public HashMap<Variable, TablePotential> getProbsAndUtilities() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
+    public Map<Variable, TablePotential> getProbsAndUtilities() 
+    		throws IncompatibleEvidenceException, UnexpectedInferenceException {
+    	return variableEliminationCore.getProbsAndUtilities();
     }
 
     @Override
-    public HashMap<Variable, TablePotential> getProbsAndUtilities(List<Variable> variablesOfInterest) throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
+    public Map<Variable, TablePotential> getProbsAndUtilities(List<Variable> variablesOfInterest) 
+    		throws IncompatibleEvidenceException, UnexpectedInferenceException {
+    	return variableEliminationCore.getProbsAndUtilities(variablesOfInterest);
     }
 
     public TablePotential getJointProbability(List<Variable> interestVariables)
             throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        //return variableEliminationCode.getJointProbability();
-        return null;
+        return variableEliminationCore.getJointProbability(interestVariables);
     }
 
     /**
