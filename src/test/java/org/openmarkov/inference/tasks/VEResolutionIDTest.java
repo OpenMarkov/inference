@@ -7,9 +7,11 @@ import java.util.List;
 
 import org.junit.Test;
 import org.openmarkov.core.exception.ConstraintViolationException;
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.ParserException;
+import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.InferenceResolutionTaskIDTest;
 import org.openmarkov.core.inference.tasks.Task;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -22,7 +24,7 @@ import org.openmarkov.inference.tasks.VariableElimination.VEResolution;
 
 public class VEResolutionIDTest extends InferenceResolutionTaskIDTest {
 	@Override
-	public Task buildInferenceTask(ProbNet probNet) throws NotEvaluableNetworkException {
+	public Task buildInferenceTask(ProbNet probNet) throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
 		return new VEResolution(probNet, new EvidenceCase());
 	}
 

@@ -222,8 +222,11 @@ public class VEResolution extends Resolution {
      *
      * @throws NotEvaluableNetworkException
      *             Constructor
+     * @throws UnexpectedInferenceException 
+     * @throws IncompatibleEvidenceException 
      */
-    public VEResolution(ProbNet network, EvidenceCase evidence) throws NotEvaluableNetworkException {
+    public VEResolution(ProbNet network, EvidenceCase evidence) 
+    		throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
         super(network);
         this.probNet = network.copy();
         this.pNESupport = this.probNet.getPNESupport();
@@ -755,14 +758,16 @@ public class VEResolution extends Resolution {
     /**
      * Every decision not belonging to conditioning variables and with null
      * policy needs a uniform policy to be assigned.
+     * @throws UnexpectedInferenceException 
+     * @throws IncompatibleEvidenceException 
      */
-    private void completeStrategyWithUniformPoliciesIfNecessary() {
+    private void completeStrategyWithUniformPoliciesIfNecessary() throws IncompatibleEvidenceException, UnexpectedInferenceException {
 
         List<Variable> decisionVariables = probNet.getVariables(NodeType.DECISION);
         List<Variable> conditioningVariables = this.getConditioningVariables();
         for (Variable decisionVariable : decisionVariables) {
-            if ((getCurrentPolicy(decisionVariable) == null)
-                    && (!conditioningVariables.contains(decisionVariable))) {
+            if (variableEliminationCore.getOptimizedPolicy(decisionVariable) == null
+                    && !conditioningVariables.contains(decisionVariable)) {
                 List<Variable> variables = new ArrayList<>();
                 variables.add(decisionVariable);
                 List<Node> parents = probNet.getNode(decisionVariable).getParents();
