@@ -363,8 +363,7 @@ public class VEResolution extends Resolution {
     public Potential getOptimizedPolicy(Variable decisionVariable)
             throws IncompatibleEvidenceException, UnexpectedInferenceException {
 
-        //resolveNetworkIfPreResolutionState(InferencePurpose.STRATEGY_AND_MEU);
-        return strategy.get(decisionVariable);
+        return variableEliminationCore.getOptimizedPolicy(decisionVariable);
     }
 
 
