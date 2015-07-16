@@ -236,7 +236,7 @@ public class VEResolution extends Resolution {
         strategy = new HashMap<>();
         setHeuristicFactory(new HeuristicFactory() {
             @Override
-            public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
+            public EliminationHeuristic getHeuristic(ProbNet probNet, List<Collection<Variable>> variables) {
                 return new SimpleElimination(probNet, variables);
             }
         });
@@ -300,7 +300,7 @@ public class VEResolution extends Resolution {
 
         // Build list of variables to eliminate
         List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
-        List<List<Variable>> variablesToEliminate2 = BasicOperations.calculatePartialOrder(probNet);
+        List<Collection<Variable>> variablesToEliminate2 = BasicOperations.calculatePartialOrder(probNet);
         //TODO: eliminate the observable variables (DANs)
 
         // Create heuristic instance
@@ -468,7 +468,7 @@ public class VEResolution extends Resolution {
 		List<List<Variable>> projectedOrderVariables = partialOrder.projectPartialOrder(
 				queryVariables, evidenceVariables, conditioningVariables,variablesToEliminate);*/
         //PartialOrder partialOrder = markovNetworkInference.getPartialOrder();
-        List<List<Variable>> projectedOrderVariables = BasicOperations.projectPartialOrder(
+        List<Collection<Variable>> projectedOrderVariables = BasicOperations.projectPartialOrder(
                 this.probNet,queryVariables, evidenceVariables, conditioningVariables,variablesToEliminate);
 
         return heuristicFactory.getHeuristic(markovNetworkInference, projectedOrderVariables);
@@ -585,7 +585,7 @@ public class VEResolution extends Resolution {
 
         // Build list of variables to eliminate
         List<Variable> variablesToEliminate = prunedProbNet.getChanceAndDecisionVariables();
-        List<List<Variable>> variablesToEliminateLofL = BasicOperations.calculatePartialOrder(probNet);
+        List<Collection<Variable>> variablesToEliminateLofL = BasicOperations.calculatePartialOrder(probNet);
 
 
 /*        if (purpose == InferencePurpose.EXPECTED_UTIL) {
