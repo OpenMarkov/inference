@@ -304,7 +304,8 @@ public class VEResolution extends Resolution {
         //TODO: eliminate the observable variables (DANs)
 
         // Create heuristic instance
-        EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),evidence.getVariables(),conditioningVariables,variablesToEliminate);
+        EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
+        		evidence.getVariables(),conditioningVariables,variablesToEliminate);
 
         try {
             variableEliminationCore = new VariableEliminationCore(network,heuristic,variablesToEliminate2);
