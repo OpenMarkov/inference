@@ -57,6 +57,7 @@ public class VECostEffectiveness extends CostEffectiveness {
         boolean isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
 
         //1. Check the consistency of the network and of the pre-resolution evidence.
+        //TODO: check the consistency of the pre-resolution evidence.
         if (!isEvaluable(probNet)) {
             throw new NotEvaluableNetworkException("Not evaluable (VEResolution)");
         }
