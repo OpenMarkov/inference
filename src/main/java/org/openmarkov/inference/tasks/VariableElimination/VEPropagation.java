@@ -324,7 +324,9 @@ public class VEPropagation extends Resolution {
                 // (b) Prune all the nodes except the variable of interest and its ancestors (and the corresponding findings).
                 List<Variable> variablesNotToBePruned = new ArrayList<>();
                 variablesNotToBePruned.add(variableOfInterest);
-                for (Node node : ProbNetOperations.getNodeAncestors(preprocessedNetwork.getNode(variableOfInterest))) {
+                ArrayList<Node> nodesAndAncestors = new ArrayList<Node>(1);
+                nodesAndAncestors.add(preprocessedNetwork.getNode(variableOfInterest));
+                for (Node node : nodesAndAncestors) {
                     variablesNotToBePruned.add(node.getVariable());
                 }
                 // TODO Revise: findings? post-resol evidence getFindings?
