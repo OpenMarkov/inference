@@ -232,10 +232,11 @@ public class VECostEffectiveness extends CostEffectiveness {
         //TODO: eliminate the observable variables (DANs)
 
         // Create heuristic instance
-        EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),evidence.getVariables(),conditioningVariables,variablesToEliminate);
+        EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),evidence.getVariables(),
+        		conditioningVariables,variablesToEliminate);
 
         try {
-            variableEliminationCore = new VariableEliminationCore(network,heuristic,variablesToEliminate2);
+            variableEliminationCore = new VariableEliminationCore(network,heuristic);
         } catch (NotEvaluableNetworkException e) {
             e.printStackTrace();
         }

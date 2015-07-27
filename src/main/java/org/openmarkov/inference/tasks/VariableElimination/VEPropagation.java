@@ -280,7 +280,7 @@ public class VEPropagation extends Resolution {
             int i = 0;
             hasDecisions = numberDecisionNodes > 0;
             if (hasDecisions) {
-                while (wholePoliciesSet & i < numberDecisionNodes) {
+                while (wholePoliciesSet && i < numberDecisionNodes) {
                     wholePoliciesSet = decisionNodes.get(i).hasPolicy();
                     i++;
                 }
@@ -288,7 +288,7 @@ public class VEPropagation extends Resolution {
         }
 
         try {
-            if (hasDecisions & !wholePoliciesSet) {
+            if (hasDecisions && !wholePoliciesSet) {
                 VEResolution veResolution = new VEResolution(network, preResolutionEvidence);
                 for (Node decisionNode : decisionNodes) {
                     decisionNode.setPolicyType(PolicyType.OPTIMAL);
@@ -324,9 +324,7 @@ public class VEPropagation extends Resolution {
                 // (b) Prune all the nodes except the variable of interest and its ancestors (and the corresponding findings).
                 List<Variable> variablesNotToBePruned = new ArrayList<>();
                 variablesNotToBePruned.add(variableOfInterest);
-                ArrayList<Node> nodesAndAncestors = new ArrayList<Node>(1);
-                nodesAndAncestors.add(preprocessedNetwork.getNode(variableOfInterest));
-                for (Node node : nodesAndAncestors) {
+                for (Node node : ProbNetOperations.getNodeAncestors(preprocessedNetwork.getNode(variableOfInterest))) {
                     variablesNotToBePruned.add(node.getVariable());
                 }
                 // TODO Revise: findings? post-resol evidence getFindings?
@@ -355,9 +353,6 @@ public class VEPropagation extends Resolution {
         // Build list of variables to eliminate
         List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
         variablesToEliminate.remove(variableOfInterest);
-        List<List<Variable>> variablesToEliminate2 = BasicOperations.calculatePartialOrder(probNet);
-        // TODO: this line or the one previous to the previous one must be removed
-        variablesToEliminate2.remove(variableOfInterest);
         //TODO: eliminate the observable variables (DANs)
 
         // Create heuristic instance
@@ -365,7 +360,7 @@ public class VEPropagation extends Resolution {
                 evidence.getVariables(),conditioningVariables,variablesToEliminate);
 
         try {
-            variableEliminationCore = new VariableEliminationCore(network, heuristic, variablesToEliminate2);
+            variableEliminationCore = new VariableEliminationCore(network, heuristic);
         } catch (NotEvaluableNetworkException e) {
             e.printStackTrace();
         }

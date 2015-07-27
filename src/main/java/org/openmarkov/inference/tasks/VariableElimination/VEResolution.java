@@ -306,7 +306,6 @@ public class VEResolution extends Resolution {
 
         // Build list of variables to eliminate
         List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
-        List<List<Variable>> variablesToEliminate2 = BasicOperations.calculatePartialOrder(probNet);
         //TODO: eliminate the observable variables (DANs)
 
         // Create heuristic instance
@@ -314,7 +313,7 @@ public class VEResolution extends Resolution {
         		evidence.getVariables(),conditioningVariables,variablesToEliminate);
 
         try {
-            variableEliminationCore = new VariableEliminationCore(network, heuristic, variablesToEliminate2);
+            variableEliminationCore = new VariableEliminationCore(network, heuristic);
         } catch (NotEvaluableNetworkException e) {
             e.printStackTrace();
         }
@@ -610,7 +609,7 @@ public class VEResolution extends Resolution {
         VariableEliminationCore variableEliminationScheme = null;
         try {
         variableEliminationScheme =
-                new VariableEliminationCore(markovNetworkInference,heuristic,variablesToEliminateLofL);
+                new VariableEliminationCore(markovNetworkInference,heuristic);
             } catch (NotEvaluableNetworkException e) {
               e.printStackTrace();
         }
