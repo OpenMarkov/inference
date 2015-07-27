@@ -356,6 +356,8 @@ public class VEPropagation extends Resolution {
         List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
         variablesToEliminate.remove(variableOfInterest);
         List<List<Variable>> variablesToEliminate2 = BasicOperations.calculatePartialOrder(probNet);
+        // TODO: this line or the one previous to the previous one must be removed
+        variablesToEliminate2.remove(variableOfInterest);
         //TODO: eliminate the observable variables (DANs)
 
         // Create heuristic instance
