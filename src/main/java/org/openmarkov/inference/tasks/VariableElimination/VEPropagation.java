@@ -289,7 +289,7 @@ public class VEPropagation extends Resolution {
 
         try {
             if (hasDecisions && !wholePoliciesSet) {
-                VEResolution veResolution = new VEResolution(network, preResolutionEvidence);
+                VEResolution veResolution = new VEResolution(probNet, preResolutionEvidence);
                 for (Node decisionNode : decisionNodes) {
                     decisionNode.setPolicyType(PolicyType.OPTIMAL);
                     decisionNode.setPotential(veResolution.getOptimizedPolicy(probNet.getVariable(decisionNode.getName())));
@@ -309,9 +309,8 @@ public class VEPropagation extends Resolution {
         }
 
         // TODO Revise: 9. For each super-value node, create a new node whose parents are all chance or decision nodes.
-        if (!hasOnlyChanceNodes(network)) {
-            probNet = BasicOperations.removeSuperValueNodes(network, null, false, true,
-                    null);
+        if (!hasOnlyChanceNodes(probNet)) {
+            probNet = BasicOperations.removeSuperValueNodes(probNet,evidence);
             //replaceDecisionsByChanceNodesWithPolicies(probNet, null);
         }
 

@@ -285,10 +285,9 @@ public class VEResolution extends Resolution {
         //6. Discretize the non-observed numeric variables.
         probNet = ProbNetOperations.convertNumericalVariablesToFS(probNet, evidence);
 
-        //7. Absorb the utility nodes having children into their children.
+        // TODO Revise: 7. For each super-value node, create a new node whose parents are all chance or decision nodes.
         if (!hasOnlyChanceNodes(network)) {
-            probNet = BasicOperations.removeSuperValueNodes(network, null, false, true,
-                    null);
+            probNet = BasicOperations.removeSuperValueNodes(network,evidence);
             //replaceDecisionsByChanceNodesWithPolicies(probNet, null);
         }
 
