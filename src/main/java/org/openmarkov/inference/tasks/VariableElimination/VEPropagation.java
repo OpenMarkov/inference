@@ -293,6 +293,7 @@ public class VEPropagation extends Resolution {
                 for (Node decisionNode : decisionNodes) {
                     decisionNode.setPolicyType(PolicyType.OPTIMAL);
                     decisionNode.setPotential(veResolution.getOptimizedPolicy(probNet.getVariable(decisionNode.getName())));
+                    decisionNode.setNodeType(NodeType.CHANCE);
                 }
             }
         } catch (NodeNotFoundException e) {
