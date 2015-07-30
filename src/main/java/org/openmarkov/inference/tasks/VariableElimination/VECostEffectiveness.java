@@ -3,7 +3,6 @@ package org.openmarkov.inference.tasks.VariableElimination;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.inference.MulticriteriaOptions;
-import org.openmarkov.core.inference.TemporalOptions;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.inference.tasks.CostEffectiveness;
@@ -20,7 +19,6 @@ import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Created by Jorge on 13/07/2015.
@@ -163,7 +161,7 @@ public class VECostEffectiveness extends CostEffectiveness {
         List<TablePotential> projectedTablePotentials;
         try {
             projectedTablePotentials = network.tableProjectPotentials(evidence);
-            markovNetworkInference = network.getMarkovDecisionNetwork(projectedTablePotentials); //,purpose
+            markovNetworkInference = network.buildMarkovDecisionNetwork(projectedTablePotentials); //,purpose
         } catch (NonProjectablePotentialException | WrongCriterionException e) {
             e.printStackTrace();
         }

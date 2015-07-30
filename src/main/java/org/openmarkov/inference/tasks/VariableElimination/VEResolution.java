@@ -11,7 +11,6 @@ package org.openmarkov.inference.tasks.VariableElimination;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -44,7 +43,6 @@ import org.openmarkov.core.model.network.potential.Intervention;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MIDType;
@@ -311,7 +309,7 @@ public class VEResolution extends Resolution {
         List<TablePotential> projectedTablePotentials;
         try {
             projectedTablePotentials = network.tableProjectPotentials(evidence);
-            markovNetworkInference = network.getMarkovDecisionNetwork(projectedTablePotentials); //,purpose
+            markovNetworkInference = network.buildMarkovDecisionNetwork(projectedTablePotentials); //,purpose
         } catch (NonProjectablePotentialException | WrongCriterionException e) {
             e.printStackTrace();
         }
@@ -359,7 +357,7 @@ public class VEResolution extends Resolution {
 				queryVariables, evidenceVariables, conditioningVariables,variablesToEliminate);*/
         //PartialOrder partialOrder = markovNetworkInference.getPartialOrder();
         List<List<Variable>> projectedOrderVariables = BasicOperations.projectPartialOrder(
-                this.probNet,queryVariables, evidenceVariables, conditioningVariables,variablesToEliminate);
+                this.probNet, queryVariables, evidenceVariables, conditioningVariables, variablesToEliminate);
 
         return heuristicFactory.getHeuristic(markovNetworkInference, projectedOrderVariables);
     }

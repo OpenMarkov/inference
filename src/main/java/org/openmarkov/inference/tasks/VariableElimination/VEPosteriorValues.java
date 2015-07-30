@@ -13,6 +13,7 @@ import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.NormalizeNullVectorException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.exception.WrongCriterionException;
@@ -25,7 +26,6 @@ import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.PolicyType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.TemporalNetOperations;
@@ -190,7 +190,6 @@ public class VEPosteriorValues extends Resolution {
 
         ProbNet preprocessedNetwork;
         ProbNet markovNetworkInference;
-        EvidenceCase evidence;
 
         this.probNet = network.copy();
         this.pNESupport = this.probNet.getPNESupport();
@@ -215,7 +214,7 @@ public class VEPosteriorValues extends Resolution {
         checkPoliciesConsistency();
         expandNetwork();
         extendPreResolutionEvidence();
-        addPoliciesImposedByUsed();
+        addPoliciesImposedByUser();
         applyTransitionTime();
         applyDiscounts();
         scaleUtilities();
@@ -228,14 +227,14 @@ public class VEPosteriorValues extends Resolution {
             for (Variable variableOfInterest : variablesOfInterest) {
                 preprocessedNetwork = probNet.copy();
                 preprocessedNetwork = pruneNetwork(preprocessedNetwork,variableOfInterest);
-                markovNetworkInference = ProjectTablesAndBuildMarkovDecisionNetwork(preprocessedNetwork, getPreResolutionEvidence());
+                markovNetworkInference = ProjectTablesAndBuildMarkovDecisionNetwork(preprocessedNetwork, getJoinResolutionEvidence());
                 InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence(), variableOfInterest);
             }
         }
 
 
         //TODO: should this step be moved to the core?
-        completeStrategyWithUniformPoliciesIfNecessary();
+        //completeStrategyWithUniformPoliciesIfNecessary();
     }
 
     private void resolveNetwork() {
@@ -278,6 +277,13 @@ public class VEPosteriorValues extends Resolution {
             posteriorValue= variableEliminationCore.getUtility();
         } else {
             posteriorValue = variableEliminationCore.getProbability();
+            try {
+                if (posteriorValue != null) {
+                    DiscretePotentialOperations.normalize(posteriorValue);
+                }
+            } catch (NormalizeNullVectorException e) {
+                e.printStackTrace();
+            }
         }
         posteriorValues.put(variableOfInterest, posteriorValue);
     }
@@ -287,7 +293,7 @@ public class VEPosteriorValues extends Resolution {
         List<TablePotential> projectedTablePotentials;
         try {
             projectedTablePotentials = network.tableProjectPotentials(evidence);
-            markovNetworkInference = network.getMarkovDecisionNetwork(projectedTablePotentials); //,purpose
+            markovNetworkInference = network.buildMarkovDecisionNetwork(projectedTablePotentials); //,purpose
         } catch (NonProjectablePotentialException | WrongCriterionException e) {
             e.printStackTrace();
         }
@@ -325,6 +331,11 @@ public class VEPosteriorValues extends Resolution {
      */
     private static boolean hasOnlyChanceNodes(ProbNet network) {
         return network.hasConstraint(OnlyChanceNodes.class);
+    }
+
+    private static boolean hasDecisions(ProbNet network) {
+        List<Node> decisionNodes = network.getNodes(NodeType.DECISION);
+        return (decisionNodes != null && !decisionNodes.isEmpty());
     }
 
     /**
@@ -571,8 +582,8 @@ public class VEPosteriorValues extends Resolution {
     }
 
     //TODO: the imposed policies are already added, aren't they? The nodes must be transformed to chance nodes. And the policies into conditional probabilities?
-    private void addPoliciesImposedByUsed() {
-        if (!hasOnlyChanceNodes(probNet)) {
+    private void addPoliciesImposedByUser() {
+        if (!hasOnlyChanceNodes(probNet) && hasDecisions(probNet)) {
             replaceDecisionsByChanceNodesWithPolicies(probNet, null);
         }
     }
@@ -601,7 +612,7 @@ public class VEPosteriorValues extends Resolution {
     }
 
     private void addPoliciesFromResolution() {
-        if (!hasOnlyChanceNodes(probNet)) {
+        if (!hasOnlyChanceNodes(probNet) && hasDecisions(probNet)) {
             replaceDecisionsByChanceNodesWithPolicies(probNet, null);
         }
     }
