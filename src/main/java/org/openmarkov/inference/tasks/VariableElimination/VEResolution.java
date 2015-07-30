@@ -19,7 +19,6 @@ import java.util.Map;
 import java.util.Set;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
-import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
@@ -195,30 +194,23 @@ public class VEResolution extends Resolution {
         return isApplicable;
     }
 
-    public Map<? extends Variable, ? extends Potential> getStrategy() {
+    public Map<? extends Variable, ? extends Potential> getStrategy() throws UnexpectedInferenceException {
         return variableEliminationCore.getStrategy();
     }
 
-    public TablePotential getGlobalUtility() 
+    public TablePotential getGlobalUtility()
     		throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getGlobalUtility();
+        return variableEliminationCore.getUtility();
     }
 
     @Override
-    public Map<Variable, TablePotential> getProbsAndUtilities() 
-    		throws IncompatibleEvidenceException, UnexpectedInferenceException {
-    	return variableEliminationCore.getProbsAndUtilities();
+    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
+        return null;
     }
 
     @Override
-    public Map<Variable, TablePotential> getProbsAndUtilities(List<Variable> variablesOfInterest) 
-    		throws IncompatibleEvidenceException, UnexpectedInferenceException {
-    	return variableEliminationCore.getProbsAndUtilities(variablesOfInterest);
-    }
-
-    public TablePotential getJointProbability(List<Variable> interestVariables)
-            throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getJointProbability(interestVariables);
+    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
+        return null;
     }
 
     /**
@@ -299,7 +291,7 @@ public class VEResolution extends Resolution {
         completeStrategyWithUniformPoliciesIfNecessary();
     }
 
-    private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence) {
+    private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence) throws NotEvaluableNetworkException, UnexpectedInferenceException {
         // Conditioning variables
         List<Variable> conditioningVariables = getConditioningVariables();
 
@@ -311,27 +303,7 @@ public class VEResolution extends Resolution {
         EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
         		evidence.getVariables(),conditioningVariables,variablesToEliminate);
 
-        try {
-            variableEliminationCore = new VariableEliminationCore(network, heuristic);
-        } catch (NotEvaluableNetworkException e) {
-            e.printStackTrace();
-        }
-
-
-        //List<Variable> orderOfDecisions = network.getPartialOrder().getAnAdmissibleOrderOfDecisions();
-        List<Variable> orderOfDecisions = BasicOperations.getAnAdmissibleOrderOfDecisions(network);
-
-        if (variableEliminationCore != null) {
-           try {
-/*               variableEliminationCore.performVariableElimination(new ArrayList<Variable>(),
-                        evidence,
-                        conditioningVariables,
-                        network, true, orderOfDecisions);*/
-               variableEliminationCore.performVariableElimination();
-            } catch (UnexpectedInferenceException e) {
-               e.printStackTrace();
-           }
-        }
+        variableEliminationCore = new VariableEliminationCore(network, heuristic);
     }
 
     private ProbNet ProjectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence) {
@@ -346,23 +318,6 @@ public class VEResolution extends Resolution {
         return markovNetworkInference;
     }
 
-//    /**
-//     * @param state
-//     *            Sets the inference state and initialize the structures if the
-//     *            state is 'PRERESOLUTION'
-//     */
-//    private void setInferenceStateAndInitializeStructures(InferenceState state) {
-//
-//        inferenceState = state;
-//        switch (state) {
-//            case PRERESOLUTION:
-//                strategy = new HashMap<>();
-//                globalUtility = null;
-//                break;
-//            default:
-//                break;
-//        }
-//    }
 
     @Override
     public Potential getOptimizedPolicy(Variable decisionVariable)
@@ -371,74 +326,6 @@ public class VEResolution extends Resolution {
         return variableEliminationCore.getOptimizedPolicy(decisionVariable);
     }
 
-//    private void replaceDecisionsByChanceNodesWithPoliciesPR(ProbNet probNet) {
-//        // Change decision nodes by chance nodes whose probability potential
-//        // is given by the corresponding policy
-//        List<Node> decisions = probNet.getNodes(NodeType.DECISION);
-//        for (Node decision : decisions) {
-//            Variable varDecision = decision.getVariable();
-//
-//            //if ((informationalPredecessors == null) || (!informationalPredecessors.contains(varDecision))) {
-//
-//            Potential policy = getImposedPolicy(varDecision);
-//            if (policy != null) {
-//                List<Node> childrenOfDecision = probNet.getNode(varDecision).getChildren();
-//                // Remove decision
-//                probNet.removeNode(decision);
-//                // Create a chance node for the same variable
-//                Node decisionNode = probNet.addNode(varDecision, NodeType.CHANCE);
-//
-//                // Add the links to the children (chance) of decision node
-//                for (Node child : childrenOfDecision) {
-//                    NodeType type = child.getNodeType();
-//                    if (type == NodeType.CHANCE || type == NodeType.UTILITY) {
-//                        try {
-//                            probNet.addLink(varDecision, child.getVariable(), true);
-//                        } catch (NodeNotFoundException e) {
-//                            e.printStackTrace();
-//                        }
-//                    }
-//                }
-//
-//                // Incoming Links for the variable
-//                List<Variable> domainPolicy = policy.getVariables();
-//                domainPolicy.remove(varDecision);
-//                for (Variable varInDomain : domainPolicy) {
-//                    try {
-//                        probNet.addLink(varInDomain, varDecision, true);
-//                    } catch (NodeNotFoundException e) {
-//                        e.printStackTrace();
-//                    }
-//                }
-//
-//                List<Potential> potentials = decisionNode.getPotentials();
-//                if (potentials != null) {
-//                    for (Potential potential : potentials) {
-//                        decisionNode.removePotential(potential);
-//                    }
-//                }
-//
-//                // Potential probability for the variable
-//                probNet.addPotential(policy);
-//            }
-//            //}
-//        }
-//    }
-
-
-//    /**
-//     * @param decision A decision variable
-//     * @return the policy existing for the decision. It can be (1) an imposed
-//     *         policy, or (2) a policy calculated when the network was
-//     *         evaluated.
-//     */
-//    private Potential getCurrentPolicy(Variable decision) {
-//        Potential policy = getImposedPolicy(decision);
-//        if (policy == null) {
-//            policy = strategy.get(decision);
-//        }
-//        return policy;
-//    }
 
     /**
      * @param network A probabilistic network
@@ -477,286 +364,11 @@ public class VEResolution extends Resolution {
         return heuristicFactory.getHeuristic(markovNetworkInference, projectedOrderVariables);
     }
 
-//    /**
-//     * @throws IncompatibleEvidenceException
-//     *             Resolves the network: Computes the optimized policies and the
-//     *             global utility. The new state is POSTRESOLUTION.
-//     * @throws UnexpectedInferenceException
-//     */
-//    private void resolveNetwork() throws WrongCriterionException, IncompatibleEvidenceException,
-//            UnexpectedInferenceException {
-//
-//        resolveNetwork(InferencePurpose.STRATEGY_AND_MEU);
-//    }
-
-//    /**
-//     * @throws IncompatibleEvidenceException
-//     *             Resolves the network: Computes the optimized policies and the
-//     *             global utility. The new state is POSTRESOLUTION.
-//     * @throws UnexpectedInferenceException
-//     */
-//    private void resolveNetwork(InferencePurpose purpose) throws WrongCriterionException,
-//            IncompatibleEvidenceException, UnexpectedInferenceException {
-//
-//        ProbNet reducedProbNet = null;
-//
-//        //TODO: commented here. Below only the part related to resolution
-//        //ProbNet reducedProbNet = constructCooperPolicyNetwork(probNet, null, null, null);
-//
-//        // In Bayesian networks we do nothing: use the original network
-//        if (!hasOnlyChanceNodes(probNet)) {
-//            reducedProbNet = BasicOperations.removeSuperValueNodes(probNet, null, false, true,null);
-//            replaceDecisionsByChanceNodesWithPoliciesPR(reducedProbNet); //I.P. null always
-//        }
-//
-//        //if (purpose == InferencePurpose.STRATEGY_AND_MEU) {
-//        this.globalUtility = performInference(reducedProbNet, purpose,
-//                new ArrayList<Variable>(), new EvidenceCase(getPreResolutionEvidence()));
-//        //}
-//
-//        inferenceState = InferenceState.POSTRESOLUTION;
-//    }
-
-    /**
-     * This method has been designed to be used in both states: PRERESOLUTION
-     * and POSTRESOLUTION. It implements the basic variable elimination scheme.
-     * In PRESOLUTION state it computes the optimized policies and the global
-     * utility. In POSTRESOLUTION state it calculates the posterior
-     * probabilities and utilities.
-     *
-     * @param network A probabilistic network to perform inference in
-     * @param purpose The purpose (to be removed)
-     * @param queryVariables <code>List<Variable></code>
-     * @param evidence The evidence
-     */
-    protected TablePotential performInference(ProbNet network, InferencePurpose purpose,
-                                              List<Variable> queryVariables, EvidenceCase evidence)
-            throws UnexpectedInferenceException, IncompatibleEvidenceException {
-
-        ProbNet markovNetworkInference;
-        ProbNet prunedProbNet;
-        List<TablePotential> projectedTablePotentials;
-        TablePotential posteriorProbOrUtil;
-        //TablePotential posteriorUtility = null;
-        List<Variable> informationalPredecessors = null;
-
-        //boolean isPurposeStrategyAndMEU = purpose == InferencePurpose.STRATEGY_AND_MEU;
-           /* if (purpose == InferencePurpose.EXPECTED_UTIL) {
-            informationalPredecessors =
-                    ProbNetOperations.getInformationalPredecessors(network, queryVariables.get(0));
-        }else if (isPurposeStrategyAndMEU) {*/
-        strategy = new HashMap<>();
-        //}
-
-        //      if (inferenceState == InferenceState.PRERESOLUTION) {
-        prunedProbNet = network;
-/*        } else {// POSTRESOLUTION:
-            List<Variable> utilityVariables = (purpose == InferencePurpose.POSTERIOR_UTIL) ? queryVariables
-                    : null;
-
-            network = constructCooperPolicyNetwork(network, purpose, informationalPredecessors,
-                    utilityVariables);
-            // TODO Study how to prune the influence diagram when we want to
-            // calculate a posterior utility of a utility node.
-
-            List<Variable> queryVariablesForPrune = (purpose != InferencePurpose.EXPECTED_UTIL) ? queryVariables
-                    : null;
-
-            prunedProbNet = (purpose == InferencePurpose.POSTERIOR_PROB) ? ProbNetOperations
-                    .getPruned(network, queryVariablesForPrune, evidence) : network;
-        }*/
-
-        // Not pruned in resolution
-        // removePotentialsWithPrunedVariables(prunedProbNet);
-
-        /*if (purpose == InferencePurpose.POSTERIOR_PROB) {
-            removeUniformPotentials(prunedProbNet);
-        }*/
-        // TODO: check if this point can be moved to the pre-processing method (prunedNetwork?)
-        try {
-            projectedTablePotentials = prunedProbNet.tableProjectPotentials(evidence);
-        } catch (NonProjectablePotentialException | WrongCriterionException e1) {
-            throw new IncompatibleEvidenceException("Unexpected inference exception :"
-                    + e1.getMessage());
-        }
-
-        markovNetworkInference = prunedProbNet.getMarkovDecisionNetwork(projectedTablePotentials);
-//        		createMarkovDecisionNetwork(prunedProbNet,projectedTablePotentials); //,purpose
-
-        // Conditioning variables
-        List<Variable> conditioningVariables = getConditioningVariables();
-
-        // Build list of variables to eliminate
-        List<Variable> variablesToEliminate = prunedProbNet.getChanceAndDecisionVariables();
-        List<List<Variable>> variablesToEliminateLofL = BasicOperations.calculatePartialOrder(probNet);
 
 
-/*        if (purpose == InferencePurpose.EXPECTED_UTIL) {
-            Variable decisionVariable = queryVariables.get(0);
-            variablesToEliminate.removeAll(informationalPredecessors);
-            variablesToEliminate.remove(decisionVariable);
-        } else {*/
-
-        //In resolution the queryVariables are an empty list
-        //variablesToEliminate.removeAll(queryVariables);
-
-        //}
-
-        // Create heuristic instance
-        EliminationHeuristic heuristic = heuristicFactory(markovNetworkInference, queryVariables,
-                evidence.getVariables(), conditioningVariables,variablesToEliminate);
-        VariableEliminationCore variableEliminationScheme = null;
-        try {
-        variableEliminationScheme =
-                new VariableEliminationCore(markovNetworkInference,heuristic);
-            } catch (NotEvaluableNetworkException e) {
-              e.printStackTrace();
-        }
-
-        /*List<Variable> orderOfDecisions = (isPurposeStrategyAndMEU) ? markovNetworkInference
-                .getPartialOrder().getAnAdmissibleOrderOfDecisions() : new ArrayList<Variable>(); */
-        //List<Variable> orderOfDecisions = markovNetworkInference.getPartialOrder().getAnAdmissibleOrderOfDecisions();
-        List<Variable> orderOfDecisions = BasicOperations.getAnAdmissibleOrderOfDecisions(prunedProbNet);
-
-        if (variableEliminationScheme != null) {
-/*            variableEliminationScheme.performVariableElimination(queryVariables,
-                            evidence,
-                            conditioningVariables,
-                            markovNetworkInference, true, orderOfDecisions);*/
-            /*posteriorUtility =
-                    variableEliminationScheme.performVariableEliminationScheme(queryVariables,
-                            evidence,
-                            conditioningVariables,
-                            markovNetworkInference, true, orderOfDecisions);*/
-            strategy.putAll(variableEliminationScheme.getStrategy());
-        }
-
-/*        posteriorProbOrUtil = calculatePosteriorProbOrUtil(purpose, markovNetworkInference, posteriorUtility,
-                queryVariables,orderOfDecisions,conditioningVariables);*/
-        posteriorProbOrUtil = calculatePosteriorProbOrUtil(purpose, markovNetworkInference,
-                queryVariables,orderOfDecisions,conditioningVariables);
-
-        //if (isPurposeStrategyAndMEU) {
-        completeStrategyWithUniformPoliciesIfNecessary();
-        //}
-        return posteriorProbOrUtil;
-    }
-
-    /**
-     * @param prunedProbNet A probabilistic network
-     * @param projectedTablePotentials The potentials of the network already projected into table
-     * @return The markov decision network
-     * @throws UnexpectedInferenceException
-     * @throws IncompatibleEvidenceException
-     */
-//    protected ProbNet createMarkovDecisionNetwork(
-//            ProbNet prunedProbNet,
-//            List<TablePotential> projectedTablePotentials) throws UnexpectedInferenceException, IncompatibleEvidenceException {
-//        /*protected MarkovDecisionNetwork createMarkovDecisionNetwork(
-//            ProbNet prunedProbNet,
-//            List<TablePotential> projectedTablePotentials,
-//            InferencePurpose purpose) throws UnexpectedInferenceException, IncompatibleEvidenceException {*/
-//        // Remove constant potentials
-//        Set<TablePotential> constantPotentials = removeConstantPotentials(projectedTablePotentials); //, purpose
-//
-//        // Build equivalent Markov network with the TablePotentials obtained when projecting
-//        // the potentials of the ProbNet according to the evidence
-//        ProbNet markovNetworkInference = prunedProbNet.getMarkovDecisionNetwork(projectedTablePotentials);
-//
-//        markovNetworkInference.setConstantPotentials(constantPotentials);
-//        return markovNetworkInference;
-//    }
 
 
-    protected TablePotential calculatePosteriorProbOrUtil(InferencePurpose purpose,
-                                                          ProbNet markovNetworkInference,
-                                                          List<Variable> queryVariables, List<Variable> orderOfDecisions, List<Variable> conditioningVariables)
-            throws IncompatibleEvidenceException {
-        TablePotential posteriorProbOrUtil = null;
 
-/*        if (inferenceState == InferenceState.POSTRESOLUTION && purpose == InferencePurpose.POSTERIOR_PROB) {
-            List<? extends Potential> remainingPotentials = markovNetworkInference.getPotentials();
-            TablePotential multipliedPotential = (TablePotential) DiscretePotentialOperations
-                    .multiplyAndEliminate((List<TablePotential>) remainingPotentials,
-                            new ArrayList<Variable>());
-            PotentialRole role = (conditioningVariables.isEmpty())? PotentialRole.JOINT_PROBABILITY : PotentialRole.CONDITIONAL_PROBABILITY;
-            multipliedPotential.setPotentialRole(role);
-            // If resulting potential is a conditional probability, make sure query variables are first in the potential
-            if(role == PotentialRole.CONDITIONAL_PROBABILITY && multipliedPotential.getNumVariables()>1)
-            {
-                List<Variable> variableOrder = new ArrayList<>(queryVariables);
-                for(Variable potentialVariable : multipliedPotential.getVariables())
-                {
-                    if(!variableOrder.contains(potentialVariable))
-                        variableOrder.add(potentialVariable);
-                }
-                multipliedPotential = DiscretePotentialOperations.reorder(multipliedPotential, variableOrder);
-            }
-            try {
-                posteriorProbOrUtil = DiscretePotentialOperations.normalize(multipliedPotential);
-            } catch (NormalizeNullVectorException e) {
-                throw new IncompatibleEvidenceException("Incompatible Evidence");
-            }
-        }*/
-
-/*        switch (purpose) {
-            case POSTERIOR_UTIL:
-            case STRATEGY_AND_MEU:
-            case EXPECTED_UTIL:*/
-        List<TablePotential> utilityPotentials = new ArrayList<>();
-        for (Potential pot : markovNetworkInference.getPotentialsByRole(PotentialRole.UTILITY)) {
-            utilityPotentials.add((TablePotential) pot);
-        }
-
-        // @26/05/2015
-        // Removed as now the scheme has no information neither about the state nor about the purpose
-			/*if (posteriorUtility != null) {
-				utilityPotentials.add(posteriorUtility);
-			}*/
-
-        if (purpose == InferencePurpose.STRATEGY_AND_MEU) {
-            utilityPotentials = orderPotentialsByPartialOrder(utilityPotentials, orderOfDecisions);
-        }
-        posteriorProbOrUtil = DiscretePotentialOperations.sum(utilityPotentials);
-        if (purpose == InferencePurpose.EXPECTED_UTIL) {
-            posteriorProbOrUtil = putDecisionVariableFirst(posteriorProbOrUtil, queryVariables.get(0));
-        }
-/*                break;
-            default:
-                break;
-        }*/
-        return posteriorProbOrUtil;
-    }
-
-    /**
-     * @param potential a TablePotential
-     * @param decision variable
-     * @return A new potential equivalent to the input potential, where the
-     *         'decision' appears in the first position
-     */
-    private TablePotential putDecisionVariableFirst(TablePotential potential,
-                                                    Variable decision) {
-        TablePotential newPotential = potential;
-
-        List<Variable> variables = potential.getVariables();
-        if (variables.indexOf(decision) != 0) {
-            List<Variable> reorderedVariables = new ArrayList<>(variables);
-            Collections.swap(reorderedVariables, 0, variables.indexOf(decision));
-            newPotential = DiscretePotentialOperations.reorder(potential, reorderedVariables);
-        }
-        return newPotential;
-    }
-
-    /**
-     * @param variableToDelete Variable
-     * @param queryVariables List of variables
-     * @param purpose InferencePurpose
-     */
-    @SuppressWarnings("unused")
-    private boolean stopVariableElimination(Variable variableToDelete,
-                                            List<Variable> queryVariables, InferencePurpose purpose) {
-        return (variableToDelete == null);
-    }
 
     /**
      * Every decision not belonging to conditioning variables and with null
@@ -799,54 +411,6 @@ public class VEResolution extends Resolution {
         return utilityPotentials;
     }
 
-//    /**
-//     * resolves the network if it has some decision whose policy has to be
-//     * calculated.
-//     *
-//     * @throws IncompatibleEvidenceException
-//     * @throws UnexpectedInferenceException
-//     *
-//     */
-//    private void resolveNetworkIfThereAreDecisionsWithoutPolicy() throws WrongCriterionException,
-//            IncompatibleEvidenceException, UnexpectedInferenceException {
-//
-//        boolean thereAreDecWithoutPolicy = false;
-//        List<Variable> decisions = probNet.getVariables(NodeType.DECISION);
-//
-//        for (int i = 0; (i < decisions.size()) && !thereAreDecWithoutPolicy; i++) {
-//            thereAreDecWithoutPolicy = !hasImposedPolicy(decisions.get(i));
-//        }
-//
-//        if (thereAreDecWithoutPolicy) {
-//            resolveNetwork();
-//        }
-//    }
-
-//    private EvidenceCase joinPreAndPostResolutionEvidence() throws IncompatibleEvidenceException {
-//        EvidenceCase evidence = new EvidenceCase(getPreResolutionEvidence());
-//        try {
-//            evidence.addFindings(getPostResolutionEvidence().getFindings());
-//        } catch (InvalidStateException e) {
-//            e.printStackTrace();
-//        }
-//        return evidence;
-//    }
-
-//    /**
-//     * @param variable <code>Variable</code>
-//     * @param evidence <code>EvidenceCase</code>
-//     * @return A <code>TablePotential</code> with 1.0 in the evidence state and 0.0 in the
-//     *         rest.
-//     */
-//    private TablePotential constructEvidenceTablePotential(Variable variable, EvidenceCase evidence) {
-//        TablePotential individualProbability = new TablePotential(Collections.singletonList(variable),
-//                PotentialRole.CONDITIONAL_PROBABILITY);
-//        int numStates = variable.getNumStates();
-//        for (int i = 0; i < numStates; i++) {
-//            individualProbability.values[i] = (i != evidence.getState(variable)) ? 0.0 : 1.0;
-//        }
-//        return individualProbability;
-//    }
 
     /**
      * Removes constant potentials (only have one value in attribute values)
@@ -949,22 +513,6 @@ public class VEResolution extends Resolution {
     }
 
     @Override
-    public Potential getExpectedUtilities(Variable decisionVariable)
-            throws IncompatibleEvidenceException, UnexpectedInferenceException {
-
-        ProbNet reducedProbNet;
-        // reducedProbNet = constructAuxiliaryNetwork(probNet);
-        reducedProbNet = probNet;
-        List<Variable> queryVariables = new ArrayList<>();
-        queryVariables.add(decisionVariable);
-        TablePotential globalUtility = performInference(reducedProbNet,
-                InferencePurpose.EXPECTED_UTIL, queryVariables, new EvidenceCase(
-                        getPreResolutionEvidence()));
-
-        return globalUtility;
-    }
-
-    @Override
     public Intervention getOptimalStrategy() throws IncompatibleEvidenceException,
             UnexpectedInferenceException {
         Intervention optimalInterv;
@@ -972,6 +520,11 @@ public class VEResolution extends Resolution {
         Intervention[] interventions = globalUtility.interventions;
         optimalInterv = (interventions!=null)?interventions[0]:null;
         return optimalInterv;
+    }
+
+    @Override
+    public TablePotential getUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
+        return null;
     }
 
     private static boolean withInterventions(TablePotential auxPot) {
@@ -994,36 +547,4 @@ public class VEResolution extends Resolution {
         return withInterventions(auxPot) && auxPot.interventions[0].hasInterventionForDecision(dec);
     }
 
-    public static List<TablePotential> orderPotentialsByPartialOrder(
-            List<TablePotential> utilityPotentialsVariable,List<Variable> decisionsUntilEnd) {
-        List<TablePotential> newList = new ArrayList<>();
-        Set<TablePotential> inputPotentials = new HashSet<>();
-
-        for (Potential auxPot:utilityPotentialsVariable){
-            inputPotentials.add((TablePotential) auxPot);
-        }
-
-        Set<TablePotential> withoutInterv = new HashSet<>();
-        //Remove from inputPotentials the potentials without Interventions
-        for (TablePotential auxPot: inputPotentials){
-            if (!withInterventions(auxPot)){
-                withoutInterv.add(auxPot);
-            }
-        }
-
-
-        for (Variable dec: decisionsUntilEnd){
-            Set<TablePotential> potsWithDecInIntervention;
-            potsWithDecInIntervention = getPotentialsWithDecisionInIntervention(dec,inputPotentials);
-            inputPotentials.removeAll(potsWithDecInIntervention);
-            newList.addAll(potsWithDecInIntervention);
-        }
-
-        inputPotentials.removeAll(withoutInterv);
-        newList.addAll(withoutInterv);
-
-        newList.addAll(inputPotentials);
-        return newList;
-
-    }
 }

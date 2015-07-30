@@ -139,27 +139,21 @@ public class VECostEffectiveness extends CostEffectiveness {
     }
 
     @Override
-    public Potential getExpectedUtilities(Variable decisionVariable) throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
     public TablePotential getGlobalUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getGlobalUtility();
-    }
-
-    @Override
-    public Map<Variable, TablePotential> getProbsAndUtilities() throws IncompatibleEvidenceException, UnexpectedInferenceException {
         return null;
     }
 
     @Override
-    public Map<Variable, TablePotential> getProbsAndUtilities(List<Variable> variablesOfInterest) throws IncompatibleEvidenceException, UnexpectedInferenceException {
+    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
         return null;
     }
 
+    public TablePotential getUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
+        return variableEliminationCore.getUtility();
+    }
+
     @Override
-    public TablePotential getJointProbability(List<Variable> variables) throws IncompatibleEvidenceException, UnexpectedInferenceException {
+    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
         return null;
     }
 
@@ -232,29 +226,13 @@ public class VECostEffectiveness extends CostEffectiveness {
         //TODO: eliminate the observable variables (DANs)
 
         // Create heuristic instance
-        EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),evidence.getVariables(),
-        		conditioningVariables,variablesToEliminate);
+        EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(), evidence.getVariables(),
+                conditioningVariables, variablesToEliminate);
 
         try {
             variableEliminationCore = new VariableEliminationCore(network,heuristic);
-        } catch (NotEvaluableNetworkException e) {
+        } catch (UnexpectedInferenceException e) {
             e.printStackTrace();
-        }
-
-
-        //List<Variable> orderOfDecisions = network.getPartialOrder().getAnAdmissibleOrderOfDecisions();
-        List<Variable> orderOfDecisions = BasicOperations.getAnAdmissibleOrderOfDecisions(network);
-
-        if (variableEliminationCore != null) {
-            try {
-/*               variableEliminationCore.performVariableElimination(new ArrayList<Variable>(),
-                        evidence,
-                        conditioningVariables,
-                        network, true, orderOfDecisions);*/
-                variableEliminationCore.performVariableElimination();
-            } catch (UnexpectedInferenceException e) {
-                e.printStackTrace();
-            }
         }
     }
 

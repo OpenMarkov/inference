@@ -8,7 +8,6 @@ import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.InferencePropagationTaskIDTest;
-import org.openmarkov.core.inference.InferenceResolutionTaskIDTest;
 import org.openmarkov.core.inference.tasks.Task;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
@@ -16,20 +15,19 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.UniformPotential;
-import org.openmarkov.inference.tasks.VariableElimination.VEPropagation;
-import org.openmarkov.inference.tasks.VariableElimination.VEResolution;
+import org.openmarkov.inference.tasks.VariableElimination.VEPosteriorValues;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class VEPropagationTest extends InferencePropagationTaskIDTest {
+public class VEPosteriorValuesTest extends InferencePropagationTaskIDTest {
 	@Override
 	public Task buildInferenceTask(ProbNet probNet, List<Variable> variablesOfInterest,
 								   EvidenceCase preResolutionEvidence, EvidenceCase postResolutionEvidence)
 			throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
-		return new VEPropagation(probNet, variablesOfInterest, preResolutionEvidence, postResolutionEvidence);
+		return new VEPosteriorValues(probNet, variablesOfInterest, preResolutionEvidence, postResolutionEvidence);
 	}
 
 	/**
@@ -61,7 +59,6 @@ public class VEPropagationTest extends InferencePropagationTaskIDTest {
 
 
 	private void addUniformPolicy(ProbNet network, String nameDecision) throws NodeNotFoundException {
-
 		List<Variable> variables = new ArrayList<>();
 		Variable variableD = network.getVariable(nameDecision);
 		variables.add(variableD);
