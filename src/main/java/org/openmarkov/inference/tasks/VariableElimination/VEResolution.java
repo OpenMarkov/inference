@@ -238,6 +238,8 @@ public class VEResolution extends Resolution {
 
         boolean isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
 
+        //TODO: ImposedPolicies???
+
         //1. Check the consistency of the network and of the pre-resolution evidence.
         //TODO: check the consistency of the pre-resolution evidence.
         if (!isEvaluable(probNet)) {

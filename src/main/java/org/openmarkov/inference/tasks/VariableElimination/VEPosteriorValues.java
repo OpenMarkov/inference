@@ -21,13 +21,14 @@ import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
-import org.openmarkov.core.inference.tasks.Resolution;
+import org.openmarkov.core.inference.tasks.PosteriorValues;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNetOperations;
+import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.TemporalNetOperations;
 import org.openmarkov.core.model.network.UtilityOperations;
 import org.openmarkov.core.model.network.Variable;
@@ -35,6 +36,7 @@ import org.openmarkov.core.model.network.constraint.NoMixedParents;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
+import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.Intervention;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
@@ -48,6 +50,7 @@ import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -71,7 +74,7 @@ import java.util.Set;
  * @author artasom
  */
 
-public class VEPosteriorValues extends Resolution {
+public class VEPosteriorValues extends PosteriorValues {
 
     private VariableEliminationCore variableEliminationCore = null;
 
@@ -223,16 +226,40 @@ public class VEPosteriorValues extends Resolution {
         addPoliciesFromResolution();
         extendPostResolutionEvidence();
         removeSuperValueNodes();
+
+        List<Variable> variablesOfInterestBelongToEvidence = new ArrayList<>();
+        EvidenceCase evidence = getJoinResolutionEvidence();
+        List<Variable> evidenceVariables = getJoinResolutionEvidence().getVariables();
+
         if (variablesOfInterest != null) {
             for (Variable variableOfInterest : variablesOfInterest) {
-                preprocessedNetwork = probNet.copy();
-                preprocessedNetwork = pruneNetwork(preprocessedNetwork,variableOfInterest);
-                markovNetworkInference = ProjectTablesAndBuildMarkovDecisionNetwork(preprocessedNetwork, getJoinResolutionEvidence());
-                InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence(), variableOfInterest);
+                if (evidenceVariables.contains(variableOfInterest)) {
+                    variablesOfInterestBelongToEvidence.add(variableOfInterest);
+                }
+                else {
+                    preprocessedNetwork = probNet.copy();
+                    preprocessedNetwork = pruneNetwork(preprocessedNetwork, variableOfInterest);
+                    markovNetworkInference = ProjectTablesAndBuildMarkovDecisionNetwork(preprocessedNetwork, evidence);
+                    InvokeVariableEliminationCore(markovNetworkInference, evidence, variableOfInterest);
+                }
             }
         }
 
+        // We need to create a potential for each variable of interest that belongs to the evidence need
+        TablePotential probPotential = null;
+        DeltaPotential deltaPotential;
+        for (Variable variable : variablesOfInterestBelongToEvidence) {
+            deltaPotential =  new DeltaPotential(Collections.singletonList(variable),
+                    PotentialRole.CONDITIONAL_PROBABILITY,new State(evidence.getFinding(variable).getState()));
+            try {
+                probPotential = deltaPotential.tableProject(new EvidenceCase(), null).get(0);
+                probPotential.setPotentialRole(PotentialRole.CONDITIONAL_PROBABILITY);
 
+            } catch (NonProjectablePotentialException | WrongCriterionException e) {
+                e.printStackTrace();
+            }
+            posteriorValues.put(variable,probPotential);
+        }
         //TODO: should this step be moved to the core?
         //completeStrategyWithUniformPoliciesIfNecessary();
     }
@@ -241,7 +268,7 @@ public class VEPosteriorValues extends Resolution {
         List<Node> decisionNodes = probNet.getNodes(NodeType.DECISION);
         // If there are any remaining decision nodes in the network, they do not have imposed policies
         try {
-            if (!hasOnlyChanceNodes(probNet)) {
+            if (!hasOnlyChanceNodes(probNet) && hasDecisions(probNet)) {
                 VEResolution veResolution = new VEResolution(probNet, getPreResolutionEvidence());
                 for (Node decisionNode : decisionNodes) {
                     decisionNode.setPotential(veResolution.getOptimizedPolicy(probNet.getVariable(decisionNode.getName())));
@@ -271,7 +298,6 @@ public class VEPosteriorValues extends Resolution {
             e.printStackTrace();
         }
 
-        //TODO: what happens if evidence contains variable?
         TablePotential posteriorValue;
         if (probNet.getNode(variableOfInterest).getNodeType() == NodeType.UTILITY) {
             posteriorValue= variableEliminationCore.getUtility();
@@ -299,24 +325,6 @@ public class VEPosteriorValues extends Resolution {
         }
         return markovNetworkInference;
     }
-
-//    /**
-//     * @param state
-//     *            Sets the inference state and initialize the structures if the
-//     *            state is 'PRERESOLUTION'
-//     */
-//    private void setInferenceStateAndInitializeStructures(InferenceState state) {
-//
-//        inferenceState = state;
-//        switch (state) {
-//            case PRERESOLUTION:
-//                strategy = new HashMap<>();
-//                globalUtility = null;
-//                break;
-//            default:
-//                break;
-//        }
-//    }
 
     @Override
     public Potential getOptimizedPolicy(Variable decisionVariable)
@@ -356,10 +364,6 @@ public class VEPosteriorValues extends Resolution {
     protected EliminationHeuristic heuristicFactory(ProbNet markovNetworkInference,
                                                     List<Variable> queryVariables, List<Variable> evidenceVariables,
                                                     List<Variable> conditioningVariables, List<Variable> variablesToEliminate) {
-	/*PartialOrder partialOrder = markovNetworkInference.getPartialOrder();
-		List<List<Variable>> projectedOrderVariables = partialOrder.projectPartialOrder(
-				queryVariables, evidenceVariables, conditioningVariables,variablesToEliminate);*/
-        //PartialOrder partialOrder = markovNetworkInference.getPartialOrder();
         List<List<Variable>> projectedOrderVariables = BasicOperations.projectPartialOrder(
                 this.probNet, queryVariables, evidenceVariables, conditioningVariables, variablesToEliminate);
 
@@ -428,6 +432,7 @@ public class VEPosteriorValues extends Resolution {
         return utilityPotentials;
     }
 
+    //TODO: maintain? refactor?
     public static void checkEvaluability(ProbNet probNet) throws NotEvaluableNetworkException {
         boolean isApplicable;
 
