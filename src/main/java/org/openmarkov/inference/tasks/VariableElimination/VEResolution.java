@@ -48,6 +48,7 @@ import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MIDType;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
+import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 
 /**
@@ -167,31 +168,6 @@ public class VEResolution extends Resolution {
         return additionalConstraints;
     }*/
 
-    @Override
-    public boolean isEvaluable(ProbNet probNet) {
-        boolean isApplicable = false;
-
-        List<NetworkType> networkTypes = initializeNetworkTypesApplicable();
-
-        // Check that there is a network type applicable equal to type of
-        // probNet
-        for (int i = 0; (i < networkTypes.size()) && !isApplicable; i++) {
-            NetworkType auxType = networkTypes.get(i);
-            isApplicable = (auxType == probNet.getNetworkType());
-        }
-
-        // Check that the probNet satisfies the specific constraints of the
-        // algorithm
-        if (isApplicable) {
-            List<PNConstraint> additionalConstraints;
-            additionalConstraints = initializeAdditionalConstraints();
-            for (int i = 0; (i < additionalConstraints.size()) && isApplicable; i++) {
-                isApplicable = additionalConstraints.get(i).checkProbNet(probNet);
-            }
-        }
-        return isApplicable;
-    }
-
     public Map<? extends Variable, ? extends Potential> getStrategy() throws UnexpectedInferenceException {
         return variableEliminationCore.getStrategy();
     }
@@ -238,57 +214,21 @@ public class VEResolution extends Resolution {
 
         boolean isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
 
-        //TODO: ImposedPolicies???
-
-        //1. Check the consistency of the network and of the pre-resolution evidence.
-        //TODO: check the consistency of the pre-resolution evidence.
-        if (!isEvaluable(probNet)) {
-            throw new NotEvaluableNetworkException("Not evaluable (VEResolution)");
-        }
-        //2. If the network has temporal nodes, expand the network to the specified horizon.
-        if (isTemporal) {
-            this.probNet = TemporalNetOperations.expandNetwork(probNet);
-            this.pNESupport = this.probNet.getPNESupport();
-        }
-        //3. Extend the pre-resolution evidence (the post-resolution evidence is not taken into account)
-        try {
-            evidence.extendEvidence(probNet);
-        } catch (IncompatibleEvidenceException | InvalidStateException | WrongCriterionException e) {
-            e.printStackTrace();
-        }
-
-        //4a. Apply transition time
-        //TODO:check
-        if(isTemporal) {
-            TemporalNetOperations.applyTransitionTime(probNet);
-        }
-
-        //4b. If the network has temporal nodes, apply discounts.
-        if (isTemporal) {
-            TemporalNetOperations.applyDiscountToUtilityNodes(probNet);
-        }
-
-        //5. Scale each utility according to the corresponding criterion.
-        if (probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType().
-                equals(MulticriteriaOptions.Type.UNICRITERION)) {
-            UtilityOperations.transformToUnicriterion(probNet);
-        }
-
-        //6. Discretize the non-observed numeric variables.
-        probNet = ProbNetOperations.convertNumericalVariablesToFS(probNet, evidence);
-
-        // TODO Revise: 7. For each super-value node, create a new node whose parents are all chance or decision nodes.
-        if (!hasOnlyChanceNodes(network)) {
-            probNet = BasicOperations.removeSuperValueNodes(network,evidence);
-            //replaceDecisionsByChanceNodesWithPolicies(probNet, null);
-        }
-
-        //8. Project the tables and build the Markov decision network.
+        checkNetworkConsistency();
+        checkEvidenceConsistency();
+        checkPoliciesConsistency();
+        probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
+        probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
+        //TODO: Imposed policies by user???
+        probNet = TaskUtilities.applyTransitionTime(probNet,isTemporal);
+        probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
+        probNet = TaskUtilities.scaleUtilities(probNet);
+        probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
+        probNet = TaskUtilities.removeSuperValueNodes(probNet,evidence);
         ProbNet markovNetworkInference = ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
-        //9. Invoke variable elimination; variables to eliminate: all in the Markov decision network except those in observable variables
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
         //TODO: should this step be moved to the core?
-        completeStrategyWithUniformPoliciesIfNecessary();
+        //completeStrategyWithUniformPoliciesIfNecessary();
     }
 
     private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence) throws NotEvaluableNetworkException, UnexpectedInferenceException {
@@ -545,6 +485,24 @@ public class VEResolution extends Resolution {
 
     private static boolean hasDecisionInIntervention(Variable dec, TablePotential auxPot) {
         return withInterventions(auxPot) && auxPot.interventions[0].hasInterventionForDecision(dec);
+    }
+
+    public boolean checkNetworkConsistency() throws NotEvaluableNetworkException {
+        if (!isEvaluable(probNet)) {
+            throw new NotEvaluableNetworkException("Not evaluable (VEResolution)");
+        } else {
+            return true;
+        }
+    }
+
+    //TODO: implement the method (and move it to TaskUtilities?)
+    public boolean checkEvidenceConsistency() {
+        return true;
+    }
+
+    //TODO: implement the method (and move it to TaskUtilities?)
+    public boolean checkPoliciesConsistency() {
+        return true;
     }
 
 }

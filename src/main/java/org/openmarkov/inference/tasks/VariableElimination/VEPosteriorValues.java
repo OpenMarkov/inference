@@ -18,7 +18,6 @@ import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.BasicOperations;
-import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.inference.tasks.PosteriorValues;
@@ -47,6 +46,7 @@ import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MIDType;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
+import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 
 import java.util.ArrayList;
@@ -211,21 +211,19 @@ public class VEPosteriorValues extends PosteriorValues {
         setPostResolutionEvidence(postResolutionEvidence);
 
         checkNetworkConsistency();
-        // TODO: check the consistency of the evidence
         checkEvidenceConsistency();
-        // TODO: Check the consistency of the network, the evidence, and the policies.
         checkPoliciesConsistency();
-        expandNetwork();
-        extendPreResolutionEvidence();
-        addPoliciesImposedByUser();
-        applyTransitionTime();
-        applyDiscounts();
-        scaleUtilities();
-        discretizeNonObservedNumericVariables();
+        probNet = TaskUtilities.expandNetwork(probNet,isTemporal);
+        probNet = TaskUtilities.extendPreResolutionEvidence(probNet,getPreResolutionEvidence());
+        probNet = TaskUtilities.addPoliciesImposedByUser(probNet);
+        probNet = TaskUtilities.applyTransitionTime(probNet,isTemporal);
+        probNet = TaskUtilities.applyDiscounts(probNet,isTemporal);
+        probNet = TaskUtilities.scaleUtilities(probNet);
+        probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet,getPreResolutionEvidence());
         resolveNetwork();
-        addPoliciesFromResolution();
-        extendPostResolutionEvidence();
-        removeSuperValueNodes();
+        TaskUtilities.addPoliciesFromResolution(probNet);
+        probNet = TaskUtilities.extendPostResolutionEvidence(probNet,getPostResolutionEvidence());
+        probNet = TaskUtilities.removeSuperValueNodes(probNet,getJoinResolutionEvidence());
 
         List<Variable> variablesOfInterestBelongToEvidence = new ArrayList<>();
         EvidenceCase evidence = getJoinResolutionEvidence();
@@ -268,7 +266,7 @@ public class VEPosteriorValues extends PosteriorValues {
         List<Node> decisionNodes = probNet.getNodes(NodeType.DECISION);
         // If there are any remaining decision nodes in the network, they do not have imposed policies
         try {
-            if (!hasOnlyChanceNodes(probNet) && hasDecisions(probNet)) {
+            if (!TaskUtilities.hasOnlyChanceNodes(probNet) && TaskUtilities.hasDecisions(probNet)) {
                 VEResolution veResolution = new VEResolution(probNet, getPreResolutionEvidence());
                 for (Node decisionNode : decisionNodes) {
                     decisionNode.setPotential(veResolution.getOptimizedPolicy(probNet.getVariable(decisionNode.getName())));
@@ -331,19 +329,6 @@ public class VEPosteriorValues extends PosteriorValues {
             throws IncompatibleEvidenceException, UnexpectedInferenceException {
 
         return variableEliminationCore.getOptimizedPolicy(decisionVariable);
-    }
-
-    /**
-     * @param network A probabilistic network
-     * @return True if the network has only chance nodes.
-     */
-    private static boolean hasOnlyChanceNodes(ProbNet network) {
-        return network.hasConstraint(OnlyChanceNodes.class);
-    }
-
-    private static boolean hasDecisions(ProbNet network) {
-        List<Node> decisionNodes = network.getNodes(NodeType.DECISION);
-        return (decisionNodes != null && !decisionNodes.isEmpty());
     }
 
     /**
@@ -484,63 +469,7 @@ public class VEPosteriorValues extends PosteriorValues {
         return optimalInterv;
     }
 
-
-    private static boolean withInterventions(TablePotential auxPot) {
-        Intervention[] auxInterv = auxPot.interventions;
-        return auxInterv != null && auxInterv.length > 0 && auxInterv[0]!=null;
-    }
-
-    private static Set<TablePotential> getPotentialsWithDecisionInIntervention(Variable dec,
-                                                                               Set<TablePotential> inputPotentials) {
-        Set<TablePotential> potsWithDecInIntervention = new HashSet<>();
-        for (TablePotential auxPot : inputPotentials) {
-            if (hasDecisionInIntervention(dec, auxPot)) {
-                potsWithDecInIntervention.add(auxPot);
-            }
-        }
-        return potsWithDecInIntervention;
-    }
-
-
-    private static boolean hasDecisionInIntervention(Variable dec, TablePotential auxPot) {
-        return withInterventions(auxPot) && auxPot.interventions[0].hasInterventionForDecision(dec);
-    }
-
-
-    public static List<TablePotential> orderPotentialsByPartialOrder(
-            List<TablePotential> utilityPotentialsVariable,List<Variable> decisionsUntilEnd) {
-        List<TablePotential> newList = new ArrayList<>();
-        Set<TablePotential> inputPotentials = new HashSet<>();
-
-        for (Potential auxPot:utilityPotentialsVariable){
-            inputPotentials.add((TablePotential) auxPot);
-        }
-
-        Set<TablePotential> withoutInterv = new HashSet<>();
-        //Remove from inputPotentials the potentials without Interventions
-        for (TablePotential auxPot: inputPotentials){
-            if (!withInterventions(auxPot)){
-                withoutInterv.add(auxPot);
-            }
-        }
-
-
-        for (Variable dec: decisionsUntilEnd){
-            Set<TablePotential> potsWithDecInIntervention;
-            potsWithDecInIntervention = getPotentialsWithDecisionInIntervention(dec,inputPotentials);
-            inputPotentials.removeAll(potsWithDecInIntervention);
-            newList.addAll(potsWithDecInIntervention);
-        }
-
-        inputPotentials.removeAll(withoutInterv);
-        newList.addAll(withoutInterv);
-
-        newList.addAll(inputPotentials);
-        return newList;
-
-    }
-
-    private boolean checkNetworkConsistency() throws NotEvaluableNetworkException {
+    public boolean checkNetworkConsistency() throws NotEvaluableNetworkException {
         if (!isEvaluable(probNet)) {
             throw new NotEvaluableNetworkException("Not evaluable (VEResolution)");
         } else {
@@ -548,88 +477,14 @@ public class VEPosteriorValues extends PosteriorValues {
         }
     }
 
-    //TODO: implement the method
-    private boolean checkEvidenceConsistency() {
+    //TODO: implement the method (and move it to TaskUtilities?)
+    public boolean checkEvidenceConsistency() {
         return true;
     }
 
-    //TODO: implement the method
-    private boolean checkPoliciesConsistency() {
+    //TODO: implement the method (and move it to TaskUtilities?)
+    public boolean checkPoliciesConsistency() {
         return true;
-    }
-
-    private void expandNetwork() {
-        if (this.isTemporal) {
-            this.probNet = TemporalNetOperations.expandNetwork(probNet);
-            this.pNESupport = this.probNet.getPNESupport();
-        }
-    }
-
-
-    private void extendPreResolutionEvidence() {
-        try {
-            if (getPreResolutionEvidence() != null) {
-                getPreResolutionEvidence().extendEvidence(probNet);
-            }
-        } catch (IncompatibleEvidenceException | InvalidStateException | WrongCriterionException e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void extendPostResolutionEvidence() {
-        try {
-            if (getPostResolutionEvidence() != null) {
-                getPostResolutionEvidence().extendEvidence(probNet);
-            }
-        } catch (IncompatibleEvidenceException | InvalidStateException | WrongCriterionException e) {
-            e.printStackTrace();
-        }
-    }
-
-    //TODO: the imposed policies are already added, aren't they? The nodes must be transformed to chance nodes. And the policies into conditional probabilities?
-    private void addPoliciesImposedByUser() {
-        if (!hasOnlyChanceNodes(probNet) && hasDecisions(probNet)) {
-            replaceDecisionsByChanceNodesWithPolicies(probNet, null);
-        }
-    }
-
-    private void applyTransitionTime() {
-        if(isTemporal) {
-            TemporalNetOperations.applyTransitionTime(probNet);
-        }
-    }
-
-    private void applyDiscounts() {
-        if (isTemporal) {
-            TemporalNetOperations.applyDiscountToUtilityNodes(probNet);
-        }
-    }
-
-    private void scaleUtilities() {
-        if (probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType().
-                equals(MulticriteriaOptions.Type.UNICRITERION)) {
-            UtilityOperations.transformToUnicriterion(probNet);
-        }
-    }
-
-    private void discretizeNonObservedNumericVariables() {
-        probNet = ProbNetOperations.convertNumericalVariablesToFS(probNet, getPreResolutionEvidence());
-    }
-
-    private void addPoliciesFromResolution() {
-        if (!hasOnlyChanceNodes(probNet) && hasDecisions(probNet)) {
-            replaceDecisionsByChanceNodesWithPolicies(probNet, null);
-        }
-    }
-
-    private void removeSuperValueNodes() {
-        if (!hasOnlyChanceNodes(probNet)) {
-            try {
-                probNet = BasicOperations.removeSuperValueNodes(probNet,getJoinResolutionEvidence());
-            } catch (IncompatibleEvidenceException e) {
-                e.printStackTrace();
-            }
-        }
     }
 
     private ProbNet pruneNetwork(ProbNet preprocessedNetwork, Variable variableOfInterest) {
