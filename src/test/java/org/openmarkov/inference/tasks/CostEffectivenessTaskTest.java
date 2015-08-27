@@ -1,5 +1,7 @@
 package org.openmarkov.inference.tasks;
 
+import static org.junit.Assert.*;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.inference.MulticriteriaOptions;
@@ -37,14 +39,12 @@ public class CostEffectivenessTaskTest {
 
         VECostEffectiveness veCostEffectiveness = new VECostEffectiveness(probNet, evidence);
 
-        TablePotential result = veCostEffectiveness.getUtility();
-        TablePotential costs = veCostEffectiveness.getGlobalUtility();
-        ProbNet newProbNet = CEPotentialOperation.getCostEffectivenessNetwork(probNet);
-        ProbNet newPronNet2 = CEPotentialOperation.getInitializedID(probNet,0,Double.POSITIVE_INFINITY);
-//        double[] costs = result.getCosts();
-//        double[] effectivities = result.getEffectivities();
-
-//        Assert.assertArrayEquals(expectedResults, result.values, 0.001);
+        TablePotential utility = veCostEffectiveness.getUtility();
+        assertNotNull(utility);
+        TablePotential globalUtility = veCostEffectiveness.getGlobalUtility();
+        assertNotNull(globalUtility);
+        assertTrue(globalUtility.getVariables().isEmpty());
+        // TODO Probar más cosas
     }
 
     public static ProbNet buildID_CEA_minimal_pgmx () {

@@ -137,22 +137,22 @@ public class VECostEffectiveness extends CostEffectiveness {
 
     @Override
     public Intervention getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
+        return variableEliminationCore.getIntervention();
     }
 
     @Override
     public Potential getOptimizedPolicy(Variable decisionVariable) throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
+        return variableEliminationCore.getOptimizedPolicy(decisionVariable);
     }
 
     @Override
     public TablePotential getGlobalUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
+        return variableEliminationCore.getUtility();
     }
 
     @Override
     public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
+        return variableEliminationCore.getProbability();
     }
 
     public TablePotential getUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
