@@ -6,19 +6,27 @@ import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.model.network.*;
+import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.inference.tasks.VariableElimination.VECostEffectiveness;
+import org.openmarkov.inference.variableElimination.model.CEP;
+import org.openmarkov.inference.variableElimination.model.UtilCEPs;
 import org.openmarkov.inference.variableElimination.operation.CEPotentialOperation;
 
 import java.io.File;
 import java.io.InputStream;
 import java.util.Arrays;
 
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.JTable;
+
 /**
  * Created by Jorge on 30/07/2015.
  */
-public class CostEffectivenessTaskTest {
+@SuppressWarnings("serial")
+public class CostEffectivenessTaskTest extends JFrame {
 
     @Before
     public void setUp() throws Exception {
@@ -45,6 +53,9 @@ public class CostEffectivenessTaskTest {
         assertNotNull(globalUtility);
         assertTrue(globalUtility.getVariables().isEmpty());
         // TODO Probar más cosas
+        JPanel jPanel = new javax.swing.JPanel();
+        jPanel.add(UtilCEPs.getJTableFromCEP((CEP)((GTablePotential)utility).elementTable.get(0)));
+        pack();
     }
 
     public static ProbNet buildID_CEA_minimal_pgmx () {
