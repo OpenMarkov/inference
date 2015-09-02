@@ -78,6 +78,9 @@ public class VEPosteriorValues extends PosteriorValues {
 
     private VariableEliminationCore variableEliminationCore = null;
 
+    private EvidenceCase networkPreResolutionEvidence;
+    private EvidenceCase networkPostResolutionEvidence;
+
     //TODO: remove?
     private HashMap<Variable, Potential> strategy;
 
@@ -195,7 +198,9 @@ public class VEPosteriorValues extends PosteriorValues {
         ProbNet markovNetworkInference;
 
         this.probNet = network.copy();
-        this.pNESupport = this.probNet.getPNESupport();
+        networkPreResolutionEvidence = new EvidenceCase(preResolutionEvidence);
+        networkPostResolutionEvidence = new EvidenceCase(postResolutionEvidence);
+        pNESupport = probNet.getPNESupport();
         //setInferenceStateAndInitializeStructures(InferenceState.PRERESOLUTION);
         setConditioningVariables(new ArrayList<Variable>());
         useCoalescedInterventions = true;
@@ -207,8 +212,8 @@ public class VEPosteriorValues extends PosteriorValues {
         });
 
         isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
-        setPreResolutionEvidence(preResolutionEvidence);
-        setPostResolutionEvidence(postResolutionEvidence);
+        setPreResolutionEvidence(networkPreResolutionEvidence);
+        setPostResolutionEvidence(networkPostResolutionEvidence);
 
         checkNetworkConsistency();
         checkEvidenceConsistency();

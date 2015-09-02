@@ -105,6 +105,8 @@ public class VEResolution extends Resolution {
     private HashMap<Variable, Potential> strategy;
     private TablePotential globalUtility;
 
+    private EvidenceCase networkEvidence;
+
     /** Set of network types where the algorithm can be applied. */
     //private List<NetworkType> networkTypesApplicable;
 
@@ -196,10 +198,11 @@ public class VEResolution extends Resolution {
      * @throws UnexpectedInferenceException 
      * @throws IncompatibleEvidenceException 
      */
-    public VEResolution(ProbNet network, EvidenceCase evidence) 
+    public VEResolution(ProbNet network, EvidenceCase evidence)
     		throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
         super(network);
         this.probNet = network.copy();
+        this.networkEvidence = new EvidenceCase(evidence);
         this.pNESupport = this.probNet.getPNESupport();
         //setInferenceStateAndInitializeStructures(InferenceState.PRERESOLUTION);
         setConditioningVariables(new ArrayList<Variable>());
@@ -224,7 +227,7 @@ public class VEResolution extends Resolution {
         probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
         probNet = TaskUtilities.scaleUtilities(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
-        probNet = TaskUtilities.removeSuperValueNodes(probNet,evidence);
+        probNet = TaskUtilities.removeSuperValueNodes(probNet,networkEvidence);
         ProbNet markovNetworkInference = ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
         //TODO: should this step be moved to the core?
@@ -304,12 +307,6 @@ public class VEResolution extends Resolution {
         return heuristicFactory.getHeuristic(markovNetworkInference, projectedOrderVariables);
     }
 
-
-
-
-
-
-
     /**
      * Every decision not belonging to conditioning variables and with null
      * policy needs a uniform policy to be assigned.
@@ -350,7 +347,6 @@ public class VEResolution extends Resolution {
         }
         return utilityPotentials;
     }
-
 
     /**
      * Removes constant potentials (only have one value in attribute values)
@@ -504,5 +500,4 @@ public class VEResolution extends Resolution {
     public boolean checkPoliciesConsistency() {
         return true;
     }
-
 }

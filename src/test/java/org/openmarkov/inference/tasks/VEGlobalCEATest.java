@@ -9,10 +9,9 @@ import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
-import org.openmarkov.inference.tasks.VariableElimination.VECostEffectiveness;
+import org.openmarkov.inference.tasks.VariableElimination.VEGlobalCEA;
 import org.openmarkov.inference.variableElimination.model.CEP;
 import org.openmarkov.inference.variableElimination.model.UtilCEPs;
-import org.openmarkov.inference.variableElimination.operation.CEPotentialOperation;
 
 import java.io.File;
 import java.io.InputStream;
@@ -20,13 +19,12 @@ import java.util.Arrays;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import javax.swing.JTable;
 
 /**
  * Created by Jorge on 30/07/2015.
  */
 @SuppressWarnings("serial")
-public class CostEffectivenessTaskTest extends JFrame {
+public class VEGlobalCEATest extends JFrame {
 
     @Before
     public void setUp() throws Exception {
@@ -45,11 +43,11 @@ public class CostEffectivenessTaskTest extends JFrame {
 
         EvidenceCase evidence = new EvidenceCase();
 
-        VECostEffectiveness veCostEffectiveness = new VECostEffectiveness(probNet, evidence);
+        VEGlobalCEA veGlobalCEA = new VEGlobalCEA(probNet, evidence);
 
-        TablePotential utility = veCostEffectiveness.getUtility();
+        TablePotential utility = veGlobalCEA.getUtility();
         assertNotNull(utility);
-        TablePotential globalUtility = veCostEffectiveness.getGlobalUtility();
+        TablePotential globalUtility = veGlobalCEA.getGlobalUtility();
         assertNotNull(globalUtility);
         assertTrue(globalUtility.getVariables().isEmpty());
         // TODO Probar más cosas

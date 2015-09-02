@@ -32,25 +32,36 @@ import java.util.List;
 /**
  * Created by Jorge on 13/07/2015.
  */
-public class VECostEffectiveness extends CostEffectiveness {
+public class VEGlobalCEA extends CostEffectiveness {
 
     private VariableEliminationCore variableEliminationCore = null;
+    private EvidenceCase networkPreResolutionEvidence;
 
     // ** OUTPUTS OF THE RESOLUTION PHASE **//
     private HashMap<Variable, Potential> strategy;
     private TablePotential globalUtility;
 
     /**
+     * @param probNet a symmetric network having at least two criteria (and usually decisions and utility nodes)
+     * @throws NotEvaluableNetworkException
+     */
+    public VEGlobalCEA(ProbNet probNet) throws NotEvaluableNetworkException {
+        this(probNet, new EvidenceCase());
+    }
+
+    /**
      * It indicates if it is allowed to use coalescence in the Interventions obtained from the evaluation
      */
     protected boolean useCoalescedInterventions;
     /**
-     * @param probNet The network used in the inference
+     * @param probNet a symmetric network having at least two criteria (and usually decisions and utility nodes)
+     * @param preResolutionEvidence pre-resolution evidence
      * @throws NotEvaluableNetworkException
      */
-    public VECostEffectiveness(ProbNet probNet, EvidenceCase evidence) throws NotEvaluableNetworkException {
+    public VEGlobalCEA(ProbNet probNet, EvidenceCase preResolutionEvidence) throws NotEvaluableNetworkException {
         super(probNet);
         this.probNet = probNet;
+        this.networkPreResolutionEvidence = new EvidenceCase(preResolutionEvidence);
         this.pNESupport = this.probNet.getPNESupport();
         setConditioningVariables(new ArrayList<Variable>());
         useCoalescedInterventions = true;
@@ -77,7 +88,7 @@ public class VECostEffectiveness extends CostEffectiveness {
 
         //3. Extend the pre-resolution evidence (the post-resolution evidence is not taken into account)
         try {
-            evidence.extendEvidence(probNet);
+            networkPreResolutionEvidence.extendEvidence(probNet);
         } catch (IncompatibleEvidenceException | InvalidStateException | WrongCriterionException e) {
             e.printStackTrace();
         }
@@ -100,7 +111,7 @@ public class VECostEffectiveness extends CostEffectiveness {
         }
 
         //6. Discretize the non-observed numeric variables.
-        probNet = ProbNetOperations.convertNumericalVariablesToFS(probNet, evidence);
+        probNet = ProbNetOperations.convertNumericalVariablesToFS(probNet, networkPreResolutionEvidence);
 
         //7. Absorb the utility nodes having children into their children.
         if (!probNet.hasConstraint(OnlyChanceNodes.class)) {
@@ -229,7 +240,6 @@ public class VECostEffectiveness extends CostEffectiveness {
 
         // Build list of variables to eliminate
         List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
-        List<List<Variable>> variablesToEliminate2 = BasicOperations.calculatePartialOrder(probNet);
         //TODO: eliminate the observable variables (DANs)
 
         // Create heuristic instance
