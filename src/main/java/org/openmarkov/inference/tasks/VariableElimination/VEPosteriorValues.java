@@ -242,7 +242,7 @@ public class VEPosteriorValues extends PosteriorValues {
                 else {
                     preprocessedNetwork = probNet.copy();
                     preprocessedNetwork = pruneNetwork(preprocessedNetwork, variableOfInterest);
-                    markovNetworkInference = ProjectTablesAndBuildMarkovDecisionNetwork(preprocessedNetwork, evidence);
+                    markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(preprocessedNetwork, evidence);
                     InvokeVariableEliminationCore(markovNetworkInference, evidence, variableOfInterest);
                 }
             }
@@ -317,17 +317,6 @@ public class VEPosteriorValues extends PosteriorValues {
         posteriorValues.put(variableOfInterest, posteriorValue);
     }
 
-    private ProbNet ProjectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence) {
-        ProbNet markovNetworkInference = null;
-        List<TablePotential> projectedTablePotentials;
-        try {
-            projectedTablePotentials = network.tableProjectPotentials(evidence);
-            markovNetworkInference = network.buildMarkovDecisionNetwork(projectedTablePotentials); //,purpose
-        } catch (NonProjectablePotentialException | WrongCriterionException e) {
-            e.printStackTrace();
-        }
-        return markovNetworkInference;
-    }
 
     @Override
     public Potential getOptimizedPolicy(Variable decisionVariable)

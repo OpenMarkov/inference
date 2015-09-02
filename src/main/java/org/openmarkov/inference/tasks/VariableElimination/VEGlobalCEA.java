@@ -23,6 +23,7 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
+import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 
 import java.util.ArrayList;
@@ -121,7 +122,7 @@ public class VEGlobalCEA extends CostEffectiveness {
         }
 
         //8. Project the tables and build the Markov decision network.
-        ProbNet markovNetworkInference = ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
+        ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
 
         //9. Invoke variable elimination; variables to eliminate: all in the Markov decision network except those in observable variables
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
@@ -175,18 +176,6 @@ public class VEGlobalCEA extends CostEffectiveness {
         return null;
     }
 
-    // TODO - Extract this method to an utility class (eg. Operations)
-    private ProbNet ProjectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence) {
-        ProbNet markovNetworkInference = null;
-        List<TablePotential> projectedTablePotentials;
-        try {
-            projectedTablePotentials = network.tableProjectPotentials(evidence);
-            markovNetworkInference = network.buildMarkovDecisionNetwork(projectedTablePotentials); //,purpose
-        } catch (NonProjectablePotentialException | WrongCriterionException e) {
-            e.printStackTrace();
-        }
-        return markovNetworkInference;
-    }
 
 //    // TODO - Check this code. Call Core directly (not VEResolution)
 //    protected TablePotential runAnalysis(ProbNet expandedNetwork, EvidenceCase evidence) {

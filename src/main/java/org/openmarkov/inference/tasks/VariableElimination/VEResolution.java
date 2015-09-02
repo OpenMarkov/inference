@@ -215,7 +215,7 @@ public class VEResolution extends Resolution {
             }
         });
 
-        boolean isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
+        isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
 
         checkNetworkConsistency();
         checkEvidenceConsistency();
@@ -223,12 +223,12 @@ public class VEResolution extends Resolution {
         probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
         //TODO: Imposed policies by user???
-        probNet = TaskUtilities.applyTransitionTime(probNet,isTemporal);
+        probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
         probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
         probNet = TaskUtilities.scaleUtilities(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet,networkEvidence);
-        ProbNet markovNetworkInference = ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
+        ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
         //TODO: should this step be moved to the core?
         //completeStrategyWithUniformPoliciesIfNecessary();
@@ -249,17 +249,7 @@ public class VEResolution extends Resolution {
         variableEliminationCore = new VariableEliminationCore(network, heuristic);
     }
 
-    private ProbNet ProjectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence) {
-        ProbNet markovNetworkInference = null;
-        List<TablePotential> projectedTablePotentials;
-        try {
-            projectedTablePotentials = network.tableProjectPotentials(evidence);
-            markovNetworkInference = network.buildMarkovDecisionNetwork(projectedTablePotentials); //,purpose
-        } catch (NonProjectablePotentialException | WrongCriterionException e) {
-            e.printStackTrace();
-        }
-        return markovNetworkInference;
-    }
+
 
 
     @Override

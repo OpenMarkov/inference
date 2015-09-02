@@ -9,10 +9,7 @@
 
 package org.openmarkov.inference.tasks;
 
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.InvalidStateException;
-import org.openmarkov.core.exception.NodeNotFoundException;
-import org.openmarkov.core.exception.WrongCriterionException;
+import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -25,6 +22,7 @@ import org.openmarkov.core.model.network.UtilityOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.TablePotential;
 
 import java.util.List;
 
@@ -223,5 +221,17 @@ public class TaskUtilities {
             }
         }
         return policy;
+    }
+
+    public static ProbNet ProjectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence) {
+        ProbNet markovNetworkInference = null;
+        List<TablePotential> projectedTablePotentials;
+        try {
+            projectedTablePotentials = network.tableProjectPotentials(evidence);
+            markovNetworkInference = network.buildMarkovDecisionNetwork(projectedTablePotentials); //,purpose
+        } catch (NonProjectablePotentialException | WrongCriterionException e) {
+            e.printStackTrace();
+        }
+        return markovNetworkInference;
     }
 }
