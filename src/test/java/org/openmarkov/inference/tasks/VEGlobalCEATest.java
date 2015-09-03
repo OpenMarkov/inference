@@ -11,7 +11,6 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.inference.tasks.VariableElimination.VEGlobalCEA;
 import org.openmarkov.inference.variableElimination.model.CEP;
-import org.openmarkov.inference.variableElimination.model.UtilCEPs;
 
 import java.io.File;
 import java.io.InputStream;
@@ -51,9 +50,6 @@ public class VEGlobalCEATest extends JFrame {
         assertNotNull(globalUtility);
         assertTrue(globalUtility.getVariables().isEmpty());
         // TODO Probar más cosas
-        JPanel jPanel = new javax.swing.JPanel();
-        jPanel.add(UtilCEPs.getJTableFromCEP((CEP)((GTablePotential)utility).elementTable.get(0)));
-        pack();
     }
 
     public static ProbNet buildID_CEA_minimal_pgmx () {
