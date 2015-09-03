@@ -149,7 +149,7 @@ public class VEGlobalCEA extends CostEffectiveness {
 
     @Override
     public Intervention getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getIntervention();
+        return variableEliminationCore.getUtility().interventions[0];
     }
 
     @Override

@@ -71,35 +71,8 @@ import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 
 public class VEResolution extends Resolution {
 
-    /**
-     * Indicates the state of the InferenceAlgorithm object. PRERESOLUTION
-     * indicates that the network has been edited and is prepared for any query.
-     * POSTRESOLUTION indicates that the policy of every decision in network has
-     * been calculated, and therefore queries about posterior probabilities and
-     * utilities are accepted.
-     *
-     */
-    public enum InferenceState {
-        PRERESOLUTION, POSTRESOLUTION
-    }
-
-    InferenceState inferenceState;
 
     private VariableEliminationCore variableEliminationCore = null;
-
-    /**
-     * This type is used when invoking method 'performInference'. Purpose of the
-     * inference: STRATEGY_AND_MEU indicates the inference performed is aimed to
-     * calculate the strategy and the global utility (maximum expected utility)
-     * POSTERIOR_PROB indicates that the inference's objective is calculating
-     * some posterior probability POSTERIOR_UTIL indicates that the inference's
-     * objective is calculating some posterior utility EXPECTED_UTIL indicates
-     * the inference performed is aimed to calculate the expected utilities of a
-     * policy
-     */
-    public enum InferencePurpose {
-        STRATEGY_AND_MEU, POSTERIOR_PROB, POSTERIOR_UTIL, EXPECTED_UTIL
-    }
 
     // ** OUTPUTS OF THE RESOLUTION PHASE **//
     private HashMap<Variable, Potential> strategy;
@@ -124,27 +97,9 @@ public class VEResolution extends Resolution {
      */
     protected boolean useCoalescedInterventions;
 
-    /**
-     * @return A new <code>ArrayList</code> of <code>PNConstraint</code>.
-     */
-    protected static List<PNConstraint> initializeAdditionalConstraints() {
-        List<PNConstraint> constraints = new ArrayList<>();
-        constraints.add(new NoMixedParents());
-        return constraints;
-    }
 
-    /**
-     * @return An <code>ArrayList</code> of <code>NetworkType</code> where the
-     *         algorithm can be applied: Bayesian networks and influence
-     *         diagrams.
-     */
-    protected static List<NetworkType> initializeNetworkTypesApplicable() {
-        List<NetworkType> networkTypes = new ArrayList<>();
-        networkTypes.add(BayesianNetworkType.getUniqueInstance());
-        networkTypes.add(InfluenceDiagramType.getUniqueInstance());
-        networkTypes.add(MIDType.getUniqueInstance());
-        return networkTypes;
-    }
+
+
 
     /**
      * @return An <code>ArrayList</code> of <code>NetworkType</code> where the
@@ -204,7 +159,6 @@ public class VEResolution extends Resolution {
         this.probNet = network.copy();
         this.networkEvidence = new EvidenceCase(evidence);
         this.pNESupport = this.probNet.getPNESupport();
-        //setInferenceStateAndInitializeStructures(InferenceState.PRERESOLUTION);
         setConditioningVariables(new ArrayList<Variable>());
         useCoalescedInterventions = true;
         strategy = new HashMap<>();
@@ -221,15 +175,15 @@ public class VEResolution extends Resolution {
         checkEvidenceConsistency();
         checkPoliciesConsistency();
         probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
-        probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
+        probNet = TaskUtilities.extendPreResolutionEvidence(probNet, networkEvidence);
         //TODO: Imposed policies by user???
         probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
         probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
         probNet = TaskUtilities.scaleUtilities(probNet);
-        probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
+        probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, networkEvidence);
         probNet = TaskUtilities.removeSuperValueNodes(probNet,networkEvidence);
-        ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
-        InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
+        ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, networkEvidence);
+        InvokeVariableEliminationCore(markovNetworkInference, networkEvidence);
         //TODO: should this step be moved to the core?
         //completeStrategyWithUniformPoliciesIfNecessary();
     }
@@ -259,16 +213,6 @@ public class VEResolution extends Resolution {
         return variableEliminationCore.getOptimizedPolicy(decisionVariable);
     }
 
-
-    /**
-     * @param network A probabilistic network
-     * @return True if the network has only chance nodes.
-     */
-    private static boolean hasOnlyChanceNodes(ProbNet network) {
-
-        return network.hasConstraint(OnlyChanceNodes.class);
-    }
-
     /**
      * Creates an heuristic associated to <code>network</code>
      *
@@ -295,31 +239,6 @@ public class VEResolution extends Resolution {
                 this.probNet, queryVariables, evidenceVariables, conditioningVariables, variablesToEliminate);
 
         return heuristicFactory.getHeuristic(markovNetworkInference, projectedOrderVariables);
-    }
-
-    /**
-     * Every decision not belonging to conditioning variables and with null
-     * policy needs a uniform policy to be assigned.
-     * @throws UnexpectedInferenceException 
-     * @throws IncompatibleEvidenceException 
-     */
-    private void completeStrategyWithUniformPoliciesIfNecessary() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-
-        List<Variable> decisionVariables = probNet.getVariables(NodeType.DECISION);
-        List<Variable> conditioningVariables = this.getConditioningVariables();
-        for (Variable decisionVariable : decisionVariables) {
-            if (variableEliminationCore.getOptimizedPolicy(decisionVariable) == null
-                    && !conditioningVariables.contains(decisionVariable)) {
-                List<Variable> variables = new ArrayList<>();
-                variables.add(decisionVariable);
-                List<Node> parents = probNet.getNode(decisionVariable).getParents();
-                for (Node parentNode : parents) {
-                    variables.add(parentNode.getVariable());
-                }
-                strategy.put(decisionVariable, new TablePotential(variables,
-                        PotentialRole.CONDITIONAL_PROBABILITY));
-            }
-        }
     }
 
     /**
@@ -397,47 +316,6 @@ public class VEResolution extends Resolution {
         return ((potential != null) && (potential.getVariables().size() > 0));
     }
 
-    public static void checkEvaluability(ProbNet probNet) throws NotEvaluableNetworkException {
-        boolean isApplicable;
-
-        List<NetworkType> networkTypes = initializeNetworkTypesApplicable();
-
-        isApplicable = false;
-        NetworkType networkType = probNet.getNetworkType();
-        // Check that there is a network type applicable equal to type of
-        // probNet
-        for (int i = 0; (i < networkTypes.size()) && !isApplicable; i++) {
-            isApplicable = networkType == networkTypes.get(i);
-        }
-
-        if (!isApplicable) {
-            throw new NotEvaluableNetworkException("Network type " + networkType.toString()
-                    + "is not evaluable.");
-        } else {
-            // Check that the probNet satisfies the specific constraints of the
-            // algorithm
-            List<PNConstraint> additionalConstraints = initializeAdditionalConstraints();
-            // Removed from the for en clause "&& isApplicable"
-            //for (int i = 0; (i < additionalConstraints.size()) && isApplicable; i++) {
-            // And then replacer to for..each
-            /*
-                        for (int i = 0; i < additionalConstraints.size(); i++) {
-                PNConstraint pnConstraint = additionalConstraints.get(i);
-                if (!pnConstraint.checkProbNet(probNet)) {
-                    throw new NotEvaluableNetworkException("Constraint " + pnConstraint.toString()
-                            + " is not satisfied by the network.");
-                }
-            }
-             */
-            for (PNConstraint pnConstraint : additionalConstraints) {
-                if (!pnConstraint.checkProbNet(probNet)) {
-                    throw new NotEvaluableNetworkException("Constraint " + pnConstraint.toString()
-                            + " is not satisfied by the network.");
-                }
-            }
-        }
-    }
-
     @Override
     public Intervention getOptimalStrategy() throws IncompatibleEvidenceException,
             UnexpectedInferenceException {
@@ -453,41 +331,4 @@ public class VEResolution extends Resolution {
         return null;
     }
 
-    private static boolean withInterventions(TablePotential auxPot) {
-        Intervention[] auxInterv = auxPot.interventions;
-        return auxInterv != null && auxInterv.length > 0 && auxInterv[0]!=null;
-    }
-
-    private static Set<TablePotential> getPotentialsWithDecisionInIntervention(Variable dec,
-                                                                               Set<TablePotential> inputPotentials) {
-        Set<TablePotential> potsWithDecInIntervention = new HashSet<>();
-        for (TablePotential auxPot : inputPotentials) {
-            if (hasDecisionInIntervention(dec, auxPot)) {
-                potsWithDecInIntervention.add(auxPot);
-            }
-        }
-        return potsWithDecInIntervention;
-    }
-
-    private static boolean hasDecisionInIntervention(Variable dec, TablePotential auxPot) {
-        return withInterventions(auxPot) && auxPot.interventions[0].hasInterventionForDecision(dec);
-    }
-
-    public boolean checkNetworkConsistency() throws NotEvaluableNetworkException {
-        if (!isEvaluable(probNet)) {
-            throw new NotEvaluableNetworkException("Not evaluable (VEResolution)");
-        } else {
-            return true;
-        }
-    }
-
-    //TODO: implement the method (and move it to TaskUtilities?)
-    public boolean checkEvidenceConsistency() {
-        return true;
-    }
-
-    //TODO: implement the method (and move it to TaskUtilities?)
-    public boolean checkPoliciesConsistency() {
-        return true;
-    }
 }

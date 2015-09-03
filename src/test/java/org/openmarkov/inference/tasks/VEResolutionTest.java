@@ -13,7 +13,7 @@ import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.InferenceResolutionTaskIDTest;
-import org.openmarkov.core.inference.tasks.Task;
+import org.openmarkov.core.inference.tasks.Resolution;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
@@ -24,7 +24,7 @@ import org.openmarkov.inference.tasks.VariableElimination.VEResolution;
 
 public class VEResolutionTest extends InferenceResolutionTaskIDTest {
 	@Override
-	public Task buildInferenceTask(ProbNet probNet) throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
+	public Resolution buildInferenceTask(ProbNet probNet) throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
 		return new VEResolution(probNet, new EvidenceCase());
 	}
 

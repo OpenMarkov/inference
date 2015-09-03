@@ -157,20 +157,9 @@ public class VEPosteriorValues extends PosteriorValues {
         return variableEliminationCore.getUtility();
     }
 
-    public TablePotential getJointProbability(List<Variable> interestVariables)
-            throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null; //variableEliminationCore.getProbability(interestVariables);
-    }
-
     public HashMap<Variable, TablePotential> getPosteriorValues()
             throws IncompatibleEvidenceException, UnexpectedInferenceException {
         return posteriorValues;
-    }
-
-    //@Override
-    public HashMap<Variable, TablePotential> getProbsAndUtilities(List<Variable> variablesOfInterest)
-            throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
     }
 
     public VEPosteriorValues(ProbNet network, List<Variable> variablesOfInterest)
@@ -349,52 +338,6 @@ public class VEPosteriorValues extends PosteriorValues {
         return heuristicFactory.getHeuristic(markovNetworkInference, projectedOrderVariables);
     }
 
-
-
-    /**
-     * @param potential a TablePotential
-     * @param decision variable
-     * @return A new potential equivalent to the input potential, where the
-     *         'decision' appears in the first position
-     */
-    private TablePotential putDecisionVariableFirst(TablePotential potential,
-                                                    Variable decision) {
-        TablePotential newPotential = potential;
-
-        List<Variable> variables = potential.getVariables();
-        if (variables.indexOf(decision) != 0) {
-            List<Variable> reorderedVariables = new ArrayList<>(variables);
-            Collections.swap(reorderedVariables, 0, variables.indexOf(decision));
-            newPotential = DiscretePotentialOperations.reorder(potential, reorderedVariables);
-        }
-        return newPotential;
-    }
-
-    /**
-     * Every decision not belonging to conditioning variables and with null
-     * policy needs a uniform policy to be assigned.
-     * @throws UnexpectedInferenceException
-     * @throws IncompatibleEvidenceException
-     */
-    private void completeStrategyWithUniformPoliciesIfNecessary() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-
-        List<Variable> decisionVariables = probNet.getVariables(NodeType.DECISION);
-        List<Variable> conditioningVariables = this.getConditioningVariables();
-        for (Variable decisionVariable : decisionVariables) {
-            if (variableEliminationCore.getOptimizedPolicy(decisionVariable) == null
-                    && !conditioningVariables.contains(decisionVariable)) {
-                List<Variable> variables = new ArrayList<>();
-                variables.add(decisionVariable);
-                List<Node> parents = probNet.getNode(decisionVariable).getParents();
-                for (Node parentNode : parents) {
-                    variables.add(parentNode.getVariable());
-                }
-                strategy.put(decisionVariable, new TablePotential(variables,
-                        PotentialRole.CONDITIONAL_PROBABILITY));
-            }
-        }
-    }
-
     /**
      * @param set <code>Set<TablePotential></code>
      * @return The list of utility potentials from a list of potentials
@@ -463,24 +406,6 @@ public class VEPosteriorValues extends PosteriorValues {
         return optimalInterv;
     }
 
-    public boolean checkNetworkConsistency() throws NotEvaluableNetworkException {
-        if (!isEvaluable(probNet)) {
-            throw new NotEvaluableNetworkException("Not evaluable (VEResolution)");
-        } else {
-            return true;
-        }
-    }
-
-    //TODO: implement the method (and move it to TaskUtilities?)
-    public boolean checkEvidenceConsistency() {
-        return true;
-    }
-
-    //TODO: implement the method (and move it to TaskUtilities?)
-    public boolean checkPoliciesConsistency() {
-        return true;
-    }
-
     private ProbNet pruneNetwork(ProbNet preprocessedNetwork, Variable variableOfInterest) {
         //Prune all the nodes except the variable of interest and its ancestors (and the corresponding findings).
         List<Variable> variablesNotToBePruned = new ArrayList<>();
@@ -500,5 +425,7 @@ public class VEPosteriorValues extends PosteriorValues {
         }
         return null;
     }
+
+
 
 }

@@ -8,7 +8,7 @@ import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.InferencePropagationTaskIDTest;
-import org.openmarkov.core.inference.tasks.Task;
+import org.openmarkov.core.inference.tasks.PosteriorValues;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
@@ -24,7 +24,7 @@ import java.util.List;
 
 public class VEPosteriorValuesTest extends InferencePropagationTaskIDTest {
 	@Override
-	public Task buildInferenceTask(ProbNet probNet, List<Variable> variablesOfInterest,
+	public PosteriorValues buildInferenceTask(ProbNet probNet, List<Variable> variablesOfInterest,
 								   EvidenceCase preResolutionEvidence, EvidenceCase postResolutionEvidence)
 			throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
 		return new VEPosteriorValues(probNet, variablesOfInterest, preResolutionEvidence, postResolutionEvidence);
