@@ -236,7 +236,7 @@ public class VEGlobalCEA extends CostEffectiveness {
                 conditioningVariables, variablesToEliminate);
 
         try {
-            variableEliminationCore = new VariableEliminationCore(network,heuristic);
+            variableEliminationCore = new VariableEliminationCore(network,heuristic, true);
         } catch (UnexpectedInferenceException e) {
             e.printStackTrace();
         }

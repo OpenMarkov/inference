@@ -296,7 +296,7 @@ public class VEPosteriorValues extends PosteriorValues {
                 evidence.getVariables(), conditioningVariables, variablesToEliminate);
 
         try {
-            variableEliminationCore = new VariableEliminationCore(network, heuristic);
+            variableEliminationCore = new VariableEliminationCore(network, heuristic, false);
         } catch (UnexpectedInferenceException e) {
             e.printStackTrace();
         }
