@@ -101,13 +101,18 @@ public class VEResolution extends Resolution {
      * @throws UnexpectedInferenceException 
      * @throws IncompatibleEvidenceException 
      */
-    public VEResolution(ProbNet network, EvidenceCase preResolutionEvidence)
+    public VEResolution(ProbNet network, EvidenceCase preResolutionEvidence, List<Variable> conditionningVariables)
     		throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
         super(network);
 
         setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
         this.pNESupport = this.probNet.getPNESupport();
-        setConditioningVariables(new ArrayList<Variable>());
+
+        if (conditionningVariables != null) {
+            setConditioningVariables(conditionningVariables);
+        } else {
+            setConditioningVariables(new ArrayList<Variable>());
+        }
 
         setHeuristicFactory(new HeuristicFactory() {
             @Override

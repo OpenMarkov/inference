@@ -124,7 +124,7 @@ public class VEPosteriorValues extends PosteriorValues {
                              List<Variable> variablesOfInterest,
                              EvidenceCase preResolutionEvidence,
                              EvidenceCase postResolutionEvidence,
-                             Variable conditioningVariable)
+                             List<Variable> conditioningVariable)
             throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
         super(network);
 
@@ -136,7 +136,7 @@ public class VEPosteriorValues extends PosteriorValues {
         pNESupport = probNet.getPNESupport();
 
         if (conditioningVariable != null) {
-            setConditioningVariables(Collections.singletonList(conditioningVariable));
+            setConditioningVariables(conditioningVariable);
         } else {
             setConditioningVariables(new ArrayList<Variable>());
         }
@@ -154,10 +154,10 @@ public class VEPosteriorValues extends PosteriorValues {
         checkNetworkConsistency();
         checkEvidenceConsistency();
         checkPoliciesConsistency();
-        probNet = TaskUtilities.expandNetwork(probNet,isTemporal);
-        probNet = TaskUtilities.extendPreResolutionEvidence(probNet,getPreResolutionEvidence());
+        probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
+        probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.addPoliciesImposedByUser(probNet);
-        probNet = TaskUtilities.applyTransitionTime(probNet,isTemporal);
+        //probNet = TaskUtilities.applyTransitionTime(probNet,isTemporal);
         probNet = TaskUtilities.applyDiscounts(probNet,isTemporal);
         probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet,getPreResolutionEvidence());
@@ -206,7 +206,14 @@ public class VEPosteriorValues extends PosteriorValues {
         // If there are any remaining decision nodes in the network, they do not have imposed policies
         try {
             if (!TaskUtilities.hasOnlyChanceNodes(probNet) && TaskUtilities.hasDecisions(probNet)) {
-                VEResolution veResolution = new VEResolution(probNet, getPreResolutionEvidence());
+                VEResolution veResolution = new VEResolution(probNet, getPreResolutionEvidence(), getConditioningVariables());
+
+                for (Variable conditioningVariable : conditioningVariables) {
+                    if (probNet.getNode(conditioningVariable).getNodeType() == NodeType.DECISION) {
+                        decisionNodes.remove(probNet.getNode(conditioningVariable));
+                    }
+                }
+
                 for (Node decisionNode : decisionNodes) {
                     decisionNode.setPotential(veResolution.getOptimizedPolicy(probNet.getVariable(decisionNode.getName())));
                 }
@@ -329,6 +336,4 @@ public class VEPosteriorValues extends PosteriorValues {
         }
         return null;
     }
-
-
 }

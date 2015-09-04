@@ -17,6 +17,7 @@ import org.openmarkov.inference.tasks.TaskUtilities;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
@@ -62,7 +63,7 @@ public class VETemporalEvolution extends TemporalEvolution {
         checkPoliciesConsistency();
 
         try {
-            VEPosteriorValues vePosteriorValues = new VEPosteriorValues(this.probNet,variablesOfInterest,this.networkEvidence, new EvidenceCase(), decisionVariable);
+            VEPosteriorValues vePosteriorValues = new VEPosteriorValues(this.probNet,variablesOfInterest,this.networkEvidence, new EvidenceCase(), Collections.singletonList(decisionVariable));
             posteriorValues = vePosteriorValues.getPosteriorValues();
         } catch (IncompatibleEvidenceException e) {
             e.printStackTrace();

@@ -25,7 +25,7 @@ import org.openmarkov.inference.tasks.VariableElimination.VEResolution;
 public class VEResolutionTest extends InferenceResolutionTaskIDTest {
 	@Override
 	public Resolution buildInferenceTask(ProbNet probNet) throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
-		return new VEResolution(probNet, new EvidenceCase());
+		return new VEResolution(probNet, new EvidenceCase(), null);
 	}
 
 	/**
