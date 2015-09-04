@@ -1,22 +1,16 @@
 package org.openmarkov.inference.tasks.VariableElimination;
 
 import org.openmarkov.core.exception.*;
-import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
-import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.inference.tasks.TemporalEvolution;
 import org.openmarkov.core.model.network.EvidenceCase;
-import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.potential.Intervention;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -63,7 +57,7 @@ public class VETemporalEvolution extends TemporalEvolution {
         checkPoliciesConsistency();
 
         try {
-            VEPosteriorValues vePosteriorValues = new VEPosteriorValues(this.probNet,variablesOfInterest,this.networkEvidence, new EvidenceCase(), Collections.singletonList(decisionVariable));
+            VEPropagation vePosteriorValues = new VEPropagation(this.probNet,variablesOfInterest,this.networkEvidence, new EvidenceCase(), Collections.singletonList(decisionVariable));
             posteriorValues = vePosteriorValues.getPosteriorValues();
         } catch (IncompatibleEvidenceException e) {
             e.printStackTrace();

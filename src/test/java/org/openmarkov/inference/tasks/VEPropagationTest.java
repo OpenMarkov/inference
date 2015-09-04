@@ -8,26 +8,26 @@ import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.ParserException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.InferencePropagationTaskIDTest;
-import org.openmarkov.core.inference.tasks.PosteriorValues;
+import org.openmarkov.core.inference.tasks.Propagation;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.UniformPotential;
-import org.openmarkov.inference.tasks.VariableElimination.VEPosteriorValues;
+import org.openmarkov.inference.tasks.VariableElimination.VEPropagation;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class VEPosteriorValuesTest extends InferencePropagationTaskIDTest {
+public class VEPropagationTest extends InferencePropagationTaskIDTest {
 	@Override
-	public PosteriorValues buildInferenceTask(ProbNet probNet, List<Variable> variablesOfInterest,
+	public Propagation buildInferenceTask(ProbNet probNet, List<Variable> variablesOfInterest,
 								   EvidenceCase preResolutionEvidence, EvidenceCase postResolutionEvidence)
 			throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
-		return new VEPosteriorValues(probNet, variablesOfInterest, preResolutionEvidence, postResolutionEvidence,null);
+		return new VEPropagation(probNet, variablesOfInterest, preResolutionEvidence, postResolutionEvidence,null);
 	}
 
 	/**
