@@ -135,7 +135,12 @@ public class VECEADecision extends CEADecision {
     }
 
     public CEP[] getCEPs() {
-        GTablePotential gTablePotential = (GTablePotential)variableEliminationCore.getUtility();
+        GTablePotential gTablePotential = null;
+        try {
+            gTablePotential = (GTablePotential)variableEliminationCore.getUtility();
+        } catch (UnexpectedInferenceException e) {
+            e.printStackTrace();
+        }
         CEP[] ceps = new CEP[gTablePotential.elementTable.size()];
         int i = 0;
         for (Object element : gTablePotential.elementTable) {

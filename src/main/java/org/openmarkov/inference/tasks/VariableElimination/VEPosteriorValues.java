@@ -232,9 +232,13 @@ public class VEPosteriorValues extends PosteriorValues {
             e.printStackTrace();
         }
 
-        TablePotential posteriorValue;
+        TablePotential posteriorValue = null;
         if (probNet.getNode(variableOfInterest).getNodeType() == NodeType.UTILITY) {
-            posteriorValue= variableEliminationCore.getUtility();
+            try {
+                posteriorValue= variableEliminationCore.getUtility();
+            } catch (UnexpectedInferenceException e) {
+                e.printStackTrace();
+            }
         } else {
             posteriorValue = variableEliminationCore.getProbability();
             try {
