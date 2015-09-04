@@ -78,12 +78,6 @@ public class VEPosteriorValues extends PosteriorValues {
 
     private VariableEliminationCore variableEliminationCore = null;
 
-    private EvidenceCase networkPreResolutionEvidence;
-    private EvidenceCase networkPostResolutionEvidence;
-
-    //TODO: remove?
-    private HashMap<Variable, Potential> strategy;
-
     HashMap<Variable, TablePotential> posteriorValues = new HashMap<>();
     /**
      * It indicates if it is allowed to use coalescence in the Interventions obtained from the evaluation
@@ -186,11 +180,10 @@ public class VEPosteriorValues extends PosteriorValues {
         ProbNet preprocessedNetwork;
         ProbNet markovNetworkInference;
 
-        this.probNet = network.copy();
-        networkPreResolutionEvidence = new EvidenceCase(preResolutionEvidence);
-        networkPostResolutionEvidence = new EvidenceCase(postResolutionEvidence);
+        setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
+        setPostResolutionEvidence(new EvidenceCase(postResolutionEvidence));
         pNESupport = probNet.getPNESupport();
-        //setInferenceStateAndInitializeStructures(InferenceState.PRERESOLUTION);
+
         setConditioningVariables(new ArrayList<Variable>());
         useCoalescedInterventions = true;
         setHeuristicFactory(new HeuristicFactory() {
@@ -201,8 +194,8 @@ public class VEPosteriorValues extends PosteriorValues {
         });
 
         isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
-        setPreResolutionEvidence(networkPreResolutionEvidence);
-        setPostResolutionEvidence(networkPostResolutionEvidence);
+        setPreResolutionEvidence(getPreResolutionEvidence());
+        setPostResolutionEvidence(getPostResolutionEvidence());
 
         checkNetworkConsistency();
         checkEvidenceConsistency();
@@ -212,7 +205,7 @@ public class VEPosteriorValues extends PosteriorValues {
         probNet = TaskUtilities.addPoliciesImposedByUser(probNet);
         probNet = TaskUtilities.applyTransitionTime(probNet,isTemporal);
         probNet = TaskUtilities.applyDiscounts(probNet,isTemporal);
-        probNet = TaskUtilities.scaleUtilities(probNet);
+        probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet,getPreResolutionEvidence());
         resolveNetwork();
         TaskUtilities.addPoliciesFromResolution(probNet);
@@ -425,7 +418,6 @@ public class VEPosteriorValues extends PosteriorValues {
         }
         return null;
     }
-
 
 
 }

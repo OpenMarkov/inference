@@ -54,7 +54,7 @@ public class TaskUtilities {
     }
 
     public static ProbNet extendPostResolutionEvidence(ProbNet probNet,
-                                                    EvidenceCase postResolutionEvidence) {
+                                                       EvidenceCase postResolutionEvidence) {
         try {
             if (postResolutionEvidence != null) {
                 postResolutionEvidence.extendEvidence(probNet);
@@ -87,11 +87,19 @@ public class TaskUtilities {
         return probNet;
     }
 
-    public static ProbNet scaleUtilities(ProbNet probNet) {
-        if (probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType().
-                equals(MulticriteriaOptions.Type.UNICRITERION)) {
-            UtilityOperations.transformToUnicriterion(probNet);
-        }
+
+    public static ProbNet scaleUtilitiesUnicriterion(ProbNet probNet) {
+        //if (probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType().
+        //        equals(MulticriteriaOptions.Type.UNICRITERION)) {
+        UtilityOperations.transformToUnicriterion(probNet);
+        //}
+        return probNet;
+    }
+    public static ProbNet scaleUtilitiesCostEffectiveness(ProbNet probNet) {
+        //if (probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType().
+        //        equals(MulticriteriaOptions.Type.COST_EFFECTIVENESS)) {
+        UtilityOperations.applyCEUtilityScaling(probNet);
+        //}
         return probNet;
     }
 
