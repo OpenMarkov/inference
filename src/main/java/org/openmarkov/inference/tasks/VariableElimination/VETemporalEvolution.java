@@ -34,18 +34,21 @@ public class VETemporalEvolution extends TemporalEvolution {
      * @param probNet The network used in the inference
      * @throws NotEvaluableNetworkException
      */
-    public VETemporalEvolution(ProbNet probNet, Variable temporalVariable, EvidenceCase preResolutionEvidence, Collection<Finding> scenario)
+    public VETemporalEvolution(ProbNet network, Variable temporalVariable, EvidenceCase preResolutionEvidence,
+                               Variable decisionVariable)
             throws NotEvaluableNetworkException {
-        super(probNet);
-        this.probNet = probNet.copy();
+        super(network);
+
         this.networkEvidence = new EvidenceCase(preResolutionEvidence);
         this.pNESupport = this.probNet.getPNESupport();
 
+        this.probNet = TaskUtilities.expandNetwork(this.probNet,true);
+
         List<Variable> variablesOfInterest = new ArrayList<>();
-        for(int i = 0; i < probNet.getInferenceOptions().getTemporalOptions().getNumberOfSlices(); i++){
+        for(int i = 0; i <= probNet.getInferenceOptions().getTemporalOptions().getNumberOfSlices(); i++){
             Variable variableInSlice = null;
             try {
-                variableInSlice = probNet.getVariable(temporalVariable.getBaseName(), i);
+                variableInSlice = this.probNet.getVariable(temporalVariable.getBaseName(), i);
             } catch (NodeNotFoundException e) {
                 e.printStackTrace();
             }
@@ -54,33 +57,12 @@ public class VETemporalEvolution extends TemporalEvolution {
             }
         }
 
-        if(scenario != null && !scenario.isEmpty()){
-            try {
-                this.networkEvidence.addFindings(scenario);
-            } catch (InvalidStateException e) {
-                e.printStackTrace();
-            } catch (IncompatibleEvidenceException e) {
-                e.printStackTrace();
-            }
-        }
-
-        setConditioningVariables(new ArrayList<Variable>());
-
-        setHeuristicFactory(new HeuristicFactory() {
-            @Override
-            public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
-                return new SimpleElimination(probNet, variables);
-            }
-        });
-
-        isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
-
         checkNetworkConsistency();
         checkEvidenceConsistency();
         checkPoliciesConsistency();
 
         try {
-            VEPosteriorValues vePosteriorValues = new VEPosteriorValues(this.probNet,variablesOfInterest,this.networkEvidence, new EvidenceCase());
+            VEPosteriorValues vePosteriorValues = new VEPosteriorValues(this.probNet,variablesOfInterest,this.networkEvidence, new EvidenceCase(), decisionVariable);
             posteriorValues = vePosteriorValues.getPosteriorValues();
         } catch (IncompatibleEvidenceException e) {
             e.printStackTrace();
@@ -89,23 +71,6 @@ public class VETemporalEvolution extends TemporalEvolution {
         }
     }
 
-    public boolean checkNetworkConsistency() throws NotEvaluableNetworkException {
-        if (!isEvaluable(probNet) || !isTemporal) {
-            throw new NotEvaluableNetworkException("Not evaluable (VEResolution)");
-        } else {
-            return true;
-        }
-    }
-
-    //TODO: implement the method (and move it to TaskUtilities?)
-    public boolean checkEvidenceConsistency() {
-        return true;
-    }
-
-    //TODO: implement the method (and move it to TaskUtilities?)
-    public boolean checkPoliciesConsistency() {
-        return true;
-    }
 
     @Override
     public Intervention getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException {
@@ -129,12 +94,16 @@ public class VETemporalEvolution extends TemporalEvolution {
 
     @Override
     public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return this.getPosteriorValues();
+        return this.posteriorValues;
     }
 
     @Override
     public Potential getOptimizedPolicy(Variable decisionVariable) throws IncompatibleEvidenceException, UnexpectedInferenceException {
         return null;
+    }
+
+    public ProbNet getExpandedNetwork(){
+        return this.probNet;
     }
 
 

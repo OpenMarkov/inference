@@ -27,7 +27,7 @@ public class VEPosteriorValuesTest extends InferencePropagationTaskIDTest {
 	public PosteriorValues buildInferenceTask(ProbNet probNet, List<Variable> variablesOfInterest,
 								   EvidenceCase preResolutionEvidence, EvidenceCase postResolutionEvidence)
 			throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
-		return new VEPosteriorValues(probNet, variablesOfInterest, preResolutionEvidence, postResolutionEvidence);
+		return new VEPosteriorValues(probNet, variablesOfInterest, preResolutionEvidence, postResolutionEvidence,null);
 	}
 
 	/**

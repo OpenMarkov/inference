@@ -135,8 +135,11 @@ public class VEPosteriorValues extends PosteriorValues {
         setPostResolutionEvidence(new EvidenceCase(postResolutionEvidence));
         pNESupport = probNet.getPNESupport();
 
-        setConditioningVariables(Collections.singletonList(conditioningVariable));
-
+        if (conditioningVariable != null) {
+            setConditioningVariables(Collections.singletonList(conditioningVariable));
+        } else {
+            setConditioningVariables(new ArrayList<Variable>());
+        }
         setHeuristicFactory(new HeuristicFactory() {
             @Override
             public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
