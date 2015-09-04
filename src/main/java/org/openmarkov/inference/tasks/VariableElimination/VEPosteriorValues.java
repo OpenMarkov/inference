@@ -79,57 +79,6 @@ public class VEPosteriorValues extends PosteriorValues {
     private VariableEliminationCore variableEliminationCore = null;
 
     HashMap<Variable, TablePotential> posteriorValues = new HashMap<>();
-    /**
-     * It indicates if it is allowed to use coalescence in the Interventions obtained from the evaluation
-     */
-    protected boolean useCoalescedInterventions;
-
-    /**
-     * @return A new <code>ArrayList</code> of <code>PNConstraint</code>.
-     */
-    protected static List<PNConstraint> initializeAdditionalConstraints() {
-        List<PNConstraint> constraints = new ArrayList<>();
-        constraints.add(new NoMixedParents());
-        return constraints;
-    }
-
-    /**
-     * @return An <code>ArrayList</code> of <code>NetworkType</code> where the
-     *         algorithm can be applied: Bayesian networks and influence
-     *         diagrams.
-     */
-    protected static List<NetworkType> initializeNetworkTypesApplicable() {
-        List<NetworkType> networkTypes = new ArrayList<>();
-        networkTypes.add(BayesianNetworkType.getUniqueInstance());
-        networkTypes.add(InfluenceDiagramType.getUniqueInstance());
-        networkTypes.add(MIDType.getUniqueInstance());
-        return networkTypes;
-    }
-
-    @Override
-    public boolean isEvaluable(ProbNet probNet) {
-        boolean isApplicable = false;
-
-        List<NetworkType> networkTypes = initializeNetworkTypesApplicable();
-
-        // Check that there is a network type applicable equal to type of
-        // probNet
-        for (int i = 0; (i < networkTypes.size()) && !isApplicable; i++) {
-            NetworkType auxType = networkTypes.get(i);
-            isApplicable = (auxType == probNet.getNetworkType());
-        }
-
-        // Check that the probNet satisfies the specific constraints of the
-        // algorithm
-        if (isApplicable) {
-            List<PNConstraint> additionalConstraints;
-            additionalConstraints = initializeAdditionalConstraints();
-            for (int i = 0; (i < additionalConstraints.size()) && isApplicable; i++) {
-                isApplicable = additionalConstraints.get(i).checkProbNet(probNet);
-            }
-        }
-        return isApplicable;
-    }
 
     public Map<? extends Variable, ? extends Potential> getStrategy() throws UnexpectedInferenceException {
         return variableEliminationCore.getStrategy();
@@ -158,7 +107,7 @@ public class VEPosteriorValues extends PosteriorValues {
 
     public VEPosteriorValues(ProbNet network, List<Variable> variablesOfInterest)
             throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
-        this(network, variablesOfInterest, null, null);
+        this(network, variablesOfInterest, null, null, null);
     }
 
     /**
@@ -171,9 +120,11 @@ public class VEPosteriorValues extends PosteriorValues {
      * @throws UnexpectedInferenceException
      * @throws IncompatibleEvidenceException
      */
-    public VEPosteriorValues(ProbNet network, List<Variable> variablesOfInterest,
+    public VEPosteriorValues(ProbNet network,
+                             List<Variable> variablesOfInterest,
                              EvidenceCase preResolutionEvidence,
-                             EvidenceCase postResolutionEvidence)
+                             EvidenceCase postResolutionEvidence,
+                             Variable conditioningVariable)
             throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
         super(network);
 
@@ -184,8 +135,8 @@ public class VEPosteriorValues extends PosteriorValues {
         setPostResolutionEvidence(new EvidenceCase(postResolutionEvidence));
         pNESupport = probNet.getPNESupport();
 
-        setConditioningVariables(new ArrayList<Variable>());
-        useCoalescedInterventions = true;
+        setConditioningVariables(Collections.singletonList(conditioningVariable));
+
         setHeuristicFactory(new HeuristicFactory() {
             @Override
             public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
@@ -245,8 +196,6 @@ public class VEPosteriorValues extends PosteriorValues {
             }
             posteriorValues.put(variable,probPotential);
         }
-        //TODO: should this step be moved to the core?
-        //completeStrategyWithUniformPoliciesIfNecessary();
     }
 
     private void resolveNetwork() {
@@ -265,9 +214,6 @@ public class VEPosteriorValues extends PosteriorValues {
     }
 
     private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence, Variable variableOfInterest) {
-        // Conditioning variables
-        List<Variable> conditioningVariables = getConditioningVariables();
-
         // Build list of variables to eliminate
         List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
         variablesToEliminate.remove(variableOfInterest);
@@ -275,7 +221,7 @@ public class VEPosteriorValues extends PosteriorValues {
 
         // Create heuristic instance
         EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
-                evidence.getVariables(), conditioningVariables, variablesToEliminate);
+                evidence.getVariables(), getConditioningVariables(), variablesToEliminate);
 
         try {
             variableEliminationCore = new VariableEliminationCore(network, heuristic, false);
@@ -345,48 +291,6 @@ public class VEPosteriorValues extends PosteriorValues {
             }
         }
         return utilityPotentials;
-    }
-
-    //TODO: maintain? refactor?
-    public static void checkEvaluability(ProbNet probNet) throws NotEvaluableNetworkException {
-        boolean isApplicable;
-
-        List<NetworkType> networkTypes = initializeNetworkTypesApplicable();
-
-        isApplicable = false;
-        NetworkType networkType = probNet.getNetworkType();
-        // Check that there is a network type applicable equal to type of
-        // probNet
-        for (int i = 0; (i < networkTypes.size()) && !isApplicable; i++) {
-            isApplicable = networkType == networkTypes.get(i);
-        }
-
-        if (!isApplicable) {
-            throw new NotEvaluableNetworkException("Network type " + networkType.toString()
-                    + "is not evaluable.");
-        } else {
-            // Check that the probNet satisfies the specific constraints of the
-            // algorithm
-            List<PNConstraint> additionalConstraints = initializeAdditionalConstraints();
-            // Removed from the for en clause "&& isApplicable"
-            //for (int i = 0; (i < additionalConstraints.size()) && isApplicable; i++) {
-            // And then replacer to for..each
-            /*
-                        for (int i = 0; i < additionalConstraints.size(); i++) {
-                PNConstraint pnConstraint = additionalConstraints.get(i);
-                if (!pnConstraint.checkProbNet(probNet)) {
-                    throw new NotEvaluableNetworkException("Constraint " + pnConstraint.toString()
-                            + " is not satisfied by the network.");
-                }
-            }
-             */
-            for (PNConstraint pnConstraint : additionalConstraints) {
-                if (!pnConstraint.checkProbNet(probNet)) {
-                    throw new NotEvaluableNetworkException("Constraint " + pnConstraint.toString()
-                            + " is not satisfied by the network.");
-                }
-            }
-        }
     }
 
     @Override

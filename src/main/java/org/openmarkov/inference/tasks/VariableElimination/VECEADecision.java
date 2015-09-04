@@ -29,6 +29,7 @@ import org.openmarkov.core.model.network.UtilityOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
+import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Intervention;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
@@ -36,6 +37,7 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
+import org.openmarkov.inference.variableElimination.model.CEP;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -130,6 +132,17 @@ public class VECEADecision extends CEADecision {
     @Override
     public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
         return null;
+    }
+
+    public CEP[] getCEPs() {
+        GTablePotential gTablePotential = (GTablePotential)variableEliminationCore.getUtility();
+        CEP[] ceps = new CEP[gTablePotential.elementTable.size()];
+        int i = 0;
+        for (Object element : gTablePotential.elementTable) {
+            ceps[i] = (CEP)element;
+            i++;
+        }
+        return ceps;
     }
 
     /**
