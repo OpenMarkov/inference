@@ -238,12 +238,28 @@ public class VEPropagation extends Propagation {
             posteriorValue = variableEliminationCore.getProbability();
             try {
                 if (posteriorValue != null) {
-                    DiscretePotentialOperations.normalize(posteriorValue);
+                    if(posteriorValue.getVariables().get(0) != variableOfInterest){
+                        // TODO - Comprobar este código
+                        List<Variable> oldOrderVariables = new ArrayList<>();
+                        oldOrderVariables.addAll(posteriorValue.getVariables());
+                        oldOrderVariables.remove(variableOfInterest);
+
+                        List<Variable> orderedVariables = new ArrayList<>();
+                        orderedVariables.add(variableOfInterest);
+                        orderedVariables.addAll(oldOrderVariables);
+
+                        posteriorValue = DiscretePotentialOperations.reorder(posteriorValue, orderedVariables);
+                    }
+                    // TODO - Realizar la normalización condicionada
+                    if(getConditioningVariables() == null || getConditioningVariables().isEmpty()){
+                        DiscretePotentialOperations.normalize(posteriorValue);
+                    }
                 }
-            } catch (NormalizeNullVectorException e) {
+            } catch (/*NormalizeNullVectorException e*/ Exception e) {
                 e.printStackTrace();
             }
         }
+
         posteriorValues.put(variableOfInterest, posteriorValue);
     }
 
