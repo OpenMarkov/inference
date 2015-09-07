@@ -57,11 +57,15 @@ public class VETemporalEvolution extends TemporalEvolution {
         checkPoliciesConsistency();
 
         try {
-            VEPropagation vePosteriorValues = new VEPropagation(this.probNet,variablesOfInterest,this.networkEvidence, new EvidenceCase(), Collections.singletonList(decisionVariable));
+            VEPropagation vePosteriorValues = null;
+            if (decisionVariable != null) {
+                vePosteriorValues = new VEPropagation(this.probNet, variablesOfInterest, this.networkEvidence, new EvidenceCase(), Collections.singletonList(decisionVariable));
+            }
+            else {
+                vePosteriorValues = new VEPropagation(this.probNet, variablesOfInterest, this.networkEvidence, new EvidenceCase(), new ArrayList<Variable>());
+            }
             posteriorValues = vePosteriorValues.getPosteriorValues();
-        } catch (IncompatibleEvidenceException e) {
-            e.printStackTrace();
-        } catch (UnexpectedInferenceException e) {
+        } catch (IncompatibleEvidenceException | UnexpectedInferenceException e) {
             e.printStackTrace();
         }
     }

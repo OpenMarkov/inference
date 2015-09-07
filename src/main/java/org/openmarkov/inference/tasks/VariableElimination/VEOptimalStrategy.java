@@ -54,8 +54,10 @@ public class VEOptimalStrategy extends OptimalStrategy {
      */
     public VEOptimalStrategy(ProbNet network, EvidenceCase preResolutionEvidence) throws NotEvaluableNetworkException {
         super(network);
+
         setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
         this.pNESupport = this.probNet.getPNESupport();
+
         setConditioningVariables(new ArrayList<Variable>());
 
         setHeuristicFactory(new HeuristicFactory() {
@@ -71,29 +73,16 @@ public class VEOptimalStrategy extends OptimalStrategy {
         checkEvidenceConsistency();
         probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
-
         probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
         probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
-
         probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
-
         probNet = TaskUtilities.removeSuperValueNodes(probNet, getPreResolutionEvidence());
-
-        //7. Absorb the utility nodes having children into their children.
-        if (!probNet.hasConstraint(OnlyChanceNodes.class)) {
-            probNet = BasicOperations.removeSuperValueNodes(probNet, null, false, true,
-                    null);
-            //replaceDecisionsByChanceNodesWithPolicies(probNet, null);
-        }
-
+        probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
         if (probNet.getNetworkType() == InfluenceDiagramType.getUniqueInstance()) {
-            //8. Project the tables and build the Markov decision network.
             ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
-            //9. Invoke variable elimination; variables to eliminate: all in the Markov decision network
             InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
         }
-
         //TODO: 9. If it is an asymmetric DAN, invoke the algorithm for DANs.
     }
 
