@@ -103,6 +103,16 @@ public class TaskUtilities {
         return probNet;
     }
 
+    public static ProbNet unscaleUtilitiesUnicriterion(ProbNet probNet) {
+        UtilityOperations.unicriterionUtilityUnscaling(probNet);
+        return probNet;
+    }
+
+    public static ProbNet unscaleUtilitiesCostEffectiveness(ProbNet probNet) {
+        UtilityOperations.ceUtilityUnscaling(probNet);
+        return probNet;
+    }
+
     public static ProbNet discretizeNonObservedNumericVariables(ProbNet probNet, EvidenceCase preResolutionEvidence) {
         return ProbNetOperations.convertNumericalVariablesToFS(probNet, preResolutionEvidence);
     }

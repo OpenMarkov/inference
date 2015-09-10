@@ -107,6 +107,8 @@ public class VEExpectedUtilityDecision extends ExpectedUtilityDecision {
         probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
         ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence(),decision);
+        // TODO: unscaling is needed as the potentials are the original ones.
+        probNet = TaskUtilities.unscaleUtilitiesUnicriterion(probNet);
     }
 
     private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence, Variable decision) throws NotEvaluableNetworkException, UnexpectedInferenceException {

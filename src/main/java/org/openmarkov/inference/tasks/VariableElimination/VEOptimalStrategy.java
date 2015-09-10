@@ -84,6 +84,8 @@ public class VEOptimalStrategy extends OptimalStrategy {
             InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
         }
         //TODO: 9. If it is an asymmetric DAN, invoke the algorithm for DANs.
+        // TODO: unscaling is needed as the potentials are the original ones.
+        probNet = TaskUtilities.unscaleUtilitiesUnicriterion(probNet);
     }
 
     @Override

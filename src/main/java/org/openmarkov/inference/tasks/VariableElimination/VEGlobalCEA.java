@@ -74,6 +74,8 @@ public class VEGlobalCEA extends GlobalCEA {
         probNet = TaskUtilities.removeSuperValueNodes(probNet, getPreResolutionEvidence());
         ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
+        // TODO: unscaling is needed as the potentials are the original ones.
+        probNet = TaskUtilities.unscaleUtilitiesCostEffectiveness(probNet);
     }
 
     @Override

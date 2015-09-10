@@ -27,6 +27,7 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.UtilityOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
@@ -187,6 +188,8 @@ public class VEPropagation extends Propagation {
             }
             posteriorValues.put(variable,probPotential);
         }
+        // TODO: unscaling is needed as the potentials are the original ones.
+        probNet = TaskUtilities.unscaleUtilitiesUnicriterion(probNet);
     }
 
     private void resolveNetwork() {

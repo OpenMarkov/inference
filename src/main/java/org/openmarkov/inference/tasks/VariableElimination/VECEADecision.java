@@ -103,6 +103,8 @@ public class VECEADecision extends CEADecision {
         } catch (UnexpectedInferenceException e) {
             e.printStackTrace();
         }
+        // TODO: unscaling is needed as the potentials are the original ones.
+        probNet = TaskUtilities.unscaleUtilitiesCostEffectiveness(probNet);
     }
 
     @Override
