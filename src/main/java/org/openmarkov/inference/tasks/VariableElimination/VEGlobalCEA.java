@@ -18,8 +18,10 @@ import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.potential.Intervention;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
+import org.openmarkov.inference.heuristic.timeSliceElimination.TimeSliceElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 
@@ -38,7 +40,7 @@ public class VEGlobalCEA extends GlobalCEA {
      * @param probNet a symmetric network having at least two criteria (and usually decisions and utility nodes)
      * @throws NotEvaluableNetworkException
      */
-    public VEGlobalCEA(ProbNet probNet) throws NotEvaluableNetworkException {
+    public VEGlobalCEA(ProbNet probNet) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         this(probNet, new EvidenceCase());
     }
 
@@ -47,7 +49,7 @@ public class VEGlobalCEA extends GlobalCEA {
      * @param preResolutionEvidence pre-resolution evidence
      * @throws NotEvaluableNetworkException
      */
-    public VEGlobalCEA(ProbNet network, EvidenceCase preResolutionEvidence) throws NotEvaluableNetworkException {
+    public VEGlobalCEA(ProbNet network, EvidenceCase preResolutionEvidence) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         super(network);
         setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));;
         pNESupport = this.probNet.getPNESupport();
@@ -55,8 +57,9 @@ public class VEGlobalCEA extends GlobalCEA {
 
         setHeuristicFactory(new HeuristicFactory() {
             @Override
-            public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
-                return new SimpleElimination(probNet, variables);
+                         public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
+               return new SimpleElimination(probNet, variables);
+               // return  new FileElimination(probNet,variables,"C:\\Temp\\variablesToEliminate.txt");
             }
         });
 
@@ -72,7 +75,26 @@ public class VEGlobalCEA extends GlobalCEA {
         probNet = TaskUtilities.scaleUtilitiesCostEffectiveness(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet, getPreResolutionEvidence());
+
         ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
+
+        List<Node> emptyProbNodes = new ArrayList<>();
+
+        for (Node node : probNet.getNodes(NodeType.CHANCE)) {
+            List<Potential> utilityPotentials = new ArrayList<>();
+            List<Potential> probPotentials = new ArrayList<>();
+            for (Potential potential : node.getPotentials()) {
+                if (potential.getPotentialRole() == PotentialRole.UTILITY) {
+                    utilityPotentials.add(potential);
+                } else {
+                    probPotentials.add(potential);
+                }
+            }
+            if (probPotentials != null && probPotentials.isEmpty()) {
+                emptyProbNodes.add(node);
+            }
+        }
+
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
         // TODO: unscaling is needed as the potentials are the original ones.
         probNet = TaskUtilities.unscaleUtilitiesCostEffectiveness(probNet);

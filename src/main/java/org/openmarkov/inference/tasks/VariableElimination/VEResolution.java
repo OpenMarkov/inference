@@ -72,6 +72,7 @@ import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 public class VEResolution extends Resolution {
 
     private VariableEliminationCore variableEliminationCore = null;
+    private Potential optimizedPolicy = null;
 
     public Map<? extends Variable, ? extends Potential> getStrategy() throws UnexpectedInferenceException {
         return variableEliminationCore.getStrategy();
@@ -92,6 +93,13 @@ public class VEResolution extends Resolution {
         return null;
     }
 
+    public VEResolution(ProbNet network,
+                        EvidenceCase preResolutionEvidence,
+                        List<Variable> conditionningVariables)
+            throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
+        this(network,preResolutionEvidence,conditionningVariables,true);
+    }
+
     /**
      * @param network Probabilistic network to be resolved
      * @param preResolutionEvidence Pre-resolution evidence
@@ -101,7 +109,10 @@ public class VEResolution extends Resolution {
      * @throws UnexpectedInferenceException 
      * @throws IncompatibleEvidenceException 
      */
-    public VEResolution(ProbNet network, EvidenceCase preResolutionEvidence, List<Variable> conditionningVariables)
+    public VEResolution(ProbNet network,
+                        EvidenceCase preResolutionEvidence,
+                        List<Variable> conditionningVariables,
+                        boolean scaleUtilities)
     		throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
         super(network);
 
@@ -128,16 +139,19 @@ public class VEResolution extends Resolution {
         checkPoliciesConsistency();
         probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
-        //TODO: Imposed policies by user???
-        probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
-        probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
-        probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
+        //probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
+        //probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
+        if (scaleUtilities) {
+            probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
+        }
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
         ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
         // TODO: unscaling is needed as the potentials are the original ones.
-        probNet = TaskUtilities.unscaleUtilitiesUnicriterion(probNet);
+        if (scaleUtilities) {
+            probNet = TaskUtilities.unscaleUtilitiesUnicriterion(probNet);
+        }
     }
 
     private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence) throws NotEvaluableNetworkException, UnexpectedInferenceException {
@@ -158,7 +172,6 @@ public class VEResolution extends Resolution {
     @Override
     public Potential getOptimizedPolicy(Variable decisionVariable)
             throws IncompatibleEvidenceException, UnexpectedInferenceException {
-
         return variableEliminationCore.getOptimizedPolicy(decisionVariable);
     }
 

@@ -44,7 +44,7 @@ public class VEOptimalStrategy extends OptimalStrategy {
      * @param probNet a network (usually containing decisions and utility nodes)
      * @throws NotEvaluableNetworkException
      */
-    public VEOptimalStrategy(ProbNet probNet) throws NotEvaluableNetworkException {
+    public VEOptimalStrategy(ProbNet probNet) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         this(probNet, new EvidenceCase());
     }
     /**
@@ -52,7 +52,7 @@ public class VEOptimalStrategy extends OptimalStrategy {
      * @param preResolutionEvidence pre-resolution evidence
      * @throws NotEvaluableNetworkException
      */
-    public VEOptimalStrategy(ProbNet network, EvidenceCase preResolutionEvidence) throws NotEvaluableNetworkException {
+    public VEOptimalStrategy(ProbNet network, EvidenceCase preResolutionEvidence) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         super(network);
 
         setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));

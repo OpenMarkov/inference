@@ -146,9 +146,9 @@ public class VEPropagation extends Propagation {
         probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.addPoliciesImposedByUser(probNet);
-        //probNet = TaskUtilities.applyTransitionTime(probNet,isTemporal);
-        probNet = TaskUtilities.applyDiscounts(probNet,isTemporal);
-        probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
+        probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
+        probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
+        //probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet,getPreResolutionEvidence());
         resolveNetwork();
         TaskUtilities.addPoliciesFromResolution(probNet);
@@ -197,7 +197,7 @@ public class VEPropagation extends Propagation {
         // If there are any remaining decision nodes in the network, they do not have imposed policies
         try {
             if (!TaskUtilities.hasOnlyChanceNodes(probNet) && TaskUtilities.hasDecisions(probNet)) {
-                VEResolution veResolution = new VEResolution(probNet, getPreResolutionEvidence(), getConditioningVariables());
+                VEResolution veResolution = new VEResolution(probNet, getPreResolutionEvidence(), getConditioningVariables(), false);
 
                 for (Variable conditioningVariable : conditioningVariables) {
                     if (probNet.getNode(conditioningVariable).getNodeType() == NodeType.DECISION) {
@@ -214,7 +214,7 @@ public class VEPropagation extends Propagation {
         }
     }
 
-    private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence, Variable variableOfInterest) {
+    private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence, Variable variableOfInterest) throws IncompatibleEvidenceException {
         // Build list of variables to eliminate
         List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
         variablesToEliminate.remove(variableOfInterest);
@@ -258,8 +258,8 @@ public class VEPropagation extends Propagation {
                         DiscretePotentialOperations.normalize(posteriorValue);
                     }
                 }
-            } catch (/*NormalizeNullVectorException e*/ Exception e) {
-                e.printStackTrace();
+            } catch (NormalizeNullVectorException e) {
+                throw new IncompatibleEvidenceException("Incompatible Evidence");
             }
         }
 

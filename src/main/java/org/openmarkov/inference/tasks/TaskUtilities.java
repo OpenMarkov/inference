@@ -22,8 +22,10 @@ import org.openmarkov.core.model.network.UtilityOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -241,15 +243,26 @@ public class TaskUtilities {
         return policy;
     }
 
-    public static ProbNet ProjectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence) {
+    public static ProbNet ProjectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence) throws IncompatibleEvidenceException {
         ProbNet markovNetworkInference = null;
-        List<TablePotential> projectedTablePotentials;
+        List<TablePotential> returnedProjectedPotentials;
+
         try {
-            projectedTablePotentials = network.tableProjectPotentials(evidence);
-            markovNetworkInference = network.buildMarkovDecisionNetwork(projectedTablePotentials); //,purpose
-        } catch (NonProjectablePotentialException | WrongCriterionException e) {
-            e.printStackTrace();
+            returnedProjectedPotentials = network.tableProjectPotentials(evidence);
+        } catch (NonProjectablePotentialException | WrongCriterionException e1) {
+            throw new IncompatibleEvidenceException("Unexpected inference exception :" + e1.getMessage());
         }
+        List<TablePotential> projectedPotentials = new ArrayList<>();
+
+        for (TablePotential potential : returnedProjectedPotentials) {
+            if (potential.getVariables().size() != 0 || potential.getPotentialRole() == PotentialRole.UTILITY) {
+                projectedPotentials.add(potential);
+            }
+        }
+
+        markovNetworkInference = network.buildMarkovDecisionNetwork(projectedPotentials);
+
         return markovNetworkInference;
     }
+
 }
