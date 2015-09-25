@@ -141,17 +141,17 @@ public class VEResolution extends Resolution {
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
         //probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
         //probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
-        if (scaleUtilities) {
+        //if (scaleUtilities) {
             probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
-        }
+        //}
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
         ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
         // TODO: unscaling is needed as the potentials are the original ones.
-        if (scaleUtilities) {
-            probNet = TaskUtilities.unscaleUtilitiesUnicriterion(probNet);
-        }
+        //if (scaleUtilities) {
+            //probNet = TaskUtilities.unscaleUtilitiesUnicriterion(probNet);
+        //}
     }
 
     private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence) throws NotEvaluableNetworkException, UnexpectedInferenceException {

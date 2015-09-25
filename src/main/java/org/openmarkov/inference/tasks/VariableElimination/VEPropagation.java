@@ -189,7 +189,7 @@ public class VEPropagation extends Propagation {
             posteriorValues.put(variable,probPotential);
         }
         // TODO: unscaling is needed as the potentials are the original ones.
-        probNet = TaskUtilities.unscaleUtilitiesUnicriterion(probNet);
+        //probNet = TaskUtilities.unscaleUtilitiesUnicriterion(probNet);
     }
 
     private void resolveNetwork() {
