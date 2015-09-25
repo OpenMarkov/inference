@@ -74,10 +74,10 @@ public class VECEADecision extends CEADecision {
         checkEvidenceConsistency();
 
         probNet = TaskUtilities.expandNetwork(probNet,isTemporal);
+        probNet = TaskUtilities.scaleUtilitiesCostEffectiveness(probNet);
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
         probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
-        probNet = TaskUtilities.scaleUtilitiesCostEffectiveness(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet, getPreResolutionEvidence());
         ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());

@@ -69,6 +69,8 @@ public class VEGlobalCEA extends GlobalCEA {
 
         probNet = TaskUtilities.expandNetwork(probNet,isTemporal);
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
+        // TODO - Check if necessary
+        // probNet = ProbNetOperations.convertNumericalVariablesToFS(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.applyTransitionTime(probNet,isTemporal);
         probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
         probNet = TaskUtilities.scaleUtilitiesCostEffectiveness(probNet);
@@ -95,8 +97,7 @@ public class VEGlobalCEA extends GlobalCEA {
         }
 
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
-        // TODO: unscaling is needed as the potentials are the original ones.
-        probNet = TaskUtilities.unscaleUtilitiesCostEffectiveness(probNet);
+
     }
 
     @Override
