@@ -139,7 +139,7 @@ public class VEResolution extends Resolution {
         checkPoliciesConsistency();
         probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
-        //probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
+        probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
         probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
         //if (scaleUtilities) {
             probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
