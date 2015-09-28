@@ -25,6 +25,7 @@ import org.openmarkov.core.model.network.potential.Intervention;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
+import org.openmarkov.core.model.network.type.MIDType;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
@@ -79,10 +80,10 @@ public class VEOptimalStrategy extends OptimalStrategy {
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
-        if (probNet.getNetworkType() == InfluenceDiagramType.getUniqueInstance()) {
-            ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
-            InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
-        }
+
+        ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
+        InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
+
         //TODO: 9. If it is an asymmetric DAN, invoke the algorithm for DANs.
     }
 
