@@ -233,7 +233,10 @@ public class VEPropagation extends Propagation {
         TablePotential posteriorValue = null;
         if (probNet.getNode(variableOfInterest).getNodeType() == NodeType.UTILITY) {
             try {
-                posteriorValue= variableEliminationCore.getUtility();
+                posteriorValue = variableEliminationCore.getUtility();
+                if(posteriorValue == null){
+                    posteriorValue = new TablePotential(variableOfInterest, new ArrayList<Variable>());
+                }
             } catch (UnexpectedInferenceException e) {
                 e.printStackTrace();
             }
