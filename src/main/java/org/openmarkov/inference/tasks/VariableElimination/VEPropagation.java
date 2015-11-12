@@ -143,6 +143,7 @@ public class VEPropagation extends Propagation {
         checkNetworkConsistency();
         checkEvidenceConsistency();
         checkPoliciesConsistency();
+        resolveNetwork();
         probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.addPoliciesImposedByUser(probNet);
@@ -150,7 +151,6 @@ public class VEPropagation extends Propagation {
         probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
         //probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet,getPreResolutionEvidence());
-        resolveNetwork();
         TaskUtilities.addPoliciesFromResolution(probNet);
         probNet = TaskUtilities.extendPostResolutionEvidence(probNet,getPostResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet,getJoinResolutionEvidence());
