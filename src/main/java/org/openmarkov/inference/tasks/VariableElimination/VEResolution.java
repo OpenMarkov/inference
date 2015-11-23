@@ -93,12 +93,6 @@ public class VEResolution extends Resolution {
         return null;
     }
 
-    public VEResolution(ProbNet network,
-                        EvidenceCase preResolutionEvidence,
-                        List<Variable> conditionningVariables)
-            throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
-        this(network,preResolutionEvidence,conditionningVariables,true);
-    }
 
     /**
      * @param network Probabilistic network to be resolved
@@ -111,12 +105,16 @@ public class VEResolution extends Resolution {
      */
     public VEResolution(ProbNet network,
                         EvidenceCase preResolutionEvidence,
-                        List<Variable> conditionningVariables,
-                        boolean scaleUtilities)
+                        List<Variable> conditionningVariables)
     		throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
         super(network);
 
-        setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
+        if(preResolutionEvidence != null){
+            setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
+        } else {
+            setPreResolutionEvidence(new EvidenceCase());
+        }
+
         this.pNESupport = this.probNet.getPNESupport();
 
         if (conditionningVariables != null) {

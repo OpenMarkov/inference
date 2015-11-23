@@ -80,21 +80,21 @@ public class VEGlobalCEA extends GlobalCEA {
         ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
 
         List<Node> emptyProbNodes = new ArrayList<>();
-
-        for (Node node : probNet.getNodes(NodeType.CHANCE)) {
-            List<Potential> utilityPotentials = new ArrayList<>();
-            List<Potential> probPotentials = new ArrayList<>();
-            for (Potential potential : node.getPotentials()) {
-                if (potential.getPotentialRole() == PotentialRole.UTILITY) {
-                    utilityPotentials.add(potential);
-                } else {
-                    probPotentials.add(potential);
-                }
-            }
-            if (probPotentials != null && probPotentials.isEmpty()) {
-                emptyProbNodes.add(node);
-            }
-        }
+//
+//        for (Node node : probNet.getNodes(NodeType.CHANCE)) {
+//            List<Potential> utilityPotentials = new ArrayList<>();
+//            List<Potential> probPotentials = new ArrayList<>();
+//            for (Potential potential : node.getPotentials()) {
+//                if (potential.getPotentialRole() == PotentialRole.UTILITY) {
+//                    utilityPotentials.add(potential);
+//                } else {
+//                    probPotentials.add(potential);
+//                }
+//            }
+//            if (probPotentials != null && probPotentials.isEmpty()) {
+//                emptyProbNodes.add(node);
+//            }
+//        }
 
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
 

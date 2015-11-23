@@ -197,7 +197,7 @@ public class VEPropagation extends Propagation {
         // If there are any remaining decision nodes in the network, they do not have imposed policies
         try {
             if (!TaskUtilities.hasOnlyChanceNodes(probNet) && TaskUtilities.hasDecisions(probNet)) {
-                VEResolution veResolution = new VEResolution(probNet, getPreResolutionEvidence(), getConditioningVariables(), false);
+                VEResolution veResolution = new VEResolution(probNet, getPreResolutionEvidence(), getConditioningVariables());
 
                 for (Variable conditioningVariable : conditioningVariables) {
                     if (probNet.getNode(conditioningVariable).getNodeType() == NodeType.DECISION) {
