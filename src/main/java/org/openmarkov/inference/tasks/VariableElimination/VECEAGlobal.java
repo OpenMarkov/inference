@@ -13,12 +13,11 @@ import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
-import org.openmarkov.core.inference.tasks.GlobalCEA;
+import org.openmarkov.core.inference.tasks.CEAGlobal;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.potential.Intervention;
 import org.openmarkov.core.model.network.potential.Potential;
-import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
@@ -31,7 +30,7 @@ import java.util.List;
 /**
  * Created by Jorge on 13/07/2015.
  */
-public class VEGlobalCEA extends GlobalCEA {
+public class VECEAGlobal extends CEAGlobal {
 
     private VariableEliminationCore variableEliminationCore = null;
 
@@ -39,7 +38,7 @@ public class VEGlobalCEA extends GlobalCEA {
      * @param probNet a symmetric network having at least two criteria (and usually decisions and utility nodes)
      * @throws NotEvaluableNetworkException
      */
-    public VEGlobalCEA(ProbNet probNet) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+    public VECEAGlobal(ProbNet probNet) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         this(probNet, new EvidenceCase());
     }
 
@@ -48,7 +47,7 @@ public class VEGlobalCEA extends GlobalCEA {
      * @param preResolutionEvidence pre-resolution evidence
      * @throws NotEvaluableNetworkException
      */
-    public VEGlobalCEA(ProbNet network, EvidenceCase preResolutionEvidence) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+    public VECEAGlobal(ProbNet network, EvidenceCase preResolutionEvidence) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         super(network);
         setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));;
         pNESupport = this.probNet.getPNESupport();
