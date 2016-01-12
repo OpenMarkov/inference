@@ -40,12 +40,7 @@ import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Task: propagation
@@ -120,8 +115,18 @@ public class VEPropagation extends Propagation {
         ProbNet preprocessedNetwork;
         ProbNet markovNetworkInference;
 
-        setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
-        setPostResolutionEvidence(new EvidenceCase(postResolutionEvidence));
+        if(preResolutionEvidence != null) {
+            setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
+        } else {
+            setPreResolutionEvidence(new EvidenceCase());
+        }
+
+        if(postResolutionEvidence != null) {
+            setPostResolutionEvidence(new EvidenceCase(postResolutionEvidence));
+        } else {
+            setPostResolutionEvidence(new EvidenceCase());
+        }
+
         pNESupport = probNet.getPNESupport();
 
         if (conditioningVariable != null) {
@@ -161,14 +166,19 @@ public class VEPropagation extends Propagation {
 
         if (variablesOfInterest != null) {
             for (Variable variableOfInterest : variablesOfInterest) {
-                if (evidenceVariables.contains(variableOfInterest)) {
-                    variablesOfInterestBelongToEvidence.add(variableOfInterest);
-                }
-                else {
-                    preprocessedNetwork = probNet.copy();
-                    preprocessedNetwork = pruneNetwork(preprocessedNetwork, variableOfInterest);
-                    markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(preprocessedNetwork, evidence);
-                    InvokeVariableEliminationCore(markovNetworkInference, evidence, variableOfInterest);
+
+                try {
+                    if (evidenceVariables.contains(probNet.getVariable(variableOfInterest.getName()))) {
+                        variablesOfInterestBelongToEvidence.add(probNet.getVariable(variableOfInterest.getName()));
+                    }
+                    else {
+                        preprocessedNetwork = probNet.copy();
+                        preprocessedNetwork = pruneNetwork(preprocessedNetwork, variableOfInterest);
+                        markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(preprocessedNetwork, evidence);
+                        InvokeVariableEliminationCore(markovNetworkInference, evidence, variableOfInterest);
+                    }
+                } catch (NodeNotFoundException e) {
+                    e.printStackTrace();
                 }
             }
         }
@@ -186,10 +196,13 @@ public class VEPropagation extends Propagation {
             } catch (NonProjectablePotentialException | WrongCriterionException e) {
                 e.printStackTrace();
             }
-            posteriorValues.put(variable,probPotential);
+            try {
+                posteriorValues.put(network.getVariable(variable.getName()),probPotential);
+            } catch (NodeNotFoundException e) {
+                e.printStackTrace();
+            }
         }
-        // TODO: unscaling is needed as the potentials are the original ones.
-        //probNet = TaskUtilities.unscaleUtilitiesUnicriterion(probNet);
+
     }
 
     private void resolveNetwork() {
@@ -331,7 +344,12 @@ public class VEPropagation extends Propagation {
         //Prune all the nodes except the variable of interest and its ancestors (and the corresponding findings).
         List<Variable> variablesNotToBePruned = new ArrayList<>();
         variablesNotToBePruned.add(variableOfInterest);
-        for (Node node : ProbNetOperations.getNodeAncestors(preprocessedNetwork.getNode(variableOfInterest))) {
+        Node nodeOfInterest = preprocessedNetwork.getNode(variableOfInterest);
+        Set<Node> nodeAncestors = ProbNetOperations.getNodeAncestors(nodeOfInterest);
+        if(nodeAncestors == null){
+            nodeAncestors = new HashSet<>();
+        }
+        for (Node node : nodeAncestors) {
             variablesNotToBePruned.add(node.getVariable());
         }
         try {

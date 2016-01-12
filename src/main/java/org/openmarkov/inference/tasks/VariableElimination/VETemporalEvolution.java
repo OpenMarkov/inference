@@ -43,9 +43,10 @@ public class VETemporalEvolution extends TemporalEvolution {
         for(int i = 0; i <= probNet.getInferenceOptions().getTemporalOptions().getNumberOfSlices(); i++){
             Variable variableInSlice = null;
             try {
+                // if the variable exists in this slice add to variables of intereset
                 variableInSlice = this.probNet.getVariable(temporalVariable.getBaseName(), i);
             } catch (NodeNotFoundException e) {
-                e.printStackTrace();
+//                e.printStackTrace();
             }
             if(variableInSlice != null) {
                 variablesOfInterest.add(variableInSlice);
