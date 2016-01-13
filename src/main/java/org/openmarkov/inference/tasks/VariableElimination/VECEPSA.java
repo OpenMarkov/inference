@@ -33,8 +33,9 @@ public class VECEPSA extends CEPSA {
     private Variable decision;
 
     private int progress;
+
     /**
-     * @param network a symmetric network having at least two criteria (and usually decisions and utility nodes)
+     * @param network               a symmetric network having at least two criteria (and usually decisions and utility nodes)
      * @param preResolutionEvidence pre-resolution evidence
      * @throws NotEvaluableNetworkException
      */
@@ -46,7 +47,7 @@ public class VECEPSA extends CEPSA {
 
         List<TablePotential> results = new ArrayList<>();
         progress = 0;
-        if(useMultithreading){
+        if (useMultithreading) {
             int numThreads = Runtime.getRuntime().availableProcessors();
             boolean success = false;
             while (!success && numThreads > 0) {
@@ -74,29 +75,27 @@ public class VECEPSA extends CEPSA {
             }
             this.ceaResults = results;
             long endtTime = System.currentTimeMillis();
-            System.out.println("TIME:" + (endtTime-startTime));
+            System.out.println("TIME:" + (endtTime - startTime));
             progress = 100;
         } else {
             Map<Variable, List<Potential>> networkPotentials = new HashMap<>();
-            for(Node node : probNet.getNodes())
-            {
+            for (Node node : probNet.getNodes()) {
                 networkPotentials.put(node.getVariable(), node.getPotentials());
             }
             List<Node> sortedNodes = ProbNetOperations.sortTopologically(probNet);
 
             TemporalNetOperations.applyTransitionTime(probNet);
-            for(int i=0; i < numSimulations; ++i)
-            {
-sampleNetworkPotentials(probNet);
-VECEADecision veceaDecision = null;
-try {
-veceaDecision = new VECEADecision(probNet,decision, preResolutionEvidence);
-} catch (NotEvaluableNetworkException e) {
-e.printStackTrace();
-} catch (IncompatibleEvidenceException e) {
-e.printStackTrace();
-}
-TablePotential result = createCostEffectivenessTable(veceaDecision.getCEPs());
+            for (int i = 0; i < numSimulations; ++i) {
+                sampleNetworkPotentials(probNet);
+                VECEADecision veceaDecision = null;
+                try {
+                    veceaDecision = new VECEADecision(probNet, decision, preResolutionEvidence);
+                } catch (NotEvaluableNetworkException e) {
+                    e.printStackTrace();
+                } catch (IncompatibleEvidenceException e) {
+                    e.printStackTrace();
+                }
+                TablePotential result = createCostEffectivenessTable(veceaDecision.getCEPs());
                 results.add(result);
                 progress = i * 100 / numSimulations;
             }
@@ -104,7 +103,7 @@ TablePotential result = createCostEffectivenessTable(veceaDecision.getCEPs());
         }
     }
 
-    public List<TablePotential> getCeaResults(){
+    public List<TablePotential> getCeaResults() {
         return this.ceaResults;
     }
 
@@ -127,7 +126,7 @@ TablePotential result = createCostEffectivenessTable(veceaDecision.getCEPs());
             TablePotential result = null;
             VECEADecision veceaDecision = null;
             try {
-                veceaDecision = new VECEADecision(probNet,decision, preResolutionEvidence);
+                veceaDecision = new VECEADecision(probNet, decision, preResolutionEvidence);
                 result = createCostEffectivenessTable(veceaDecision.getCEPs());
 //                result = veceaDecision.getGlobalUtility();
             } catch (NotEvaluableNetworkException e) {
@@ -140,9 +139,9 @@ TablePotential result = createCostEffectivenessTable(veceaDecision.getCEPs());
     }
 
     private void sampleNetworkPotentials(ProbNet probNet) {
-        for(Node node : probNet.getNodes()){
+        for (Node node : probNet.getNodes()) {
             List<Potential> sampledPotentials = new ArrayList<>();
-            for(Potential potential : node.getPotentials()){
+            for (Potential potential : node.getPotentials()) {
                 sampledPotentials.add(potential.sample());
             }
             node.setPotentials(sampledPotentials);
@@ -157,7 +156,7 @@ TablePotential result = createCostEffectivenessTable(veceaDecision.getCEPs());
                 Criterion.CECriterion.Effectiveness.toString());
 
         TablePotential costEffectivenessTable =
-                new TablePotential(Arrays.asList(ceCriteriaVariable,decision), PotentialRole.UNSPECIFIED);
+                new TablePotential(Arrays.asList(ceCriteriaVariable, decision), PotentialRole.UNSPECIFIED);
 
         int i = 0;
         for (CEP cep : ceps) {
