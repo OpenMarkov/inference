@@ -40,7 +40,12 @@ import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Task: propagation
@@ -344,12 +349,7 @@ public class VEPropagation extends Propagation {
         //Prune all the nodes except the variable of interest and its ancestors (and the corresponding findings).
         List<Variable> variablesNotToBePruned = new ArrayList<>();
         variablesNotToBePruned.add(variableOfInterest);
-        Node nodeOfInterest = preprocessedNetwork.getNode(variableOfInterest);
-        Set<Node> nodeAncestors = ProbNetOperations.getNodeAncestors(nodeOfInterest);
-        if(nodeAncestors == null){
-            nodeAncestors = new HashSet<>();
-        }
-        for (Node node : nodeAncestors) {
+        for (Node node : ProbNetOperations.getNodeAncestors(preprocessedNetwork.getNode(variableOfInterest))) {
             variablesNotToBePruned.add(node.getVariable());
         }
         try {

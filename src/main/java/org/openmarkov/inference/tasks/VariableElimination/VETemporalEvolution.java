@@ -45,12 +45,13 @@ public class VETemporalEvolution extends TemporalEvolution {
             try {
                 // if the variable exists in this slice add to variables of intereset
                 variableInSlice = this.probNet.getVariable(temporalVariable.getBaseName(), i);
+                if(variableInSlice != null) {
+                    variablesOfInterest.add(variableInSlice);
+                }
             } catch (NodeNotFoundException e) {
 //                e.printStackTrace();
             }
-            if(variableInSlice != null) {
-                variablesOfInterest.add(variableInSlice);
-            }
+
         }
 
         checkNetworkConsistency();
@@ -63,7 +64,7 @@ public class VETemporalEvolution extends TemporalEvolution {
                 vePosteriorValues = new VEPropagation(this.probNet, variablesOfInterest, this.networkEvidence, new EvidenceCase(), Collections.singletonList(decisionVariable));
             }
             else {
-                vePosteriorValues = new VEPropagation(this.probNet, variablesOfInterest, this.networkEvidence, new EvidenceCase(), new ArrayList<Variable>());
+                vePosteriorValues = new VEPropagation(this.probNet, variablesOfInterest, this.networkEvidence, new EvidenceCase(), null);
             }
             posteriorValues = vePosteriorValues.getPosteriorValues();
         } catch (IncompatibleEvidenceException | UnexpectedInferenceException e) {
