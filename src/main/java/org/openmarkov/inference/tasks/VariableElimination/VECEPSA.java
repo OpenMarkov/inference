@@ -41,7 +41,6 @@ public class VECEPSA extends CEPSA {
      */
     public VECEPSA(ProbNet network, Variable decision, EvidenceCase preResolutionEvidence, int numSimulations, boolean useMultithreading) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         super(network);
-        long startTime = System.currentTimeMillis();
         this.preResolutionEvidence = preResolutionEvidence;
         this.decision = decision;
 
@@ -74,8 +73,6 @@ public class VECEPSA extends CEPSA {
                 }
             }
             this.ceaResults = results;
-            long endtTime = System.currentTimeMillis();
-            System.out.println("TIME:" + (endtTime - startTime));
             progress = 100;
         } else {
             Map<Variable, List<Potential>> networkPotentials = new HashMap<>();
