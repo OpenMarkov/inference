@@ -1,10 +1,12 @@
 package org.openmarkov.inference.tasks.VariableElimination;
 
-import org.openmarkov.core.exception.*;
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NodeNotFoundException;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.SensAnTornadoSpider;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.modelUncertainty.AxisVariation;
 import org.openmarkov.core.model.network.modelUncertainty.SystematicSampling;
@@ -21,7 +23,11 @@ import java.util.List;
  */
 public class VESensAnTornadoSpider extends SensAnTornadoSpider {
 
-    private HashMap<UncertainParameter, double[]> uncertainParametersValues;
+
+    /**
+     * Potentials of each <code> UncertainParameter </code> conditioned on a dummy variable
+     */
+    private HashMap<UncertainParameter, TablePotential> uncertainParametersPotentials;
 
     public VESensAnTornadoSpider(ProbNet probNet, EvidenceCase preResolutionEvidence, List<UncertainParameter> uncertainParameters,
                                  AxisVariation axisVariation, int numberOfIntervals)
@@ -33,7 +39,7 @@ public class VESensAnTornadoSpider extends SensAnTornadoSpider {
                                  AxisVariation axisVariation, int numberOfIntervals, Variable decisionVariable)
             throws NotEvaluableNetworkException {
         super(probNet);
-        uncertainParametersValues = new HashMap<>();
+        uncertainParametersPotentials = new HashMap<>();
 
         String iterationVariableName = "***Iteration***";
         for(UncertainParameter uncertainParameter : uncertainParameters){
@@ -63,12 +69,11 @@ public class VESensAnTornadoSpider extends SensAnTornadoSpider {
 
             // Collect the conditional potential
             TablePotential globalUtility = null;
-            double[] globalUtilityValues = null;
 
             try {
                 if (veResolution != null) {
                     globalUtility = veResolution.getGlobalUtility();
-                    globalUtilityValues = globalUtility.getValues();
+//                    globalUtilityValues = globalUtility.getValues();
                 }
 
                 if (decisionVariable != null && globalUtility != null) {
@@ -111,7 +116,7 @@ public class VESensAnTornadoSpider extends SensAnTornadoSpider {
 //
 //                    } else {
                         globalUtility = DiscretePotentialOperations.reorder(globalUtility, variablesConditioning);
-                        globalUtilityValues = globalUtility.getValues();
+//                        globalUtilityValues = globalUtility.getValues();
 //                    }
                 }
             } catch (/*NodeNotFoundException | InvalidStateException | WrongCriterionException | NonProjectablePotentialException |*/
@@ -119,13 +124,13 @@ public class VESensAnTornadoSpider extends SensAnTornadoSpider {
                 e.printStackTrace();
             }
 
-            uncertainParametersValues.put(uncertainParameter, globalUtilityValues);
+            uncertainParametersPotentials.put(uncertainParameter, globalUtility);
         }
     }
 
 
-    public HashMap<UncertainParameter, double[]> getUncertainParametersValues(){
-        return uncertainParametersValues;
+    public HashMap<UncertainParameter, TablePotential> getUncertainParametersPotentials(){
+        return uncertainParametersPotentials;
     }
 
 }
