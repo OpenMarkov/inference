@@ -46,6 +46,9 @@ public class VECEAGlobalTest extends JFrame {
         TablePotential globalUtility = veGlobalCEA.getGlobalUtility();
         assertNotNull(globalUtility);
         assertTrue(globalUtility.getVariables().isEmpty());
+        assertNotNull(globalUtility.interventions);
+        assertEquals(3, globalUtility.interventions.length);
+        
         // TODO Probar más cosas
     }
 
