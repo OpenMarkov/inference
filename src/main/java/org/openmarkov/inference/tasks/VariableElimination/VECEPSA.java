@@ -39,7 +39,7 @@ public class VECEPSA extends CEPSA {
      * @param preResolutionEvidence pre-resolution evidence
      * @throws NotEvaluableNetworkException
      */
-    public VECEPSA(ProbNet network, Variable decision, EvidenceCase preResolutionEvidence, int numSimulations, boolean useMultithreading) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+    public VECEPSA(ProbNet network, EvidenceCase preResolutionEvidence, Variable decision, int numSimulations, boolean useMultithreading) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         super(network);
         this.preResolutionEvidence = preResolutionEvidence;
         this.decision = decision;
@@ -96,6 +96,7 @@ public class VECEPSA extends CEPSA {
                 results.add(result);
                 progress = i * 100 / numSimulations;
             }
+            this.ceaResults = results;
             progress = 100;
         }
     }
@@ -195,33 +196,4 @@ public class VECEPSA extends CEPSA {
         return null;
     }
 
-//
-//    private void sampleAndTableProject(List<Node> sortedNodes,
-//                                       Map<Variable, List<Potential>> networkPotentials, EvidenceCase evidence)
-//            throws NonProjectablePotentialException, WrongCriterionException {
-//        List<TablePotential> projectedPotentials = new ArrayList<>();
-//        for (Node node : sortedNodes) {
-//            List<Potential> sampledProjectedPotentials = new ArrayList<>();
-//            for (Potential originalPotential : networkPotentials.get(node.getVariable())) {
-//                List<TablePotential> newProjectedPotentials = originalPotential.sample()
-//                        .tableProject(evidence, null, projectedPotentials);
-//                sampledProjectedPotentials.addAll(newProjectedPotentials);
-//                projectedPotentials.addAll(newProjectedPotentials);
-//            }
-//            node.setPotentials(sampledProjectedPotentials);
-//        }
-//    }
-//
-//    private void sampleNetworkPotentials(ProbNet probNet) throws NonProjectablePotentialException, WrongCriterionException {
-//        List<TablePotential> projectedPotentials = new ArrayList<>();
-//        for (Node node : probNet.getNodes()) {
-//            List<Potential> sampledProjectedPotentials = new ArrayList<>();
-//            List<Potential> networkPotentials = probNet.getPotentials(node.getVariable());
-//            for (Potential originalPotential : networkPotentials) {
-//                Potential sampledPotential = originalPotential.sample();
-//                sampledProjectedPotentials.add(sampledPotential);
-//            }
-//            node.setPotentials(sampledProjectedPotentials);
-//        }
-//    }
 }
