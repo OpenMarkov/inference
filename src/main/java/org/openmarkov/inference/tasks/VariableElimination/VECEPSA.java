@@ -86,7 +86,7 @@ public class VECEPSA extends CEPSA {
                 sampleNetworkPotentials(probNet);
                 VECEADecision veceaDecision = null;
                 try {
-                    veceaDecision = new VECEADecision(probNet, decision, preResolutionEvidence);
+                    veceaDecision = new VECEADecision(probNet, preResolutionEvidence, decision);
                 } catch (NotEvaluableNetworkException e) {
                     e.printStackTrace();
                 } catch (IncompatibleEvidenceException e) {
@@ -124,7 +124,7 @@ public class VECEPSA extends CEPSA {
             TablePotential result = null;
             VECEADecision veceaDecision = null;
             try {
-                veceaDecision = new VECEADecision(probNet, decision, preResolutionEvidence);
+                veceaDecision = new VECEADecision(probNet, preResolutionEvidence, decision);
                 result = createCostEffectivenessTable(veceaDecision.getCEPs());
 //                result = veceaDecision.getGlobalUtility();
             } catch (NotEvaluableNetworkException e) {

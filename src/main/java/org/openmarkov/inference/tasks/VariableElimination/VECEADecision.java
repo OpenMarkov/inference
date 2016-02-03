@@ -45,7 +45,7 @@ public class VECEADecision extends CEADecision {
      * @param preResolutionEvidence pre-resolution evidence
      * @throws NotEvaluableNetworkException
      */
-    public VECEADecision(ProbNet network, Variable decision, EvidenceCase preResolutionEvidence) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+    public VECEADecision(ProbNet network, EvidenceCase preResolutionEvidence, Variable decision) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         super(network);
         if(preResolutionEvidence != null) {
             setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
