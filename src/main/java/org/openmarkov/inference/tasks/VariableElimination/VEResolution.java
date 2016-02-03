@@ -164,9 +164,7 @@ public class VEResolution extends Resolution {
         EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
         		evidence.getVariables(),conditioningVariables,variablesToEliminate);
 
-        boolean isCostEffectiveness = network.getInferenceOptions().getMultiCriteriaOptions()
-        		.getMulticriteriaType().equals(MulticriteriaOptions.Type.COST_EFFECTIVENESS);
-        variableEliminationCore = new VariableEliminationCore(network, heuristic, isCostEffectiveness);
+        variableEliminationCore = new VariableEliminationCore(network, heuristic, false);
     }
 
     @Override
