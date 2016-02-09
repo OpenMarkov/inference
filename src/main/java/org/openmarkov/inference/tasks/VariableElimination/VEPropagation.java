@@ -27,12 +27,9 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.State;
-import org.openmarkov.core.model.network.UtilityOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
-import org.openmarkov.core.model.network.potential.Intervention;
-import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
@@ -44,8 +41,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * Task: propagation
@@ -68,31 +63,6 @@ public class VEPropagation extends Propagation {
     private VariableEliminationCore variableEliminationCore = null;
 
     HashMap<Variable, TablePotential> posteriorValues = new HashMap<>();
-
-    public Map<? extends Variable, ? extends Potential> getStrategy() throws UnexpectedInferenceException {
-        return variableEliminationCore.getStrategy();
-    }
-
-    public TablePotential getGlobalUtility()
-            throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-
-    public TablePotential getUtility()
-            throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getUtility();
-    }
-
-    public HashMap<Variable, TablePotential> getPosteriorValues()
-            throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return posteriorValues;
-    }
 
     public VEPropagation(ProbNet network, List<Variable> variablesOfInterest)
             throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
@@ -224,7 +194,7 @@ public class VEPropagation extends Propagation {
                 }
 
                 for (Node decisionNode : decisionNodes) {
-                    decisionNode.setPotential(veResolution.getOptimizedPolicy(probNet.getVariable(decisionNode.getName())));
+                    decisionNode.setPotential(veResolution.getOptimalPolicy(probNet.getVariable(decisionNode.getName())));
                 }
             }
         } catch (NodeNotFoundException | IncompatibleEvidenceException | UnexpectedInferenceException | NotEvaluableNetworkException e) {
@@ -287,14 +257,6 @@ public class VEPropagation extends Propagation {
         posteriorValues.put(variableOfInterest, posteriorValue);
     }
 
-
-    @Override
-    public Potential getOptimizedPolicy(Variable decisionVariable)
-            throws IncompatibleEvidenceException, UnexpectedInferenceException {
-
-        return variableEliminationCore.getOptimizedPolicy(decisionVariable);
-    }
-
     /**
      * Creates an heuristic associated to <code>network</code>
      *
@@ -319,32 +281,6 @@ public class VEPropagation extends Propagation {
         return heuristicFactory.getHeuristic(markovNetworkInference, projectedOrderVariables);
     }
 
-    /**
-     * @param set <code>Set<TablePotential></code>
-     * @return The list of utility potentials from a list of potentials
-     */
-    //TODO: maintain?
-    @SuppressWarnings("unused")
-    protected List<TablePotential> getUtilityPotentials(Set<TablePotential> set) {
-        List<TablePotential> utilityPotentials = new ArrayList<>();
-        for (TablePotential potential : set) {
-            if (potential.isUtility()) {
-                utilityPotentials.add(potential);
-            }
-        }
-        return utilityPotentials;
-    }
-
-    @Override
-    public Intervention getOptimalStrategy() throws IncompatibleEvidenceException,
-            UnexpectedInferenceException {
-        Intervention optimalInterv;
-        //resolveNetworkIfPreResolutionState(InferencePurpose.STRATEGY_AND_MEU);
-        Intervention[] interventions = getUtility().interventions;
-        optimalInterv = (interventions!=null)?interventions[0]:null;
-        return optimalInterv;
-    }
-
     private ProbNet pruneNetwork(ProbNet preprocessedNetwork, Variable variableOfInterest) {
         //Prune all the nodes except the variable of interest and its ancestors (and the corresponding findings).
         List<Variable> variablesNotToBePruned = new ArrayList<>();
@@ -364,4 +300,11 @@ public class VEPropagation extends Propagation {
         }
         return null;
     }
+
+    @Override
+    public HashMap<Variable, TablePotential> getPosteriorValues()
+            throws IncompatibleEvidenceException, UnexpectedInferenceException {
+        return posteriorValues;
+    }
+
 }

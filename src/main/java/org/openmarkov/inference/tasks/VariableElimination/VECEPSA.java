@@ -10,13 +10,10 @@
 package org.openmarkov.inference.tasks.VariableElimination;
 
 import org.openmarkov.core.exception.*;
-import org.openmarkov.core.inference.tasks.CEPSA;
+import org.openmarkov.core.inference.tasks.CE_PSA;
 import org.openmarkov.core.model.network.*;
-import org.openmarkov.core.model.network.potential.Intervention;
-import org.openmarkov.core.model.network.potential.Potential;
-import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.inference.variableElimination.model.CEP;
+import org.openmarkov.core.model.network.potential.*;
+import org.openmarkov.core.model.network.CEP;
 
 import java.util.*;
 import java.util.concurrent.*;
@@ -24,9 +21,9 @@ import java.util.concurrent.*;
 /**
  * Created by Jorge on 13/07/2015.
  */
-public class VECEPSA extends CEPSA {
+public class VECEPSA extends CE_PSA {
 
-    private List<TablePotential> ceaResults;
+    private Collection<GTablePotential> ceaResults;
 
     private EvidenceCase preResolutionEvidence;
 
@@ -39,26 +36,27 @@ public class VECEPSA extends CEPSA {
      * @param preResolutionEvidence pre-resolution evidence
      * @throws NotEvaluableNetworkException
      */
-    public VECEPSA(ProbNet network, EvidenceCase preResolutionEvidence, Variable decision, int numSimulations, boolean useMultithreading) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+    public VECEPSA(ProbNet network, EvidenceCase preResolutionEvidence, Variable decision, int numSimulations, boolean useMultithreading)
+            throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
         super(network);
         this.preResolutionEvidence = preResolutionEvidence;
         this.decision = decision;
 
-        List<TablePotential> results = new ArrayList<>();
+        List<GTablePotential> results = new ArrayList<>();
         progress = 0;
         if (useMultithreading) {
             int numThreads = Runtime.getRuntime().availableProcessors();
             boolean success = false;
             while (!success && numThreads > 0) {
                 ExecutorService executor = Executors.newFixedThreadPool(numThreads);
-                List<Future<TablePotential>> list = new ArrayList<>();
+                List<Future<GTablePotential>> list = new ArrayList<>();
                 for (int i = 0; i < numSimulations; ++i) {
                     Simulation simulation = new Simulation(network);
                     list.add(executor.submit(simulation));
                 }
                 int simulationIndex = 0;
                 try {
-                    for (Future<TablePotential> result : list) {
+                    for (Future<GTablePotential> result : list) {
                         results.add(result.get());
                         progress = simulationIndex * 100 / numSimulations;
                         simulationIndex++;
@@ -75,25 +73,17 @@ public class VECEPSA extends CEPSA {
             this.ceaResults = results;
             progress = 100;
         } else {
-            Map<Variable, List<Potential>> networkPotentials = new HashMap<>();
-            for (Node node : probNet.getNodes()) {
-                networkPotentials.put(node.getVariable(), node.getPotentials());
-            }
-            List<Node> sortedNodes = ProbNetOperations.sortTopologically(probNet);
-
-            TemporalNetOperations.applyTransitionTime(probNet);
             for (int i = 0; i < numSimulations; ++i) {
                 sampleNetworkPotentials(probNet);
                 VECEADecision veceaDecision = null;
                 try {
                     veceaDecision = new VECEADecision(probNet, preResolutionEvidence, decision);
+                    results.add(veceaDecision.getCEPPotential());
                 } catch (NotEvaluableNetworkException e) {
                     e.printStackTrace();
                 } catch (IncompatibleEvidenceException e) {
                     e.printStackTrace();
                 }
-                TablePotential result = createCostEffectivenessTable(veceaDecision.getCEPs());
-                results.add(result);
                 progress = i * 100 / numSimulations;
             }
             this.ceaResults = results;
@@ -101,7 +91,7 @@ public class VECEPSA extends CEPSA {
         }
     }
 
-    public List<TablePotential> getCeaResults() {
+    public Collection<GTablePotential> getCeaResults() {
         return this.ceaResults;
     }
 
@@ -109,7 +99,7 @@ public class VECEPSA extends CEPSA {
         return progress;
     }
 
-    private class Simulation implements Callable<TablePotential> {
+    private class Simulation implements Callable<GTablePotential> {
 
         ProbNet probNet;
 
@@ -119,14 +109,13 @@ public class VECEPSA extends CEPSA {
         }
 
         @Override
-        public TablePotential call() throws Exception {
+        public GTablePotential call() throws Exception {
             sampleNetworkPotentials(probNet);
-            TablePotential result = null;
+            GTablePotential result = null;
             VECEADecision veceaDecision = null;
             try {
                 veceaDecision = new VECEADecision(probNet, preResolutionEvidence, decision);
-                result = createCostEffectivenessTable(veceaDecision.getCEPs());
-//                result = veceaDecision.getGlobalUtility();
+                result = veceaDecision.getCEPPotential();
             } catch (NotEvaluableNetworkException e) {
                 e.printStackTrace();
             } catch (IncompatibleEvidenceException e) {
@@ -147,53 +136,8 @@ public class VECEPSA extends CEPSA {
 
     }
 
-    public TablePotential createCostEffectivenessTable(CEP[] ceps) {
-        Variable ceCriteriaVariable = new Variable(
-                "CECriteria",
-                Criterion.CECriterion.Cost.toString(),
-                Criterion.CECriterion.Effectiveness.toString());
-
-        TablePotential costEffectivenessTable =
-                new TablePotential(Arrays.asList(ceCriteriaVariable, decision), PotentialRole.UNSPECIFIED);
-
-        int i = 0;
-        for (CEP cep : ceps) {
-            costEffectivenessTable.values[i] = cep.getCosts()[0];
-            i++;
-            costEffectivenessTable.values[i] = cep.getEffectivities()[0];
-            i++;
-        }
-        return costEffectivenessTable;
-    }
-
     @Override
-    public Intervention getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
+    public Collection<GTablePotential> getCEPPotential() {
+        return ceaResults;
     }
-
-    @Override
-    public TablePotential getUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public TablePotential getGlobalUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public Potential getOptimizedPolicy(Variable decisionVariable) throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
 }

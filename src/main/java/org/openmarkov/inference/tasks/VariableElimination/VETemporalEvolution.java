@@ -74,35 +74,9 @@ public class VETemporalEvolution extends TemporalEvolution {
 
 
     @Override
-    public Intervention getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public TablePotential getUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public TablePotential getGlobalUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
     public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
         return this.posteriorValues;
     }
-
-    @Override
-    public Potential getOptimizedPolicy(Variable decisionVariable) throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
     public ProbNet getExpandedNetwork(){
         return this.probNet;
     }

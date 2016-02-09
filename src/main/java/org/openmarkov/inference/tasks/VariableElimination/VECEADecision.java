@@ -27,7 +27,7 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
-import org.openmarkov.inference.variableElimination.model.CEP;
+import org.openmarkov.core.model.network.CEP;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -99,35 +99,6 @@ public class VECEADecision extends CEADecision {
         }
     }
 
-    @Override
-    public Intervention getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getUtility().interventions[0];
-    }
-
-    @Override
-    public Potential getOptimizedPolicy(Variable decisionVariable) throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getOptimizedPolicy(decisionVariable);
-    }
-
-    @Override
-    public TablePotential getGlobalUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getUtility();
-    }
-
-    @Override
-    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getProbability();
-    }
-
-    public TablePotential getUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getUtility();
-    }
-
-    @Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
     public CEP[] getCEPs() {
         GTablePotential gTablePotential = null;
         try {
@@ -163,6 +134,10 @@ public class VECEADecision extends CEADecision {
         return heuristicFactory.getHeuristic(markovNetworkInference, projectedOrderVariables);
     }
 
+    @Override
+    public GTablePotential getCEPPotential() throws UnexpectedInferenceException {
 
+        return (GTablePotential) variableEliminationCore.getUtility();
 
+    }
 }

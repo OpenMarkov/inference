@@ -77,54 +77,13 @@ public class VESensAnMap extends SensAnMap {
 
         try {
             if (veResolution != null) {
-                globalUtility = veResolution.getGlobalUtility();
+                globalUtility = veResolution.getUtility();
             }
 
             if (decisionVariable != null && globalUtility != null) {
-                // This commented code suppose to fix a problem when the result is conditioned on a decision variable
-//                    if (!globalUtility.getVariables().contains(decisionVariable)) {
-//                        // Auxiliary list to store the different projected tables of every decision state
-//                        HashMap<State, TablePotential> decisionStateProjectedTables = new HashMap<>();
-//                        // Auxiliary variable to create the different evidence cases of every decision state
-//                        EvidenceCase evidenceCase;
-//                        // Variable to store the decision name
-//                        String decisionName = decisionVariable.getName();
-//                        // Now we iterate over the different decision states
-//                        for (State decisionState : decisionVariable.getStates()) {
-//                            // The evidence case is initialized
-//                            evidenceCase = new EvidenceCase();
-//                            // The finding of the state is added to the evidence case
-//                            evidenceCase.addFinding(sampledProbNet, decisionName, decisionState.getName());
-//                            // And then the projected table is calculated and added to the auxiliary list
-//                            decisionStateProjectedTables.put(decisionState, globalUtility.tableProject(evidenceCase, null).get(0));
-//                        }
-//                        // The size of the array that will be returned is calculated
-//                        int decisionStateProjectedTableValuesSize = 0;
-//
-//                        for (TablePotential decisionStateProjectedTable : decisionStateProjectedTables.values()) {
-//                            decisionStateProjectedTableValuesSize += decisionStateProjectedTable.getValues().length;
-//                        }
-//
-//                        // The array is initialized with this size
-//                        globalUtilityValues = new double[decisionStateProjectedTableValuesSize];
-//                        // Auxiliary variable to concatenate this array with the ones of the projected tables
-//                        int decisionStateProjectedTablePosition = 0;
-//                        // We iterate over the projected tables
-//                        for (TablePotential decisionStateProjectedTable : decisionStateProjectedTables.values()) {
-//                            // To concatenate the arrays of the values of the potentials
-//                            int length = decisionStateProjectedTable.getValues().length;
-//                            System.arraycopy(decisionStateProjectedTable.getValues(), 0, globalUtilityValues,
-//                                    decisionStateProjectedTablePosition, length);
-//                            decisionStateProjectedTablePosition += length;
-//                        }
-//
-//                    } else {
                 globalUtility = DiscretePotentialOperations.reorder(globalUtility, variablesConditioning);
-//                        globalUtilityValues = globalUtility.getValues();
-//                    }
             }
-        } catch (/*NodeNotFoundException | InvalidStateException | WrongCriterionException | NonProjectablePotentialException |*/
-                IncompatibleEvidenceException | UnexpectedInferenceException e) {
+        } catch (UnexpectedInferenceException e) {
             e.printStackTrace();
         }
 

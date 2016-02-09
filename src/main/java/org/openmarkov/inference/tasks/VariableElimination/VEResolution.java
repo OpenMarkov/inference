@@ -72,27 +72,6 @@ import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 public class VEResolution extends Resolution {
 
     private VariableEliminationCore variableEliminationCore = null;
-    private Potential optimizedPolicy = null;
-
-    public Map<? extends Variable, ? extends Potential> getStrategy() throws UnexpectedInferenceException {
-        return variableEliminationCore.getStrategy();
-    }
-
-    public TablePotential getGlobalUtility()
-    		throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getUtility();
-    }
-
-    @Override
-    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
 
     /**
      * @param network Probabilistic network to be resolved
@@ -139,9 +118,7 @@ public class VEResolution extends Resolution {
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
         probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
-        //if (scaleUtilities) {
-            probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
-        //}
+        probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
         ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
@@ -167,12 +144,6 @@ public class VEResolution extends Resolution {
         variableEliminationCore = new VariableEliminationCore(network, heuristic, false);
     }
 
-    @Override
-    public Potential getOptimizedPolicy(Variable decisionVariable)
-            throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getOptimizedPolicy(decisionVariable);
-    }
-
     /**
      * Creates an heuristic associated to <code>network</code>
      *
@@ -193,14 +164,24 @@ public class VEResolution extends Resolution {
     }
 
     @Override
-    public Intervention getOptimalStrategy() throws IncompatibleEvidenceException,
-            UnexpectedInferenceException {
-        return null;
+    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
+        return variableEliminationCore.getProbability();
     }
 
     @Override
-    public TablePotential getUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
+    public TablePotential getUtility() throws UnexpectedInferenceException {
+        return variableEliminationCore.getUtility();
     }
+
+    @Override
+    public Potential getOptimalPolicy(Variable decisionVariable) {
+        return variableEliminationCore.getOptimizedPolicy(decisionVariable);
+    }
+
+    @Override
+    public HashMap<Variable, Potential> getOptimalPolicies() {
+        return (HashMap<Variable, Potential>) variableEliminationCore.getStrategy();
+    }
+
 
 }

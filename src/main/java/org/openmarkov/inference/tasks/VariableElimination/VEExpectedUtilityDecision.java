@@ -56,21 +56,6 @@ public class VEExpectedUtilityDecision extends ExpectedUtilityDecision {
 
     private VariableEliminationCore variableEliminationCore = null;
 
-    public TablePotential getGlobalUtility()
-    		throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getUtility();
-    }
-
-    @Override
-    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
     /**
      * @param network Probabilistic network to be resolved
      * @param decision The variable for which the expected utility is required
@@ -123,13 +108,6 @@ public class VEExpectedUtilityDecision extends ExpectedUtilityDecision {
         variableEliminationCore = new VariableEliminationCore(network, heuristic, false);
     }
 
-    @Override
-    public Potential getOptimizedPolicy(Variable decisionVariable)
-            throws IncompatibleEvidenceException, UnexpectedInferenceException {
-
-        return variableEliminationCore.getOptimizedPolicy(decisionVariable);
-    }
-
     /**
      * Creates an heuristic associated to <code>network</code>
      *
@@ -150,14 +128,8 @@ public class VEExpectedUtilityDecision extends ExpectedUtilityDecision {
     }
 
     @Override
-    public Intervention getOptimalStrategy() throws IncompatibleEvidenceException,
-            UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public TablePotential getUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
+    public TablePotential getExpectedUtility() throws UnexpectedInferenceException {
+        return variableEliminationCore.getUtility();
     }
 
 }

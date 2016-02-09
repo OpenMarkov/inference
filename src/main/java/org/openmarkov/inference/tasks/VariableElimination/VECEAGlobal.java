@@ -16,6 +16,7 @@ import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.inference.tasks.CEAGlobal;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
+import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Intervention;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -41,6 +42,8 @@ public class VECEAGlobal extends CEAGlobal {
     public VECEAGlobal(ProbNet probNet) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         this(probNet, new EvidenceCase());
     }
+
+
 
     /**
      * @param network a symmetric network having at least two criteria (and usually decisions and utility nodes)
@@ -99,34 +102,6 @@ public class VECEAGlobal extends CEAGlobal {
 
     }
 
-    @Override
-    public Intervention getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getUtility().interventions[0];
-    }
-
-    @Override
-    public Potential getOptimizedPolicy(Variable decisionVariable) throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getOptimizedPolicy(decisionVariable);
-    }
-
-    @Override
-    public TablePotential getGlobalUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getUtility();
-    }
-
-    @Override
-    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getProbability();
-    }
-
-    public TablePotential getUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getUtility();
-    }
-
-    @Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
 
     private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence) {
         // Conditioning variables
@@ -166,6 +141,10 @@ public class VECEAGlobal extends CEAGlobal {
         return heuristicFactory.getHeuristic(markovNetworkInference, projectedOrderVariables);
     }
 
+    @Override
+    public CEP getCEP() throws UnexpectedInferenceException {
+        return (CEP) ((GTablePotential) variableEliminationCore.getUtility()).elementTable.get(0);
+    }
 
 
 }
