@@ -10,43 +10,22 @@
 package org.openmarkov.inference.tasks.VariableElimination;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
+
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.InvalidStateException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
-import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.BasicOperations;
-import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.inference.tasks.Resolution;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.EvidenceCase;
-import org.openmarkov.core.model.network.ProbNetOperations;
-import org.openmarkov.core.model.network.TemporalNetOperations;
-import org.openmarkov.core.model.network.UtilityOperations;
-import org.openmarkov.core.model.network.constraint.NoMixedParents;
-import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
-import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
-import org.openmarkov.core.model.network.potential.Intervention;
 import org.openmarkov.core.model.network.potential.Potential;
-import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.type.BayesianNetworkType;
-import org.openmarkov.core.model.network.type.InfluenceDiagramType;
-import org.openmarkov.core.model.network.type.MIDType;
-import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
@@ -141,7 +120,7 @@ public class VEResolution extends Resolution {
         EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
         		evidence.getVariables(),conditioningVariables,variablesToEliminate);
 
-        variableEliminationCore = new VariableEliminationCore(network, heuristic, false);
+        variableEliminationCore = new VariableEliminationCore(network, heuristic, true);
     }
 
     /**
@@ -175,12 +154,12 @@ public class VEResolution extends Resolution {
 
     @Override
     public Potential getOptimalPolicy(Variable decisionVariable) {
-        return variableEliminationCore.getOptimizedPolicy(decisionVariable);
+        return variableEliminationCore.getOptimalPolicy(decisionVariable);
     }
 
     @Override
     public HashMap<Variable, Potential> getOptimalPolicies() {
-        return (HashMap<Variable, Potential>) variableEliminationCore.getStrategy();
+        return (HashMap<Variable, Potential>) variableEliminationCore.getOptimalPolicies();
     }
 
 

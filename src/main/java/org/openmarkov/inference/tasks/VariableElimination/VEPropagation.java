@@ -213,7 +213,7 @@ public class VEPropagation extends Propagation {
                 evidence.getVariables(), getConditioningVariables(), variablesToEliminate);
 
         try {
-            variableEliminationCore = new VariableEliminationCore(network, heuristic, false);
+            variableEliminationCore = new VariableEliminationCore(network, heuristic, true);
         } catch (UnexpectedInferenceException e) {
             e.printStackTrace();
         }

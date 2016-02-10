@@ -98,7 +98,7 @@ public class VEOptimalIntervention extends OptimalIntervention {
                 conditioningVariables, variablesToEliminate);
 
         try {
-            variableEliminationCore = new VariableEliminationCore(network,heuristic, false);
+            variableEliminationCore = new VariableEliminationCore(network,heuristic, true);
         } catch (UnexpectedInferenceException e) {
             e.printStackTrace();
         }

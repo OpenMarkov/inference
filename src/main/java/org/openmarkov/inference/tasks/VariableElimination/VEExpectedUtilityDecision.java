@@ -105,7 +105,7 @@ public class VEExpectedUtilityDecision extends ExpectedUtilityDecision {
         EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
         		evidence.getVariables(),conditioningVariables,variablesToEliminate);
         //Finally, invoke the Variable Elimination algorithm
-        variableEliminationCore = new VariableEliminationCore(network, heuristic, false);
+        variableEliminationCore = new VariableEliminationCore(network, heuristic, true);
     }
 
     /**

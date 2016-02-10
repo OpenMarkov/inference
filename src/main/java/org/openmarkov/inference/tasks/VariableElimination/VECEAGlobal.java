@@ -116,7 +116,7 @@ public class VECEAGlobal extends CEAGlobal {
                 conditioningVariables, variablesToEliminate);
 
         try {
-            variableEliminationCore = new VariableEliminationCore(network,heuristic, true);
+            variableEliminationCore = new VariableEliminationCore(network,heuristic, false);
         } catch (UnexpectedInferenceException e) {
             e.printStackTrace();
         }
