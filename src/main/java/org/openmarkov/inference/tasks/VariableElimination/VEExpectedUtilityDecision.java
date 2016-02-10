@@ -16,23 +16,18 @@ import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.inference.tasks.ExpectedUtilityDecision;
-import org.openmarkov.core.inference.tasks.Resolution;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
-import org.openmarkov.core.model.network.potential.Intervention;
-import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Task: resolution
@@ -48,28 +43,13 @@ import java.util.Map;
  * @author fjdiez
  * @author marias
  *
- * @author jorgepmartin
+ * @author jperez-martin
  * @author artasom
  */
 
 public class VEExpectedUtilityDecision extends ExpectedUtilityDecision {
 
     private VariableEliminationCore variableEliminationCore = null;
-
-    public TablePotential getGlobalUtility()
-    		throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getUtility();
-    }
-
-    @Override
-    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
 
     /**
      * @param network Probabilistic network to be resolved
@@ -120,14 +100,7 @@ public class VEExpectedUtilityDecision extends ExpectedUtilityDecision {
         EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
         		evidence.getVariables(),conditioningVariables,variablesToEliminate);
         //Finally, invoke the Variable Elimination algorithm
-        variableEliminationCore = new VariableEliminationCore(network, heuristic, false);
-    }
-
-    @Override
-    public Potential getOptimizedPolicy(Variable decisionVariable)
-            throws IncompatibleEvidenceException, UnexpectedInferenceException {
-
-        return variableEliminationCore.getOptimizedPolicy(decisionVariable);
+        variableEliminationCore = new VariableEliminationCore(network, heuristic, true);
     }
 
     /**
@@ -150,14 +123,8 @@ public class VEExpectedUtilityDecision extends ExpectedUtilityDecision {
     }
 
     @Override
-    public Intervention getOptimalStrategy() throws IncompatibleEvidenceException,
-            UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public TablePotential getUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
+    public TablePotential getExpectedUtility() throws UnexpectedInferenceException {
+        return variableEliminationCore.getUtility();
     }
 
 }

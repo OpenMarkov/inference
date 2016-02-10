@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Created by Jorge on 02/09/2015.
+ * @author jperez-martin
  */
 public class VETemporalEvolution extends TemporalEvolution {
 
@@ -26,7 +26,7 @@ public class VETemporalEvolution extends TemporalEvolution {
 
 
     /**
-     * @param probNet The network used in the inference
+     * @param network The network used in the inference
      * @throws NotEvaluableNetworkException
      */
     public VETemporalEvolution(ProbNet network, Variable temporalVariable, EvidenceCase preResolutionEvidence,
@@ -74,35 +74,9 @@ public class VETemporalEvolution extends TemporalEvolution {
 
 
     @Override
-    public Intervention getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public TablePotential getUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public TablePotential getGlobalUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
     public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
         return this.posteriorValues;
     }
-
-    @Override
-    public Potential getOptimizedPolicy(Variable decisionVariable) throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
     public ProbNet getExpandedNetwork(){
         return this.probNet;
     }

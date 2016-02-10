@@ -10,43 +10,22 @@
 package org.openmarkov.inference.tasks.VariableElimination;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
+
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.InvalidStateException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
-import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.BasicOperations;
-import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.inference.tasks.Resolution;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.EvidenceCase;
-import org.openmarkov.core.model.network.ProbNetOperations;
-import org.openmarkov.core.model.network.TemporalNetOperations;
-import org.openmarkov.core.model.network.UtilityOperations;
-import org.openmarkov.core.model.network.constraint.NoMixedParents;
-import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
-import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
-import org.openmarkov.core.model.network.potential.Intervention;
 import org.openmarkov.core.model.network.potential.Potential;
-import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.type.BayesianNetworkType;
-import org.openmarkov.core.model.network.type.InfluenceDiagramType;
-import org.openmarkov.core.model.network.type.MIDType;
-import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
@@ -65,34 +44,13 @@ import org.openmarkov.inference.variableElimination.VariableEliminationCore;
  * @author fjdiez
  * @author marias
  *
- * @author jorgepmartin
+ * @author jperez-martin
  * @author artasom
  */
 
 public class VEResolution extends Resolution {
 
     private VariableEliminationCore variableEliminationCore = null;
-    private Potential optimizedPolicy = null;
-
-    public Map<? extends Variable, ? extends Potential> getStrategy() throws UnexpectedInferenceException {
-        return variableEliminationCore.getStrategy();
-    }
-
-    public TablePotential getGlobalUtility()
-    		throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getUtility();
-    }
-
-    @Override
-    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
-    @Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
-    }
-
 
     /**
      * @param network Probabilistic network to be resolved
@@ -139,9 +97,7 @@ public class VEResolution extends Resolution {
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
         probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
-        //if (scaleUtilities) {
-            probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
-        //}
+        probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
         ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
@@ -164,15 +120,7 @@ public class VEResolution extends Resolution {
         EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
         		evidence.getVariables(),conditioningVariables,variablesToEliminate);
 
-        boolean isCostEffectiveness = network.getInferenceOptions().getMultiCriteriaOptions()
-        		.getMulticriteriaType().equals(MulticriteriaOptions.Type.COST_EFFECTIVENESS);
-        variableEliminationCore = new VariableEliminationCore(network, heuristic, isCostEffectiveness);
-    }
-
-    @Override
-    public Potential getOptimizedPolicy(Variable decisionVariable)
-            throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getOptimizedPolicy(decisionVariable);
+        variableEliminationCore = new VariableEliminationCore(network, heuristic, true);
     }
 
     /**
@@ -195,14 +143,24 @@ public class VEResolution extends Resolution {
     }
 
     @Override
-    public Intervention getOptimalStrategy() throws IncompatibleEvidenceException,
-            UnexpectedInferenceException {
-        return null;
+    public TablePotential getProbability() throws IncompatibleEvidenceException, UnexpectedInferenceException {
+        return variableEliminationCore.getProbability();
     }
 
     @Override
-    public TablePotential getUtility() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return null;
+    public TablePotential getUtility() throws UnexpectedInferenceException {
+        return variableEliminationCore.getUtility();
     }
+
+    @Override
+    public Potential getOptimalPolicy(Variable decisionVariable) {
+        return variableEliminationCore.getOptimalPolicy(decisionVariable);
+    }
+
+    @Override
+    public HashMap<Variable, Potential> getOptimalPolicies() {
+        return (HashMap<Variable, Potential>) variableEliminationCore.getOptimalPolicies();
+    }
+
 
 }
