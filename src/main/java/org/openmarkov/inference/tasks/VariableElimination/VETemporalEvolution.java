@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Created by Jorge on 02/09/2015.
+ * @author jperez-martin
  */
 public class VETemporalEvolution extends TemporalEvolution {
 
@@ -26,7 +26,7 @@ public class VETemporalEvolution extends TemporalEvolution {
 
 
     /**
-     * @param probNet The network used in the inference
+     * @param network The network used in the inference
      * @throws NotEvaluableNetworkException
      */
     public VETemporalEvolution(ProbNet network, Variable temporalVariable, EvidenceCase preResolutionEvidence,

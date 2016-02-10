@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Created by Jorge on 19/01/2016.
+ * @author jperez-martin
  */
 public class VESensAnMap extends SensAnMap {
     private HashMap<UncertainParameter, TablePotential> uncertainParametersPotentials;

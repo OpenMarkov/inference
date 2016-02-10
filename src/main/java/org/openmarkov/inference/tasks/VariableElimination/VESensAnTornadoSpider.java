@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Created by Jorge on 28/09/2015.
+ * @author jperez-martin
  */
 public class VESensAnTornadoSpider extends SensAnTornadoSpider {
 

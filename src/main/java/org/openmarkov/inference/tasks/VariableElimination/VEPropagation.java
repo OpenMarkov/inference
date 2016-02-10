@@ -54,7 +54,7 @@ import java.util.List;
  * @author mluque
  * @author fjdiez
  * @author marias
- * @author jorgepmartin
+ * @author jperez-martin
  * @author artasom
  */
 

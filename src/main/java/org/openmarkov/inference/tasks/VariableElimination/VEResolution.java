@@ -44,7 +44,7 @@ import org.openmarkov.inference.variableElimination.VariableEliminationCore;
  * @author fjdiez
  * @author marias
  *
- * @author jorgepmartin
+ * @author jperez-martin
  * @author artasom
  */
 

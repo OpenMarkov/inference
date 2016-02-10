@@ -9,17 +9,24 @@
 
 package org.openmarkov.inference.tasks.VariableElimination;
 
-import org.openmarkov.core.exception.*;
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.CE_PSA;
-import org.openmarkov.core.model.network.*;
-import org.openmarkov.core.model.network.potential.*;
-import org.openmarkov.core.model.network.CEP;
+import org.openmarkov.core.model.network.EvidenceCase;
+import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.GTablePotential;
+import org.openmarkov.core.model.network.potential.Potential;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.concurrent.*;
 
 /**
- * Created by Jorge on 13/07/2015.
+ * @author jperez-martin
  */
 public class VECEPSA extends CE_PSA {
 

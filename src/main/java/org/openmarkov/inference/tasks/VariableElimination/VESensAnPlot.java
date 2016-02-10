@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Created by Jorge on 20/01/2016.
+ * @author jperez-martin
  */
 public class VESensAnPlot extends SensAnPlot {
 
