@@ -5,8 +5,6 @@ import org.openmarkov.core.inference.tasks.TemporalEvolution;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.Intervention;
-import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.tasks.TaskUtilities;
 
@@ -77,6 +75,7 @@ public class VETemporalEvolution extends TemporalEvolution {
     public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, UnexpectedInferenceException {
         return this.posteriorValues;
     }
+    
     public ProbNet getExpandedNetwork(){
         return this.probNet;
     }
