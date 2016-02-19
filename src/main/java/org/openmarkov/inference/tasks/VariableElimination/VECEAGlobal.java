@@ -77,9 +77,9 @@ public class VECEAGlobal extends CEAGlobal {
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet, getPreResolutionEvidence());
 
-        ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
+        ProbNet markovNetworkInference = TaskUtilities.projectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
 
-        List<Node> emptyProbNodes = new ArrayList<>();
+//        List<Node> emptyProbNodes = new ArrayList<>();
 //
 //        for (Node node : probNet.getNodes(NodeType.CHANCE)) {
 //            List<Potential> utilityPotentials = new ArrayList<>();

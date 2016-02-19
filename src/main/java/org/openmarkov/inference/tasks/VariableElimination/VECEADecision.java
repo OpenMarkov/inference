@@ -40,15 +40,15 @@ public class VECEADecision extends CEADecision {
      * @param network a symmetric network having at least two criteria (and usually decisions and utility nodes)
      * @param preResolutionEvidence pre-resolution evidence
      * @throws NotEvaluableNetworkException
+     * @throws IncompatibleEvidenceException 
+     * @throws UnexpectedInferenceException 
      */
-    public VECEADecision(ProbNet network, EvidenceCase preResolutionEvidence, Variable decision) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+    public VECEADecision(ProbNet network, EvidenceCase preResolutionEvidence, Variable decision) 
+    		throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
         super(network);
-        if(preResolutionEvidence != null) {
-            setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
-        } else {
-            setPreResolutionEvidence(new EvidenceCase());
-        }
         pNESupport = this.probNet.getPNESupport();
+
+        setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
         setConditioningVariables(new ArrayList<Variable>());
 
         setHeuristicFactory(new HeuristicFactory() {
@@ -60,7 +60,7 @@ public class VECEADecision extends CEADecision {
 
         isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
 
-        checkNetworkConsistency();
+		checkNetworkConsistency();
         checkEvidenceConsistency();
 
         probNet = TaskUtilities.expandNetwork(probNet,isTemporal);
@@ -70,17 +70,25 @@ public class VECEADecision extends CEADecision {
         probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet, getPreResolutionEvidence());
-        ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
-        InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence(), decision);
+        ProbNet markovNetworkInference = null;
+		markovNetworkInference = TaskUtilities.projectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
+		InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence(), decision);
     }
 
-    private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence, Variable decision) {
+    /**
+     * @param network
+     * @param evidence
+     * @param decision
+     * @throws UnexpectedInferenceException
+     */
+    private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence, Variable decision) 
+    		throws UnexpectedInferenceException {
         // Conditioning variables
         List<Variable> conditioningVariables = getConditioningVariables();
 
         // Build list of variables to eliminate
         List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
-    // And remove the received decision from them
+        // And remove the received decision from them
         variablesToEliminate.remove(decision);
         //TODO: eliminate the observable variables (DANs)
 
@@ -88,13 +96,13 @@ public class VECEADecision extends CEADecision {
         EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(), evidence.getVariables(),
                 conditioningVariables, variablesToEliminate);
 
-        try {
-            variableEliminationCore = new VariableEliminationCore(network,heuristic, false);
-        } catch (UnexpectedInferenceException e) {
-            e.printStackTrace();
-        }
+        variableEliminationCore = new VariableEliminationCore(network,heuristic, false);
     }
 
+    // TODO Remove this method???
+    /**
+     * @return Array of <code>CEP</code>s
+     */
     public CEP[] getCEPs() {
         GTablePotential gTablePotential = null;
         try {
@@ -132,8 +140,6 @@ public class VECEADecision extends CEADecision {
 
     @Override
     public GTablePotential getCEPPotential() throws UnexpectedInferenceException {
-
         return (GTablePotential) variableEliminationCore.getUtility();
-
     }
 }

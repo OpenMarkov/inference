@@ -11,7 +11,6 @@ package org.openmarkov.inference.tasks;
 
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.BasicOperations;
-import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
@@ -36,7 +35,6 @@ public class TaskUtilities {
     public static ProbNet expandNetwork(ProbNet probNet, boolean isTemporal) {
         if (isTemporal) {
             return TemporalNetOperations.expandNetwork(probNet);
-            //pNESupport = probNet.getPNESupport();
         }
         else {
             return probNet;
@@ -126,14 +124,23 @@ public class TaskUtilities {
         return probNet;
     }
 
+    /**
+     * @param probNet
+     * @param evidenceCase
+     * @return Remove super value nodes from probNet
+     */
     public static ProbNet removeSuperValueNodes(ProbNet probNet, EvidenceCase evidenceCase) {
-        ProbNet probNetCopy = probNet.copy();
-        if (!hasOnlyChanceNodes(probNetCopy)) {
-            probNetCopy = BasicOperations.removeSuperValueNodes(probNet, evidenceCase);
+        ProbNet probNetWithoutSV = probNet;
+        if (!hasOnlyChanceNodes(probNetWithoutSV)) {
+            probNetWithoutSV = BasicOperations.removeSuperValueNodes(probNet, evidenceCase, false, false, null);
         }
-        return probNetCopy;
+        return probNetWithoutSV;
     }
 
+    /**
+     * @param network
+     * @return boolean
+     */
     public static boolean hasDecisions(ProbNet network) {
         List<Node> decisionNodes = network.getNodes(NodeType.DECISION);
         return (decisionNodes != null && !decisionNodes.isEmpty());
@@ -243,7 +250,14 @@ public class TaskUtilities {
         return policy;
     }
 
-    public static ProbNet ProjectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence) throws IncompatibleEvidenceException {
+    /**
+     * @param network
+     * @param evidence
+     * @return
+     * @throws IncompatibleEvidenceException
+     */
+    public static ProbNet projectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence) 
+    		throws IncompatibleEvidenceException {
         ProbNet markovNetworkInference = null;
         List<TablePotential> returnedProjectedPotentials;
 

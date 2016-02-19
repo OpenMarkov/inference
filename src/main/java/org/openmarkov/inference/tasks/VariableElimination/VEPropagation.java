@@ -60,15 +60,12 @@ import java.util.List;
 
 public class VEPropagation extends Propagation {
 
+	// Attributes
     private VariableEliminationCore variableEliminationCore = null;
 
     HashMap<Variable, TablePotential> posteriorValues = new HashMap<>();
 
-    public VEPropagation(ProbNet network, List<Variable> variablesOfInterest)
-            throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
-        this(network, variablesOfInterest, null, null, null);
-    }
-
+    // Constructors
     /**
      * @param network Probabilistic network to be resolved
      * @param preResolutionEvidence Pre-resolution evidence
@@ -86,23 +83,10 @@ public class VEPropagation extends Propagation {
                          List<Variable> conditioningVariable)
             throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
         super(network);
-
-        ProbNet preprocessedNetwork;
-        ProbNet markovNetworkInference;
-
-        if(preResolutionEvidence != null) {
-            setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
-        } else {
-            setPreResolutionEvidence(new EvidenceCase());
-        }
-
-        if(postResolutionEvidence != null) {
-            setPostResolutionEvidence(new EvidenceCase(postResolutionEvidence));
-        } else {
-            setPostResolutionEvidence(new EvidenceCase());
-        }
-
         pNESupport = probNet.getPNESupport();
+
+        setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
+        setPostResolutionEvidence(new EvidenceCase(postResolutionEvidence));
 
         if (conditioningVariable != null) {
             setConditioningVariables(conditioningVariable);
@@ -147,9 +131,9 @@ public class VEPropagation extends Propagation {
                         variablesOfInterestBelongToEvidence.add(probNet.getVariable(variableOfInterest.getName()));
                     }
                     else {
-                        preprocessedNetwork = probNet.copy();
+                        ProbNet preprocessedNetwork = probNet.copy();
                         preprocessedNetwork = pruneNetwork(preprocessedNetwork, variableOfInterest);
-                        markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(preprocessedNetwork, evidence);
+                        ProbNet markovNetworkInference = TaskUtilities.projectTablesAndBuildMarkovDecisionNetwork(preprocessedNetwork, evidence);
                         InvokeVariableEliminationCore(markovNetworkInference, evidence, variableOfInterest);
                     }
                 } catch (NodeNotFoundException e) {
@@ -158,7 +142,7 @@ public class VEPropagation extends Propagation {
             }
         }
 
-        // We need to create a potential for each variable of interest that belongs to the evidence need
+        // We have to create a potential for each variable of interest that belongs to the evidence
         TablePotential probPotential = null;
         DeltaPotential deltaPotential;
         for (Variable variable : variablesOfInterestBelongToEvidence) {
@@ -180,6 +164,19 @@ public class VEPropagation extends Propagation {
 
     }
 
+    /**
+     * @param network
+     * @param variablesOfInterest
+     * @throws NotEvaluableNetworkException
+     * @throws IncompatibleEvidenceException
+     * @throws UnexpectedInferenceException
+     */
+    public VEPropagation(ProbNet network, List<Variable> variablesOfInterest)
+            throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
+        this(network, variablesOfInterest, null, null, null);
+    }
+
+    // Methods
     private void resolveNetwork() {
         List<Node> decisionNodes = probNet.getNodes(NodeType.DECISION);
         // If there are any remaining decision nodes in the network, they do not have imposed policies
@@ -281,24 +278,26 @@ public class VEPropagation extends Propagation {
         return heuristicFactory.getHeuristic(markovNetworkInference, projectedOrderVariables);
     }
 
-    private ProbNet pruneNetwork(ProbNet preprocessedNetwork, Variable variableOfInterest) {
-        //Prune all the nodes except the variable of interest and its ancestors (and the corresponding findings).
-        List<Variable> variablesNotToBePruned = new ArrayList<>();
-        variablesNotToBePruned.add(variableOfInterest);
-        for (Node node : ProbNetOperations.getNodeAncestors(preprocessedNetwork.getNode(variableOfInterest))) {
-            variablesNotToBePruned.add(node.getVariable());
-        }
-        try {
-            for (Finding finding : getJoinResolutionEvidence().getFindings()) {
-                if (!variablesNotToBePruned.contains(finding.getVariable())) {
-                    variablesNotToBePruned.add(finding.getVariable());
-                }
-            }
-            return ProbNetOperations.getPruned(preprocessedNetwork, variablesNotToBePruned, getJoinResolutionEvidence());
-        } catch (IncompatibleEvidenceException e) {
-            e.printStackTrace();
-        }
-        return null;
+    /**
+     * @param preprocessedNetwork
+     * @param variableOfInterest
+     * @return
+     * @throws IncompatibleEvidenceException 
+     */
+    private ProbNet pruneNetwork(ProbNet preprocessedNetwork, Variable variableOfInterest) 
+    		throws IncompatibleEvidenceException {
+    	//Prune all the nodes except the variable of interest and its ancestors (and the corresponding findings).
+    	List<Variable> variablesNotToBePruned = new ArrayList<>();
+    	variablesNotToBePruned.add(variableOfInterest);
+    	for (Node node : ProbNetOperations.getNodeAncestors(preprocessedNetwork.getNode(variableOfInterest))) {
+    		variablesNotToBePruned.add(node.getVariable());
+    	}
+    	for (Finding finding : getJoinResolutionEvidence().getFindings()) {
+    		if (!variablesNotToBePruned.contains(finding.getVariable())) {
+    			variablesNotToBePruned.add(finding.getVariable());
+    		}
+    	}
+    	return ProbNetOperations.getPruned(preprocessedNetwork, variablesNotToBePruned, getJoinResolutionEvidence());
     }
 
     @Override

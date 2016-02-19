@@ -85,10 +85,17 @@ public class VEExpectedUtilityDecision extends ExpectedUtilityDecision {
         probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
-        ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
+        ProbNet markovNetworkInference = TaskUtilities.projectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence(),decision);
     }
 
+    /**
+     * @param network
+     * @param evidence
+     * @param decision
+     * @throws NotEvaluableNetworkException
+     * @throws UnexpectedInferenceException
+     */
     private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence, Variable decision) throws NotEvaluableNetworkException, UnexpectedInferenceException {
         // Conditioning variables
         List<Variable> conditioningVariables = getConditioningVariables();

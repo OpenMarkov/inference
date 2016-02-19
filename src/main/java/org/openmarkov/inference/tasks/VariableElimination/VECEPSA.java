@@ -44,58 +44,52 @@ public class VECEPSA extends CE_PSA {
      * @throws NotEvaluableNetworkException
      */
     public VECEPSA(ProbNet network, EvidenceCase preResolutionEvidence, Variable decision, int numSimulations, boolean useMultithreading)
-            throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
-        super(network);
-        this.preResolutionEvidence = preResolutionEvidence;
-        this.decision = decision;
+    		throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
+    	super(network);
+    	this.preResolutionEvidence = preResolutionEvidence;
+    	this.decision = decision;
 
-        List<GTablePotential> results = new ArrayList<>();
-        progress = 0;
-        if (useMultithreading) {
-            int numThreads = Runtime.getRuntime().availableProcessors();
-            boolean success = false;
-            while (!success && numThreads > 0) {
-                ExecutorService executor = Executors.newFixedThreadPool(numThreads);
-                List<Future<GTablePotential>> list = new ArrayList<>();
-                for (int i = 0; i < numSimulations; ++i) {
-                    Simulation simulation = new Simulation(network);
-                    list.add(executor.submit(simulation));
-                }
-                int simulationIndex = 0;
-                try {
-                    for (Future<GTablePotential> result : list) {
-                        results.add(result.get());
-                        progress = simulationIndex * 100 / numSimulations;
-                        simulationIndex++;
-                    }
-                    success = true;
-                } catch (InterruptedException | ExecutionException e) {
-                    System.out.println("WARNING: PSA failed with " + numThreads + " threads.");
-                    e.printStackTrace();
-                    System.out.println(e.getMessage());
-                    results.clear();
-                    numThreads /= 2;
-                }
-            }
-            this.ceaResults = results;
-            progress = 100;
-        } else {
-            for (int i = 0; i < numSimulations; ++i) {
-                sampleNetworkPotentials(probNet);
-                VECEADecision veceaDecision = null;
-                try {
-                    veceaDecision = new VECEADecision(probNet, preResolutionEvidence, decision);
-                    results.add(veceaDecision.getCEPPotential());
-                } catch (NotEvaluableNetworkException e) {
-                    e.printStackTrace();
-                } catch (IncompatibleEvidenceException e) {
-                    e.printStackTrace();
-                }
-                progress = i * 100 / numSimulations;
-            }
-            this.ceaResults = results;
-            progress = 100;
-        }
+    	List<GTablePotential> results = new ArrayList<>();
+    	progress = 0;
+    	if (useMultithreading) {
+    		int numThreads = Runtime.getRuntime().availableProcessors();
+    		boolean success = false;
+    		while (!success && numThreads > 0) {
+    			ExecutorService executor = Executors.newFixedThreadPool(numThreads);
+    			List<Future<GTablePotential>> list = new ArrayList<>();
+    			for (int i = 0; i < numSimulations; ++i) {
+    				Simulation simulation = new Simulation(probNet);
+    				list.add(executor.submit(simulation));
+    			}
+    			int simulationIndex = 0;
+    			try {
+    				for (Future<GTablePotential> result : list) {
+    					results.add(result.get());
+    					progress = simulationIndex * 100 / numSimulations;
+    					simulationIndex++;
+    				}
+    				success = true;
+    			} catch (InterruptedException | ExecutionException e) {
+    				System.out.println("WARNING: PSA failed with " + numThreads + " threads.");
+    				e.printStackTrace();
+    				System.out.println(e.getMessage());
+    				results.clear();
+    				numThreads /= 2;
+    			}
+    		}
+    		this.ceaResults = results;
+    		progress = 100;
+    	} else {
+    		for (int i = 0; i < numSimulations; ++i) {
+    			sampleNetworkPotentials(probNet);
+    			VECEADecision veceaDecision = null;
+    			veceaDecision = new VECEADecision(probNet, preResolutionEvidence, decision);
+    			results.add(veceaDecision.getCEPPotential());
+    			progress = i * 100 / numSimulations;
+    		}
+    		this.ceaResults = results;
+    		progress = 100;
+    	}
     }
 
     public Collection<GTablePotential> getCeaResults() {

@@ -76,7 +76,7 @@ public class VEOptimalIntervention extends OptimalIntervention {
         probNet = TaskUtilities.removeSuperValueNodes(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
 
-        ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
+        ProbNet markovNetworkInference = TaskUtilities.projectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
 
         //TODO: 9. If it is an asymmetric DAN, invoke the algorithm for DANs.

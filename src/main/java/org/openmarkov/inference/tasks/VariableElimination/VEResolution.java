@@ -66,20 +66,10 @@ public class VEResolution extends Resolution {
                         List<Variable> conditionningVariables)
     		throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
         super(network);
-
-        if(preResolutionEvidence != null){
-            setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
-        } else {
-            setPreResolutionEvidence(new EvidenceCase());
-        }
-
         this.pNESupport = this.probNet.getPNESupport();
 
-        if (conditionningVariables != null) {
-            setConditioningVariables(conditionningVariables);
-        } else {
-            setConditioningVariables(new ArrayList<Variable>());
-        }
+        setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
+        setConditioningVariables(conditionningVariables);
 
         setHeuristicFactory(new HeuristicFactory() {
             @Override
@@ -100,7 +90,7 @@ public class VEResolution extends Resolution {
         probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
-        ProbNet markovNetworkInference = TaskUtilities.ProjectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
+        ProbNet markovNetworkInference = TaskUtilities.projectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
         InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
         // TODO: unscaling is needed as the potentials are the original ones.
         //if (scaleUtilities) {
