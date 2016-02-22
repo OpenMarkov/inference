@@ -68,7 +68,7 @@ public class VEResolution extends Resolution {
         super(network);
         this.pNESupport = this.probNet.getPNESupport();
 
-        setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
+        setPreResolutionEvidence(preResolutionEvidence);
         setConditioningVariables(conditionningVariables);
 
         setHeuristicFactory(new HeuristicFactory() {

@@ -48,7 +48,7 @@ public class VECEADecision extends CEADecision {
         super(network);
         pNESupport = this.probNet.getPNESupport();
 
-        setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
+        setPreResolutionEvidence(preResolutionEvidence);
         setConditioningVariables(new ArrayList<Variable>());
 
         setHeuristicFactory(new HeuristicFactory() {

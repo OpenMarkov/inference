@@ -51,7 +51,7 @@ public class VEOptimalIntervention extends OptimalIntervention {
     public VEOptimalIntervention(ProbNet network, EvidenceCase preResolutionEvidence) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         super(network);
 
-        setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
+        setPreResolutionEvidence(preResolutionEvidence);
         this.pNESupport = this.probNet.getPNESupport();
 
         setConditioningVariables(new ArrayList<Variable>());

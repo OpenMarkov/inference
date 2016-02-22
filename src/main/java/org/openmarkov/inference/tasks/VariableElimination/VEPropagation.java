@@ -85,8 +85,8 @@ public class VEPropagation extends Propagation {
         super(network);
         pNESupport = probNet.getPNESupport();
 
-        setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));
-        setPostResolutionEvidence(new EvidenceCase(postResolutionEvidence));
+        setPreResolutionEvidence(preResolutionEvidence);
+        setPostResolutionEvidence(postResolutionEvidence);
 
         if (conditioningVariable != null) {
             setConditioningVariables(conditioningVariable);
@@ -101,8 +101,6 @@ public class VEPropagation extends Propagation {
         });
 
         isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
-        setPreResolutionEvidence(getPreResolutionEvidence());
-        setPostResolutionEvidence(getPostResolutionEvidence());
 
         checkNetworkConsistency();
         checkEvidenceConsistency();

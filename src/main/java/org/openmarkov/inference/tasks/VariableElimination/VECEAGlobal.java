@@ -50,7 +50,7 @@ public class VECEAGlobal extends CEAGlobal {
      */
     public VECEAGlobal(ProbNet network, EvidenceCase preResolutionEvidence) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         super(network);
-        setPreResolutionEvidence(new EvidenceCase(preResolutionEvidence));;
+        setPreResolutionEvidence(preResolutionEvidence);
         pNESupport = this.probNet.getPNESupport();
         setConditioningVariables(new ArrayList<Variable>());
 
