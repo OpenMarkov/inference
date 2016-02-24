@@ -22,6 +22,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.potential.GTablePotential;
+import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
@@ -54,7 +55,7 @@ public class VECEADecision extends CEADecision {
         setHeuristicFactory(new HeuristicFactory() {
             @Override
             public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
-                return new SimpleElimination(probNet, variables);
+                return new MinimalFillIn(probNet, variables);
             }
         });
 
