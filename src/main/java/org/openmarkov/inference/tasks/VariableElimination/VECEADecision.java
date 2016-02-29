@@ -100,26 +100,6 @@ public class VECEADecision extends CEADecision {
         variableEliminationCore = new VariableEliminationCore(network,heuristic, false);
     }
 
-    // TODO Remove this method???
-    /**
-     * @return Array of <code>CEP</code>s
-     */
-    public CEP[] getCEPs() {
-        GTablePotential gTablePotential = null;
-        try {
-            gTablePotential = (GTablePotential)variableEliminationCore.getUtility();
-        } catch (UnexpectedInferenceException e) {
-            e.printStackTrace();
-        }
-        CEP[] ceps = new CEP[gTablePotential.elementTable.size()];
-        int i = 0;
-        for (Object element : gTablePotential.elementTable) {
-            ceps[i] = (CEP)element;
-            i++;
-        }
-        return ceps;
-    }
-
     /**
      * Creates an heuristic associated to <code>network</code>
      *

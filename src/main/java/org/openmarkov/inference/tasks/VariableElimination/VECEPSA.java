@@ -30,7 +30,7 @@ import java.util.concurrent.*;
  */
 public class VECEPSA extends CE_PSA {
 
-    private Collection<GTablePotential> ceaResults;
+    private List<GTablePotential> ceaResults;
 
     private EvidenceCase preResolutionEvidence;
 
@@ -92,7 +92,7 @@ public class VECEPSA extends CE_PSA {
     	}
     }
 
-    public Collection<GTablePotential> getCeaResults() {
+    public List<GTablePotential> getCeaResults() {
         return this.ceaResults;
     }
 
