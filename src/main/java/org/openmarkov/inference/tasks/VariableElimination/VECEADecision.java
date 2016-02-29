@@ -20,8 +20,15 @@ import org.openmarkov.core.model.network.CEP;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.constraint.NoMixedParents;
+import org.openmarkov.core.model.network.constraint.NoSuperValueNode;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
+import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.GTablePotential;
+import org.openmarkov.core.model.network.type.BayesianNetworkType;
+import org.openmarkov.core.model.network.type.InfluenceDiagramType;
+import org.openmarkov.core.model.network.type.MIDType;
+import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
@@ -61,7 +68,7 @@ public class VECEADecision extends CEADecision {
 
         isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
 
-		checkNetworkConsistency();
+		checkNetworkConsistency(probNet);
         checkEvidenceConsistency();
 
         probNet = TaskUtilities.expandNetwork(probNet,isTemporal);
@@ -122,5 +129,28 @@ public class VECEADecision extends CEADecision {
     @Override
     public GTablePotential getCEPPotential() throws UnexpectedInferenceException {
         return (GTablePotential) variableEliminationCore.getUtility();
+    }
+
+    /**
+     * @return A new <code>ArrayList</code> of <code>PNConstraint</code>.
+     */
+    protected List<PNConstraint> initializeAdditionalConstraints() {
+        List<PNConstraint> constraints = new ArrayList<>();
+        constraints.add(new NoMixedParents());
+        constraints.add(new NoSuperValueNode());
+        return constraints;
+    }
+
+    /**
+     * @return An <code>ArrayList</code> of <code>NetworkType</code> where the
+     *         algorithm can be applied: Bayesian networks and influence
+     *         diagrams.
+     */
+    protected List<NetworkType> initializeNetworkTypesApplicable() {
+        List<NetworkType> networkTypes = new ArrayList<>();
+        networkTypes.add(BayesianNetworkType.getUniqueInstance());
+        networkTypes.add(InfluenceDiagramType.getUniqueInstance());
+        networkTypes.add(MIDType.getUniqueInstance());
+        return networkTypes;
     }
 }

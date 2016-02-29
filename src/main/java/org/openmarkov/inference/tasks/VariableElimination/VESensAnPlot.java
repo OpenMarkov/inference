@@ -8,11 +8,13 @@ import org.openmarkov.core.inference.tasks.SensAnPlot;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.modelUncertainty.AxisVariation;
 import org.openmarkov.core.model.network.modelUncertainty.SystematicSampling;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainParameter;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
+import org.openmarkov.core.model.network.type.NetworkType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -88,5 +90,15 @@ public class VESensAnPlot extends SensAnPlot {
 
     public HashMap<UncertainParameter, TablePotential> getUncertainParametersPotentials(){
         return uncertainParametersPotentials;
+    }
+
+    @Override
+    protected List<PNConstraint> initializeAdditionalConstraints() {
+        return new ArrayList<>();
+    }
+
+    @Override
+    protected List<NetworkType> initializeNetworkTypesApplicable() {
+        return new ArrayList<>();
     }
 }

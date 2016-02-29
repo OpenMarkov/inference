@@ -17,8 +17,10 @@ import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.type.NetworkType;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -98,6 +100,22 @@ public class VECEPSA extends CE_PSA {
 
     public int getProgress() {
         return progress;
+    }
+
+    @Override
+    /**
+     * No additional constraints
+     */
+    protected List<PNConstraint> initializeAdditionalConstraints() {
+        return new ArrayList<>();
+    }
+
+    @Override
+    /**
+     * No initialized network types (it calls VECEADecision
+     */
+    protected List<NetworkType> initializeNetworkTypesApplicable() {
+        return new ArrayList<>();
     }
 
     private class Simulation implements Callable<GTablePotential> {

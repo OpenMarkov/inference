@@ -17,8 +17,15 @@ import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.inference.tasks.CEAGlobal;
 import org.openmarkov.core.model.network.*;
+import org.openmarkov.core.model.network.constraint.NoMixedParents;
+import org.openmarkov.core.model.network.constraint.NoSuperValueNode;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
+import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.GTablePotential;
+import org.openmarkov.core.model.network.type.BayesianNetworkType;
+import org.openmarkov.core.model.network.type.InfluenceDiagramType;
+import org.openmarkov.core.model.network.type.MIDType;
+import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
@@ -65,7 +72,7 @@ public class VECEAGlobal extends CEAGlobal {
 
         isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
 
-        checkNetworkConsistency();
+        checkNetworkConsistency(probNet);
         checkEvidenceConsistency();
 
         probNet = TaskUtilities.expandNetwork(probNet,isTemporal);
@@ -145,5 +152,27 @@ public class VECEAGlobal extends CEAGlobal {
         return (CEP) ((GTablePotential) variableEliminationCore.getUtility()).elementTable.get(0);
     }
 
+    /**
+     * @return A new <code>ArrayList</code> of <code>PNConstraint</code>.
+     */
+    protected List<PNConstraint> initializeAdditionalConstraints() {
+        List<PNConstraint> constraints = new ArrayList<>();
+        constraints.add(new NoMixedParents());
+        constraints.add(new NoSuperValueNode());
+        return constraints;
+    }
+
+    /**
+     * @return An <code>ArrayList</code> of <code>NetworkType</code> where the
+     *         algorithm can be applied: Bayesian networks and influence
+     *         diagrams.
+     */
+    protected  List<NetworkType> initializeNetworkTypesApplicable() {
+        List<NetworkType> networkTypes = new ArrayList<>();
+        networkTypes.add(BayesianNetworkType.getUniqueInstance());
+        networkTypes.add(InfluenceDiagramType.getUniqueInstance());
+        networkTypes.add(MIDType.getUniqueInstance());
+        return networkTypes;
+    }
 
 }
