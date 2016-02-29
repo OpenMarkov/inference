@@ -33,7 +33,7 @@ import java.util.List;
  */
 public class VEOptimalIntervention extends OptimalIntervention {
 
-    private VariableEliminationCore variableEliminationCore = null;
+    private VEResolution veResolution = null;
 
     /**
      * @param probNet a network (usually containing decisions and utility nodes)
@@ -51,77 +51,16 @@ public class VEOptimalIntervention extends OptimalIntervention {
     public VEOptimalIntervention(ProbNet network, EvidenceCase preResolutionEvidence) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         super(network);
 
-        setPreResolutionEvidence(preResolutionEvidence);
-        this.pNESupport = this.probNet.getPNESupport();
-
-        setConditioningVariables(new ArrayList<Variable>());
-
-        setHeuristicFactory(new HeuristicFactory() {
-            @Override
-            public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
-                return new SimpleElimination(probNet, variables);
-            }
-        });
-
-        isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
-
-        checkNetworkConsistency();
-        checkEvidenceConsistency();
-        probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
-        probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
-        probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
-        probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
-        probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
-        probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
-        probNet = TaskUtilities.removeSuperValueNodes(probNet, getPreResolutionEvidence());
-        probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
-
-        ProbNet markovNetworkInference = TaskUtilities.projectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
-        InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence());
-
-        //TODO: 9. If it is an asymmetric DAN, invoke the algorithm for DANs.
-    }
-
-    private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence) {
-        // Conditioning variables
-        List<Variable> conditioningVariables = getConditioningVariables();
-
-        // Build list of variables to eliminate
-        List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
-        //TODO: eliminate the observable variables (DANs)
-
-        // Create heuristic instance
-        EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(), evidence.getVariables(),
-                conditioningVariables, variablesToEliminate);
-
         try {
-            variableEliminationCore = new VariableEliminationCore(network,heuristic, true);
+            veResolution = new VEResolution(network, preResolutionEvidence, null);
         } catch (UnexpectedInferenceException e) {
             e.printStackTrace();
         }
     }
 
-    /**
-     * Creates an heuristic associated to <code>network</code>
-     *
-     * @param markovNetworkInference <code>MarkovDecisionNetwork</code>
-     * @param queryVariables <code>List<Variable></code>
-     * @param evidenceVariables <code>List<Variable></code>
-     * @param conditioningVariables <code>List<Variable></code>
-     * @param variablesToEliminate <code>List<Variable></code>
-     * @return <code>EliminationHeuristic</code>
-     */
-    protected EliminationHeuristic heuristicFactory(ProbNet markovNetworkInference,
-                                                    List<Variable> queryVariables, List<Variable> evidenceVariables,
-                                                    List<Variable> conditioningVariables, List<Variable> variablesToEliminate) {
-        List<List<Variable>> projectedOrderVariables = BasicOperations.projectPartialOrder(
-                this.probNet, queryVariables, evidenceVariables, conditioningVariables, variablesToEliminate);
-
-        return heuristicFactory.getHeuristic(markovNetworkInference, projectedOrderVariables);
-    }
     @Override
     public Intervention getOptimalIntervention() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-        return variableEliminationCore.getUtility().interventions[0];
+        return veResolution.getUtility().interventions[0];
     }
 
 }
