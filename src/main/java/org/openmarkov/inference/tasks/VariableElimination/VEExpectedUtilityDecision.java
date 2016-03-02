@@ -25,6 +25,7 @@ import org.openmarkov.core.model.network.constraint.NoSuperValueNode;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MIDType;
@@ -34,6 +35,7 @@ import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -56,8 +58,9 @@ import java.util.List;
 
 public class VEExpectedUtilityDecision extends ExpectedUtilityDecision {
 
-    private VariableEliminationCore variableEliminationCore = null;
+    private VEResolution veResolution;
 
+    private List<Variable> orderedVariables;
     /**
      * @param network Probabilistic network to be resolved
      * @param decision The variable for which the expected utility is required
@@ -71,74 +74,22 @@ public class VEExpectedUtilityDecision extends ExpectedUtilityDecision {
     		throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
         super(network);
 
-        this.pNESupport = this.probNet.getPNESupport();
-        setConditioningVariables(new ArrayList<Variable>());
+        List<Variable> informationalPredecesors = ProbNetOperations.getInformationalPredecessors(probNet, decision);
+        orderedVariables = new ArrayList<>();
+        orderedVariables.addAll(informationalPredecesors);
+        orderedVariables.remove(decision);
+        orderedVariables.add(0, decision);
 
-        setHeuristicFactory(new HeuristicFactory() {
-            @Override
-            public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
-                return new SimpleElimination(probNet, variables);
-            }
-        });
-
-        isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
-
-        checkNetworkConsistency(probNet);
-        checkEvidenceConsistency();
-
-        probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
-        probNet = TaskUtilities.applyTransitionTime(probNet, isTemporal);
-        probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
-        probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
-        probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
-        probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
-        ProbNet markovNetworkInference = TaskUtilities.projectTablesAndBuildMarkovDecisionNetwork(probNet, getPreResolutionEvidence());
-        InvokeVariableEliminationCore(markovNetworkInference, getPreResolutionEvidence(),decision);
-    }
-
-    /**
-     * @param network
-     * @param evidence
-     * @param decision
-     * @throws NotEvaluableNetworkException
-     * @throws UnexpectedInferenceException
-     */
-    private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence, Variable decision) throws NotEvaluableNetworkException, UnexpectedInferenceException {
-        // Conditioning variables
-        List<Variable> conditioningVariables = getConditioningVariables();
-        // Build list of variables to eliminate
-        List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
-        variablesToEliminate.remove(decision);
-        variablesToEliminate.removeAll(ProbNetOperations.getInformationalPredecessors(probNet, decision));
-        // Create heuristic instance
-        EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
-        		evidence.getVariables(),conditioningVariables,variablesToEliminate);
-        //Finally, invoke the Variable Elimination algorithm
-        variableEliminationCore = new VariableEliminationCore(network, heuristic, true);
-    }
-
-    /**
-     * Creates an heuristic associated to <code>network</code>
-     *
-     * @param markovNetworkInference <code>MarkovDecisionNetwork</code>
-     * @param queryVariables <code>List<Variable></code>
-     * @param evidenceVariables <code>List<Variable></code>
-     * @param conditioningVariables <code>List<Variable></code>
-     * @param variablesToEliminate <code>List<Variable></code>
-     * @return <code>EliminationHeuristic</code>
-     */
-    protected EliminationHeuristic heuristicFactory(ProbNet markovNetworkInference,
-                                                    List<Variable> queryVariables, List<Variable> evidenceVariables,
-                                                    List<Variable> conditioningVariables, List<Variable> variablesToEliminate) {
-        List<List<Variable>> projectedOrderVariables = BasicOperations.projectPartialOrder(
-                this.probNet, queryVariables, evidenceVariables, conditioningVariables, variablesToEliminate);
-
-        return heuristicFactory.getHeuristic(markovNetworkInference, projectedOrderVariables);
+        try {
+            veResolution = new VEResolution(network, null, informationalPredecesors);
+        } catch (UnexpectedInferenceException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
     public TablePotential getExpectedUtility() throws UnexpectedInferenceException {
-        return variableEliminationCore.getUtility();
+        return DiscretePotentialOperations.reorder(veResolution.getUtility(), orderedVariables);
     }
 
     /**
