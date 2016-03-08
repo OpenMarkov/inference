@@ -77,6 +77,7 @@ public class VECEAGlobal extends CEAGlobal {
 
         probNet = TaskUtilities.expandNetwork(probNet,isTemporal);
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
+        probNet = TaskUtilities.addPoliciesImposedByUser(probNet);
         // TODO - Check if necessary
         // probNet = ProbNetOperations.convertNumericalVariablesToFS(probNet, getPreResolutionEvidence());
         probNet = TaskUtilities.applyTransitionTime(probNet,isTemporal);
