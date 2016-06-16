@@ -269,7 +269,7 @@ public class TaskUtilities {
         List<TablePotential> projectedPotentials = new ArrayList<>();
 
         for (TablePotential potential : returnedProjectedPotentials) {
-            if (potential.getVariables().size() != 0 || potential.getPotentialRole() == PotentialRole.UTILITY) {
+            if (potential.getVariables().size() != 0) {
                 projectedPotentials.add(potential);
             }
         }

@@ -46,10 +46,7 @@ import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 /**
  * Task: propagation
@@ -232,7 +229,7 @@ public class VEPropagation extends Propagation {
             try {
                 posteriorValue = variableEliminationCore.getUtility();
                 if(posteriorValue == null){
-                    posteriorValue = new TablePotential(variableOfInterest, new ArrayList<Variable>());
+                    posteriorValue = new TablePotential(Arrays.asList(variableOfInterest), PotentialRole.UNSPECIFIED);
                 }
             } catch (UnexpectedInferenceException e) {
                 e.printStackTrace();
