@@ -271,6 +271,18 @@ public class TaskUtilities {
         for (TablePotential potential : returnedProjectedPotentials) {
             if (potential.getVariables().size() != 0) {
                 projectedPotentials.add(potential);
+            } else {
+                if (potential.hasCriterion()) {
+                    // It is a utility potential
+                    if (potential.values[0] != 0) {
+                        projectedPotentials.add(potential);
+                    }
+                } else {
+                    // It is a probability potential
+                    if (potential.values[0] != 1) {
+                        projectedPotentials.add(potential);
+                    }
+                }
             }
         }
 
