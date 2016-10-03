@@ -40,11 +40,7 @@ public class DTBuilder {
 	/** Result from the conversion of probNet into a decision tree. */
 	private DecisionTreeElement root;
 	
-	// Constructors
-	public DTBuilder() {
-		this.probNet = null;
-	}
-	
+	// Constructor
 	/**
 	 * @param probNet
 	 */
@@ -61,7 +57,7 @@ public class DTBuilder {
         DecisionTreeElement root = null;
         if (probNet != null) {
         	if (probNet.getNetworkType() instanceof InfluenceDiagramType) {
-        		root = buildDecisionTreeFromID (probNet);
+        		root = buildDecisionTreeFromID();
         	}
         	else if (probNet.getNetworkType() instanceof DecisionAnalysisNetworkType) {
         		root =  new DecisionTreeBranch(probNet);
@@ -76,7 +72,7 @@ public class DTBuilder {
      * @param probNet influence diagram
      * @return decision tree
      */
-    private DecisionTreeElement buildDecisionTreeFromID(ProbNet probNet) {
+    private DecisionTreeElement buildDecisionTreeFromID() {
         ProbNet dtProbNet = probNet.copy();
         Node utilityNode = getUtilityNode(dtProbNet);
         List<Variable> variables = getPartiallySortedVariables(dtProbNet);
@@ -176,7 +172,7 @@ public class DTBuilder {
      * @param probNet ProbNet
      * @return List<Variable>
      */
-    private List<Variable> getPartiallySortedVariables (ProbNet probNet) {
+    private List<Variable> getPartiallySortedVariables(ProbNet probNet) {
         List<Variable> variables;
         //PartialOrder partialOrder = null;
         List<List<Variable>> partialOrder = BasicOperations.calculatePartialOrder(probNet); //new PartialOrder (probNet);
@@ -191,7 +187,7 @@ public class DTBuilder {
      * Adds a utility tree at the tip of each leaf
      * @param svNode A super value node
      */
-    private DecisionTreeNode addUtilityNodes (Node svNode) {
+    private DecisionTreeNode addUtilityNodes(Node svNode) {
         // Add utility nodes
         DecisionTreeNode svTreeNode = new DecisionTreeNode(svNode);
         ProbNet probNet = svNode.getProbNet();        
@@ -226,7 +222,7 @@ public class DTBuilder {
                 Node alwaysObservedNode = alwaysObservedVariables.get(0); 
                 Variable alwaysObservedVariable = alwaysObservedNode.getVariable();
                 
-                DecisionTreeNode treeNode = new DecisionTreeNode (alwaysObservedNode);
+                DecisionTreeNode treeNode = new DecisionTreeNode(alwaysObservedNode);
                 for (State state : alwaysObservedVariable.getStates()) {
                     DecisionTreeBranch treeBranch = new DecisionTreeBranch(
                     		originalProbNet, originalProbNet.getVariable(alwaysObservedVariable.getName()), state);
@@ -259,13 +255,13 @@ public class DTBuilder {
 	                        states[i++] = new State(parentlessDecision.getName());
 	                    }
 	                    orderDecisionVariable.setStates (states);
-	                    Node orderDecisionNode = new Node (probNet, orderDecisionVariable, NodeType.DECISION);
-	                    DecisionTreeNode treeNode = new DecisionTreeNode (orderDecisionNode);
+	                    Node orderDecisionNode = new Node(probNet, orderDecisionVariable, NodeType.DECISION);
+	                    DecisionTreeNode treeNode = new DecisionTreeNode(orderDecisionNode);
 	                    i= 0;
 	                    for (State metaState : orderDecisionVariable.getStates()) {
 	                        DecisionTreeBranch treeBranch = 
 	                        		new DecisionTreeBranch(originalProbNet, orderDecisionVariable, metaState);
-	                        treeNode.addChild (treeBranch);
+	                        treeNode.addChild(treeBranch);
 	                        Node parentlessDecisionNode = parentlessDecisions.get(i);
 	                        Variable parentlessDecisionVariable = parentlessDecisionNode.getVariable();
 	                        DecisionTreeNode decisionTreeNode = new DecisionTreeNode(parentlessDecisionNode);
@@ -291,7 +287,7 @@ public class DTBuilder {
 	                }
 	            } else {
 	                List<Node> neverObservedNodes = getNeverObservedNodes(probNet);
-	            	if(!neverObservedNodes.isEmpty()) {// Never observed variables
+	            	if (!neverObservedNodes.isEmpty()) {// Never observed variables
 		                ProbNet dtProbNet = probNet.copy();
 		                Node neverObservedNode = neverObservedNodes.get(0);
 		                Variable neverObservedVariable = neverObservedNode.getVariable();
@@ -340,18 +336,12 @@ public class DTBuilder {
      * @return List of nodes that contains observed variables.
      */
     public List<Node> getAlwaysObservedNodesWithoutObservableParents(ProbNet probNet) {
-    	List<Node> alwaysObservedVariables = ProbNetOperations.getAlwaysObservedVariables(probNet);
+    	Set<Node> alwaysObservedVariables = new HashSet<>(ProbNetOperations.getAlwaysObservedVariables(probNet));
     	List<Node> filteredVariables = new ArrayList<>();
-    	for(Node alwaysObservedVariable : alwaysObservedVariables) {
-    		boolean noObservedParent = true;
-    		int i = 0;
-    		while(i < alwaysObservedVariables.size() && noObservedParent) {
-    			if(!alwaysObservedVariable.equals(alwaysObservedVariables.get(i))) {
-    				noObservedParent = !probNet.isParent(alwaysObservedVariables.get(i), alwaysObservedVariable);
-    			}
-    			++i;
-    		}
-    		if (noObservedParent) {
+    	for (Node alwaysObservedVariable : alwaysObservedVariables) {
+    		Set<Node> parents = new HashSet<Node>(alwaysObservedVariable.getParents());
+    		parents.retainAll(alwaysObservedVariables);
+    		if (parents.size() == 0) {
     			filteredVariables.add(alwaysObservedVariable);
     		}
     	}
