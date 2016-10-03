@@ -21,6 +21,7 @@ import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.inference.tasks.Resolution;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.constraint.NoMixedParents;
@@ -29,10 +30,7 @@ import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.type.BayesianNetworkType;
-import org.openmarkov.core.model.network.type.InfluenceDiagramType;
-import org.openmarkov.core.model.network.type.MIDType;
-import org.openmarkov.core.model.network.type.NetworkType;
+import org.openmarkov.core.model.network.type.*;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
@@ -179,6 +177,12 @@ public class VEResolution extends Resolution {
         networkTypes.add(BayesianNetworkType.getUniqueInstance());
         networkTypes.add(InfluenceDiagramType.getUniqueInstance());
         networkTypes.add(MIDType.getUniqueInstance());
+
+        if(probNet.getNetworkType().equals(DecisionAnalysisNetworkType.getUniqueInstance())) {
+            if (!ProbNetOperations.hasOrderAsymmetry(probNet) && !ProbNetOperations.hasStructuralAsymmetry(probNet)) {
+                networkTypes.add(DecisionAnalysisNetworkType.getUniqueInstance());
+            }
+        }
         return networkTypes;
     }
 
