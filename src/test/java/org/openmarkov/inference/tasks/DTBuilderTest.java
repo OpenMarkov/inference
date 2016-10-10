@@ -5,6 +5,7 @@ import static org.junit.Assert.assertNotNull;
 import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.exception.ParserException;
+import org.openmarkov.core.model.decisiontree.DecisionTreeElement;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.inference.tasks.decisiontree.DTBuilder;
 import org.openmarkov.io.probmodel.PGMXReader;
@@ -23,7 +24,8 @@ public class DTBuilderTest {
 	public void testBuildDecisionTree() {
 		ProbNet probNet = readProbNet("ID-CEA-minimal.pgmx");
 		assertNotNull(probNet);
-		
+		builder = new DTBuilder(probNet);
+		DecisionTreeElement element = builder.getDecisionTree();
 	}
 
 	/**
