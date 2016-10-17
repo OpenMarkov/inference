@@ -72,6 +72,18 @@ public class DTBuilder {
      * @param probNet influence diagram
      * @return decision tree
      */
+    private DecisionTreeElement buildDecisionTreeFromID2() {
+    	// TODO
+        List<List<Variable>> partialOrder = BasicOperations.calculatePartialOrder(probNet); //new PartialOrder (probNet);
+        
+        return null; // TODO
+    }
+
+    /**
+     * Builds a decision tree from an influence diagram
+     * @param probNet influence diagram
+     * @return decision tree
+     */
     private DecisionTreeElement buildDecisionTreeFromID() {
         ProbNet dtProbNet = probNet.copy();
         Node utilityNode = getUtilityNode(dtProbNet);
