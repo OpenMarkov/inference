@@ -79,18 +79,17 @@
     </dependency>
 
     <!-- This dependency should be, eventually, removed as the election of tha heuristic should be done through annotations -->
+    <!-- Heuristics -->
     <dependency>
       <groupId>org.openmarkov</groupId>
       <artifactId>org.openmarkov.inference.heuristic.minimalFillIn</artifactId>
       <version>0.2.0-SNAPSHOT</version>
     </dependency>
-
     <dependency>
       <groupId>org.openmarkov</groupId>
       <artifactId>org.openmarkov.inference.heuristic.simpleElimination</artifactId>
       <version>0.1.6-SNAPSHOT</version>
     </dependency>
-
     <dependency>
       <groupId>org.openmarkov</groupId>
       <artifactId>org.openmarkov.inference.heuristic.minimalCliqueSize</artifactId>
@@ -109,6 +108,11 @@
     <dependency>
       <groupId>org.openmarkov</groupId>
       <artifactId>org.openmarkov.inference.heuristic.canoAndMoral</artifactId>
+      <version>0.1.6-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openmarkov</groupId>
+      <artifactId>org.openmarkov.inference.heuristic.timeSliceElimination</artifactId>
       <version>0.1.6-SNAPSHOT</version>
     </dependency>
 
