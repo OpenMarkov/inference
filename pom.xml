@@ -53,20 +53,6 @@
     </plugins>
   </build>
   <dependencies>
-
-    <dependency>
-      <groupId>org.openmarkov</groupId>
-      <artifactId>org.openmarkov.core</artifactId>
-      <version>0.2.0-SNAPSHOT</version>
-    </dependency>
-
-    <dependency>
-      <groupId>org.openmarkov</groupId>
-      <artifactId>org.openmarkov.core</artifactId>
-      <version>0.2.0-SNAPSHOT</version>
-      <type>test-jar</type>
-    </dependency>
-
     <dependency>
       <groupId>log4j</groupId>
       <artifactId>log4j</artifactId>
@@ -79,11 +65,24 @@
       <version>4.10</version>
     </dependency>
 
+    <dependency>
+      <groupId>org.openmarkov</groupId>
+      <artifactId>org.openmarkov.core</artifactId>
+      <version>0.2.0-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openmarkov</groupId>
+      <artifactId>org.openmarkov.core</artifactId>
+      <version>0.2.0-SNAPSHOT</version>
+      <scope>test</scope>
+      <type>test-jar</type>
+    </dependency>
+
     <!-- This dependency should be, eventually, removed as the election of tha heuristic should be done through annotations -->
     <dependency>
       <groupId>org.openmarkov</groupId>
       <artifactId>org.openmarkov.inference.heuristic.minimalFillIn</artifactId>
-      <version>0.1.6-SNAPSHOT</version>
+      <version>0.2.0-SNAPSHOT</version>
     </dependency>
 
     <dependency>
@@ -97,7 +96,21 @@
       <artifactId>org.openmarkov.inference.heuristic.minimalCliqueSize</artifactId>
       <version>0.2.0-SNAPSHOT</version>
     </dependency>
-
+    <dependency>
+      <groupId>org.openmarkov</groupId>
+      <artifactId>org.openmarkov.inference.heuristic.fileElimination</artifactId>
+      <version>0.1.5-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openmarkov</groupId>
+      <artifactId>org.openmarkov.inference.heuristic.hybridElimination</artifactId>
+      <version>0.1.6-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openmarkov</groupId>
+      <artifactId>org.openmarkov.inference.heuristic.canoAndMoral</artifactId>
+      <version>0.1.6-SNAPSHOT</version>
+    </dependency>
 
     <!-- This dependency should be, eventually, removed as the invocation of the algorithm should be done through annotations -->
     <dependency>
@@ -105,6 +118,12 @@
       <artifactId>org.openmarkov.inference.variableElimination</artifactId>
       <version>0.2.0-SNAPSHOT</version>
     </dependency>
+    <dependency>
+      <groupId>org.openmarkov</groupId>
+      <artifactId>org.openmarkov.inference.huginPropagation</artifactId>
+      <version>0.1.6-SNAPSHOT</version>
+    </dependency>
+
   </dependencies>
 
   <repositories>
