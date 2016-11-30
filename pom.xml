@@ -16,11 +16,6 @@
             <groupId>org.openmarkov</groupId>
             <artifactId>org.openmarkov.core</artifactId>
             <version>${openmarkov.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.openmarkov</groupId>
-            <artifactId>org.openmarkov.core</artifactId>
-            <version>${openmarkov.version}</version>
             <scope>test</scope>
             <type>test-jar</type>
         </dependency>
