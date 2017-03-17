@@ -11,7 +11,6 @@ import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.inference.tasks.TemporalEvolution;
-import org.openmarkov.core.model.network.CEP;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
@@ -21,7 +20,6 @@ import org.openmarkov.core.model.network.constraint.NoMixedParents;
 import org.openmarkov.core.model.network.constraint.NoSuperValueNode;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
-import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
@@ -41,8 +39,13 @@ public class VETemporalEvaluation extends TemporalEvolution {
 
     private List<List<TablePotential>> utilityPotentialBySlice = null;
     private List<List<TablePotential>> probabilityPotentialBySlice = null;
+    private List<TablePotential> utilityPotentialAtemporal = null;
+    private List<TablePotential> probabilityPotentialAtemporal = null;
+    private List<TablePotential> utilityPotentialsPerSlice = null;
+    private TablePotential atemporalUtility = null;
 
     private boolean isUnicriterion;
+
     /**
      * @param network Probabilistic network to be resolved
      * @param preResolutionEvidence Pre-resolution evidence
@@ -62,6 +65,9 @@ public class VETemporalEvaluation extends TemporalEvolution {
 
         this.utilityPotentialBySlice = new ArrayList<>();
         this.probabilityPotentialBySlice = new ArrayList<>();
+        this.utilityPotentialAtemporal = new ArrayList<>();
+        this.probabilityPotentialAtemporal = new ArrayList<>();
+
         for (int i = 0; i <= numberOfSlices; i++) {
             this.utilityPotentialBySlice.add(new ArrayList<TablePotential>());
             this.probabilityPotentialBySlice.add(new ArrayList<TablePotential>());
@@ -70,8 +76,9 @@ public class VETemporalEvaluation extends TemporalEvolution {
         setPreResolutionEvidence(preResolutionEvidence);
         if(conditionningVariables == null) {
             conditionningVariables = new ArrayList<>();
-            conditionningVariables.addAll(probNet.getVariables(NodeType.DECISION));
         }
+
+        conditionningVariables.addAll(probNet.getVariables(NodeType.DECISION));
 
 
         setConditioningVariables(conditionningVariables);
@@ -108,24 +115,7 @@ public class VETemporalEvaluation extends TemporalEvolution {
             e.printStackTrace();
         }
 
-        List<TablePotential> utilityPotentials = evaluateNetwork(probNet, getPreResolutionEvidence());
-
-        String[] arrayValores = null;
-        if(isUnicriterion) {
-            arrayValores = new String[21];
-            for (int i = 0; i < 21; i++) {
-                arrayValores[i] = utilityPotentials.get(i).values[0] + ";" + utilityPotentials.get(i).values[1];
-            }
-        } else {
-            arrayValores = new String[21];
-            for (int i = 0; i < 21; i++) {
-                CEP cep0 = (CEP)((GTablePotential)utilityPotentials.get(i)).elementTable.get(0);
-                CEP cep1 = (CEP)((GTablePotential)utilityPotentials.get(i)).elementTable.get(1);
-                arrayValores[i] = cep0.getCost(0) + ";" + cep0.getEffectiveness(0) + ";" + cep1.getCost(0) + ";" + cep1.getEffectiveness(0);
-            }
-        }
-
-        System.out.println(arrayValores);
+        evaluateNetwork(probNet, getPreResolutionEvidence());
     }
 
 
@@ -152,7 +142,8 @@ public class VETemporalEvaluation extends TemporalEvolution {
                 for (TablePotential projectedPotential : potentials) {
                     if (projectedPotential.getVariables().size() != 0 || projectedPotential.values[0] != 0) {
                         if(!potentialVariable.isTemporal()) {
-                            utilityPotentialBySlice.get(0).add(projectedPotential);
+                            utilityPotentialAtemporal.add(projectedPotential);
+                            //utilityPotentialBySlice.get(0).add(projectedPotential);
                         } else {
                             utilityPotentialBySlice.get(potentialVariable.getTimeSlice()).add(projectedPotential);
                         }
@@ -162,7 +153,8 @@ public class VETemporalEvaluation extends TemporalEvolution {
                 for (TablePotential projectedPotential : potentials) {
                     if (projectedPotential.getVariables().size() != 0 || projectedPotential.values[0] != 1) {
                         if(!potentialVariable.isTemporal()) {
-                            probabilityPotentialBySlice.get(0).add(projectedPotential);
+                            probabilityPotentialAtemporal.add(projectedPotential);
+                            //probabilityPotentialBySlice.get(0).add(projectedPotential);
                         } else {
                             probabilityPotentialBySlice.get(potentialVariable.getTimeSlice()).add(projectedPotential);
                         }
@@ -171,23 +163,6 @@ public class VETemporalEvaluation extends TemporalEvolution {
                 }
             }
         }
-    }
-
-
-    private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence) throws NotEvaluableNetworkException, UnexpectedInferenceException {
-        // Conditioning variables
-        List<Variable> conditioningVariables = getConditioningVariables();
-
-        // Build list of variables to eliminate
-        List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
-
-        //TODO: eliminate the observable variables (DANs)
-
-        // Create heuristic instance
-        EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
-                evidence.getVariables(),conditioningVariables,variablesToEliminate);
-
-        variableEliminationCore = new VariableEliminationCore(network, heuristic, this.isUnicriterion);
     }
 
     /**
@@ -242,23 +217,38 @@ public class VETemporalEvaluation extends TemporalEvolution {
         return null;
     }
 
-    public List<TablePotential> evaluateNetwork (ProbNet probNet, EvidenceCase evidenceCase) throws UnexpectedInferenceException, NotEvaluableNetworkException {
-        List<TablePotential> utilityPerSlice = new ArrayList<>();
+    public void evaluateNetwork (ProbNet probNet, EvidenceCase evidenceCase) throws UnexpectedInferenceException, NotEvaluableNetworkException {
+        utilityPotentialsPerSlice = new ArrayList<>();
         int numberOfSlices = probNet.getInferenceOptions().getTemporalOptions().getNumberOfSlices();
 
-        ProbNet markovNetworkInference = probNet.buildMarkovDecisionNetwork(probabilityPotentialBySlice.get(0));
-        // Add utiltiy potentials of this slice
+        //First we evaluate the atemporal part of the network
+        ProbNet markovNetworkInference = probNet.buildMarkovDecisionNetwork(probabilityPotentialAtemporal);
+        // Add utiltiy potentials
         ProbNet markovWithUtility = markovNetworkInference.copy();
-        for(TablePotential utilityPotential : utilityPotentialBySlice.get(0)) {
+        for(TablePotential utilityPotential : utilityPotentialAtemporal) {
             markovWithUtility.addPotential(utilityPotential);
         }
-
         // Create heuristic instance
         EliminationHeuristic heuristic = heuristicFactory(markovWithUtility, new ArrayList<Variable>(),
                 getPreResolutionEvidence().getVariables(),getConditioningVariables(),markovWithUtility.getChanceAndDecisionVariables());
         variableEliminationCore = new VariableEliminationCore(markovWithUtility, heuristic, isUnicriterion);
 
-        utilityPerSlice.add(variableEliminationCore.getUtility());
+        atemporalUtility = variableEliminationCore.getUtility();
+
+
+        markovNetworkInference = probNet.buildMarkovDecisionNetwork(probabilityPotentialBySlice.get(0));
+        // Add utiltiy potentials of this slice
+        markovWithUtility = markovNetworkInference.copy();
+        for(TablePotential utilityPotential : utilityPotentialBySlice.get(0)) {
+            markovWithUtility.addPotential(utilityPotential);
+        }
+
+        // Create heuristic instance
+        heuristic = heuristicFactory(markovWithUtility, new ArrayList<Variable>(),
+                getPreResolutionEvidence().getVariables(),getConditioningVariables(),markovWithUtility.getChanceAndDecisionVariables());
+        variableEliminationCore = new VariableEliminationCore(markovWithUtility, heuristic, isUnicriterion);
+
+        utilityPotentialsPerSlice.add(variableEliminationCore.getUtility());
         variableEliminationCore = null;
         markovWithUtility = null;
 
@@ -282,7 +272,7 @@ public class VETemporalEvaluation extends TemporalEvolution {
             heuristic = heuristicFactory(markovWithUtility, new ArrayList<Variable>(),
                     getPreResolutionEvidence().getVariables(),getConditioningVariables(),markovWithUtility.getChanceAndDecisionVariables());
             variableEliminationCore = new VariableEliminationCore(markovWithUtility, heuristic, isUnicriterion);
-            utilityPerSlice.add(variableEliminationCore.getUtility());
+            utilityPotentialsPerSlice.add(variableEliminationCore.getUtility());
             // Delete the network
             variableEliminationCore = null;
             markovWithUtility = null;
@@ -302,6 +292,19 @@ public class VETemporalEvaluation extends TemporalEvolution {
 
         }
 
-        return utilityPerSlice;
     }
+
+    public List<TablePotential> getUtilityPotentialsPerSlice(){
+        return utilityPotentialsPerSlice;
+    }
+
+    public TablePotential getAtemporalUtility(){
+        return atemporalUtility;
+    }
+
+    public ProbNet getProbNet(){
+        return probNet;
+    }
+
+
 }
