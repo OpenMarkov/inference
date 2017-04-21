@@ -179,9 +179,9 @@ public class VEResolution extends Resolution {
         networkTypes.add(MIDType.getUniqueInstance());
 
         if(probNet.getNetworkType().equals(DecisionAnalysisNetworkType.getUniqueInstance())) {
-            if (!ProbNetOperations.hasOrderAsymmetry(probNet) && !ProbNetOperations.hasStructuralAsymmetry(probNet)) {
+            //if (!ProbNetOperations.hasOrderAsymmetry(probNet) && !ProbNetOperations.hasStructuralAsymmetry(probNet)) {
                 networkTypes.add(DecisionAnalysisNetworkType.getUniqueInstance());
-            }
+            //}
         }
         return networkTypes;
     }
