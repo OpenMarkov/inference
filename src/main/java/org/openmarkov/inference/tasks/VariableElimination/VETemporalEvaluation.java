@@ -103,36 +103,37 @@ public class VETemporalEvaluation extends TemporalEvolution {
         checkNetworkConsistency(probNet);
         checkEvidenceConsistency();
         checkPoliciesConsistency();
-
+        System.out.println("Expanding");
         // Expand network
         probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
-
+        System.out.println("Extending pre-resolution evidence");
         // Extend pre-resolution evidence
         probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());
-
+        System.out.println("Applying discounts");
         // Apply discounts
         probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
-
+        System.out.println("Scaling");
         // Scale utilities for unicriterion or cost-effectiveness
         if (isUnicriterion) {
             probNet = TaskUtilities.scaleUtilitiesUnicriterion(probNet);
         } else {
             probNet = TaskUtilities.scaleUtilitiesCostEffectiveness(probNet);
         }
-
+        System.out.println("Discretizing non-observerd numeric variables");
         // Discretize non-observed numeric variables
         probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
 
+        System.out.println("Removing super-value nodes");
         // Remove super-value nodes (it's temporal disabled)
         probNet = TaskUtilities.removeSuperValueNodes(probNet,getPreResolutionEvidence());
-
+        System.out.println("Projecting and classifying");
         // Project and classify potentials
         try {
             tableProjectAndClassifyPotentials(probNet, getPreResolutionEvidence());
         } catch (NonProjectablePotentialException | WrongCriterionException e) {
             e.printStackTrace();
         }
-
+        System.out.println("Evaluating");
         // Evaluate the network
         evaluateNetwork(probNet, getPreResolutionEvidence());
     }
@@ -239,6 +240,9 @@ public class VETemporalEvaluation extends TemporalEvolution {
 
 
         for (int i = 1; i <= numberOfSlices ; i++) {
+            Runtime r = Runtime.getRuntime();
+            r.gc();
+            System.out.println("Cycle" + i);
             // Add probabilities of the new slice
             for (TablePotential probabilityPontial : probabilityPotentialBySlice.get(i)) {
                 markovNetworkInference.addPotential(probabilityPontial);
