@@ -21,7 +21,6 @@ import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.inference.tasks.Resolution;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.constraint.NoMixedParents;
@@ -115,7 +114,7 @@ public class VEResolution extends Resolution {
         EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
         		evidence.getVariables(),conditioningVariables,variablesToEliminate);
 
-        variableEliminationCore = new VariableEliminationCore(network, heuristic, true);
+        variableEliminationCore = new VariableEliminationCore(network, heuristic, network.getNumCriteria() == 1);
     }
 
     /**

@@ -16,7 +16,6 @@ import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.inference.tasks.CEADecision;
-import org.openmarkov.core.model.network.CEP;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
@@ -30,7 +29,6 @@ import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MIDType;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
-import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.tasks.TaskUtilities;
 import org.openmarkov.inference.variableElimination.VariableEliminationCore;
 
@@ -97,7 +95,9 @@ public class VECEADecision extends CEADecision {
         // Build list of variables to eliminate
         List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
         // And remove the received decision from them
-        variablesToEliminate.remove(decision);
+        if (decision != null) {
+        	variablesToEliminate.remove(decision);
+        }
         //TODO: eliminate the observable variables (DANs)
 
         // Create heuristic instance

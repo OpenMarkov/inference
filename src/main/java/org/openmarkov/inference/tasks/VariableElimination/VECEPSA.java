@@ -112,7 +112,7 @@ public class VECEPSA extends CE_PSA {
 
     @Override
     /**
-     * No initialized network types (it calls VECEADecision
+     * No initialized network types (it calls VECEADecision)
      */
     protected List<NetworkType> initializeNetworkTypesApplicable() {
         return new ArrayList<>();
