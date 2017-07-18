@@ -21,7 +21,6 @@ import org.openmarkov.core.model.network.UtilityOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.potential.Potential;
-import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
 import java.util.ArrayList;
@@ -272,7 +271,7 @@ public class TaskUtilities {
             if (potential.getVariables().size() != 0) {
                 projectedPotentials.add(potential);
             } else {
-                if (potential.hasCriterion()) {
+                if (potential.isAdditive()) {
                     // It is a utility potential
                     if (potential.values[0] != 0) {
                         projectedPotentials.add(potential);
