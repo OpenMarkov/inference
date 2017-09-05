@@ -114,7 +114,7 @@ public class VEResolution extends Resolution {
         EliminationHeuristic heuristic = heuristicFactory(network, new ArrayList<Variable>(),
         		evidence.getVariables(),conditioningVariables,variablesToEliminate);
 
-        variableEliminationCore = new VariableEliminationCore(network, heuristic, network.getNumCriteria() == 1);
+        variableEliminationCore = new VariableEliminationCore(network, heuristic, true);
     }
 
     /**
