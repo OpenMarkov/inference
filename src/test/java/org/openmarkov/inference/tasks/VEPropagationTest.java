@@ -1,5 +1,6 @@
 package org.openmarkov.inference.tasks;
 
+import org.junit.Ignore;
 import org.junit.Test;
 import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
@@ -22,6 +23,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+@Ignore("Old tests")
 public class VEPropagationTest extends InferencePropagationTaskIDTest {
 	@Override
 	public Propagation buildInferenceTask(ProbNet probNet, List<Variable> variablesOfInterest,
