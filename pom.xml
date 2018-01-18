@@ -8,7 +8,7 @@
         <version>0.3.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>org.openmarkov.inference.tasks</artifactId>
+    <artifactId>org.openmarkov.inference</artifactId>
     <version>0.3.0-SNAPSHOT</version>
 
     <dependencies>
