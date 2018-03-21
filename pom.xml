@@ -57,9 +57,9 @@
         <!--<version>0.1.5-SNAPSHOT</version>-->
         <!--</dependency>-->
         <!--<dependency>-->
-            <!--<groupId>org.openmarkov</groupId>-->
-            <!--<artifactId>org.openmarkov.inference.adaptiveImportanceSampling</artifactId>-->
-            <!--<version>0.3.0-SNAPSHOT</version>-->
+        <!--<groupId>org.openmarkov</groupId>-->
+        <!--<artifactId>org.openmarkov.inference.adaptiveImportanceSampling</artifactId>-->
+        <!--<version>0.3.0-SNAPSHOT</version>-->
         <!--</dependency>-->
         <dependency>
             <groupId>org.openmarkov</groupId>
