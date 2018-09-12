@@ -41,6 +41,11 @@
             <artifactId>org.openmarkov.inference.likelihoodWeighting</artifactId>
             <version>0.3.0-SNAPSHOT</version>
         </dependency>
+        <dependency>
+            <groupId>org.openmarkov</groupId>
+            <artifactId>org.openmarkov.inference.geneticsearch</artifactId>
+            <version>0.3.0-SNAPSHOT</version>
+        </dependency>
         <!--<dependency>-->
         <!--<groupId>org.openmarkov</groupId>-->
         <!--<artifactId>org.openmarkov.inference.lazyPropagation</artifactId>-->
