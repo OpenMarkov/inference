@@ -5,10 +5,11 @@
  * WITHOUT WARRANTIES OF ANY KIND.
  */
 
-package org.openmarkov.inference;
+package org.openmarkov.inference.heuristic;
 
 /**
- * Created only for testing purposes.
+ * Created by jorge on 02/12/2016 only for testing purposes.
  */
-public class Dummy {
+public class test {
+
 }

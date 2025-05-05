@@ -13,63 +13,9 @@
     <version>0.3.0-SNAPSHOT</version>
 
     <dependencies>
-        <!--<dependency>-->
-        <!--<groupId>org.openmarkov</groupId>-->
-        <!--<artifactId>org.openmarkov.core</artifactId>-->
-        <!--<version>0.3.0-SNAPSHOT</version>-->
-        <!--<scope>test</scope>-->
-        <!--<type>test-jar</type>-->
-        <!--</dependency>-->
-
-        <!-- This dependency should be, eventually, removed as the invocation of the algorithm should be done through annotations -->
         <dependency>
             <groupId>org.openmarkov</groupId>
-            <artifactId>org.openmarkov.inference.variableElimination</artifactId>
-            <version>0.3.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>org.openmarkov</groupId>
-            <artifactId>org.openmarkov.inference.temporalevaluation</artifactId>
-            <version>0.3.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>org.openmarkov</groupId>
-            <artifactId>org.openmarkov.inference.huginPropagation</artifactId>
-            <version>0.3.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>org.openmarkov</groupId>
-            <artifactId>org.openmarkov.inference.likelihoodWeighting</artifactId>
-            <version>0.3.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>org.openmarkov</groupId>
-            <artifactId>org.openmarkov.inference.dlimidevaluation</artifactId>
-            <version>0.3.0-SNAPSHOT</version>
-        </dependency>
-        <!--<dependency>-->
-        <!--<groupId>org.openmarkov</groupId>-->
-        <!--<artifactId>org.openmarkov.inference.lazyPropagation</artifactId>-->
-        <!--<version>0.0.1</version>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--<groupId>org.openmarkov</groupId>-->
-        <!--<artifactId>org.openmarkov.inference.limidEvaluation</artifactId>-->
-        <!--<version>0.1.5-SNAPSHOT</version>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--<groupId>org.openmarkov</groupId>-->
-        <!--<artifactId>org.openmarkov.inference.arcReversal</artifactId>-->
-        <!--<version>0.1.5-SNAPSHOT</version>-->
-        <!--</dependency>-->
-        <!--<dependency>-->
-        <!--<groupId>org.openmarkov</groupId>-->
-        <!--<artifactId>org.openmarkov.inference.adaptiveImportanceSampling</artifactId>-->
-        <!--<version>0.3.0-SNAPSHOT</version>-->
-        <!--</dependency>-->
-        <dependency>
-            <groupId>org.openmarkov</groupId>
-            <artifactId>org.openmarkov.inference.decompositionIntoSymmetricDANs</artifactId>
+            <artifactId>org.openmarkov.core</artifactId>
             <version>0.3.0-SNAPSHOT</version>
         </dependency>
     </dependencies>
