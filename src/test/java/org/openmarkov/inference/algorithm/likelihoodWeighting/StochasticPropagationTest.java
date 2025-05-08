@@ -14,6 +14,7 @@ import org.openmarkov.core.exception.*;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.test.TestSpeed;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -224,6 +225,7 @@ public class StochasticPropagationTest {
 	 * @throws IncompatibleEvidenceException when evidence can't be propagated by the algorithm.
 	 * @throws InvalidStateException when the state from the evidence is wrong.
 	 */
+    @Tag(TestSpeed.MEDIUM)
 	@Test
 	public void testBigNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException,
             NodeNotFoundException, InvalidStateException {
@@ -353,6 +355,7 @@ public class StochasticPropagationTest {
 	 * @throws IncompatibleEvidenceException when evidence can't be propagated by the algorithm.
 	 * @throws InvalidStateException when the state from the evidence is wrong.
 	 */
+    @Tag(TestSpeed.MEDIUM)
 	@Test
 	public void testAsiaNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException,
             NodeNotFoundException, InvalidStateException {

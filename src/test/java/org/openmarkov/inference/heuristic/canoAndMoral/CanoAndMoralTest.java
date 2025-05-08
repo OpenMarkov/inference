@@ -8,6 +8,7 @@ package org.openmarkov.inference.heuristic.canoAndMoral;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.action.RemoveNodeEdit;
@@ -22,6 +23,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
+import org.openmarkov.core.test.TestSpeed;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -92,7 +94,8 @@ public class CanoAndMoralTest {
 		List<List<Variable>> setsOfVariablesToEliminate = BasicOperations.calculatePartialOrder(probNet);
 		canoAndMoral = new CanoMoralElimination(probNet, setsOfVariablesToEliminate);
 	}
-
+	
+	@Tag(TestSpeed.SLOW)
 	@Test public void testCanoAndMoral() throws ParserException, WrongGraphStructureException {
 		Variable variable = removeNextVariable(canoAndMoral);
 		assertNotNull(variable);
