@@ -1,4 +1,4 @@
-module org.openmarkov.inference {
+open module org.openmarkov.inference {
 	requires org.openmarkov.core;
 	requires org.apache.logging.log4j;
 	
