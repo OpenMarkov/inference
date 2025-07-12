@@ -115,8 +115,8 @@ import java.util.Stack;
 						ProbNet dan_x = DANOperations.instantiate(dan, x, state);
 						try {
 							childEvaluationDecisionTree(dan_x, DANOperations.extendEvidenceCase(evidenceCase, x, state),
-									maximumTreeDepth, childTreeDepth, x, state);
-						} catch (InvalidStateException | IncompatibleEvidenceException e) {
+														maximumTreeDepth, childTreeDepth, x, state);
+						} catch (IncompatibleEvidenceException e) {
 							e.printStackTrace();
 						}
 					}
@@ -347,8 +347,7 @@ import java.util.Stack;
 
 		
 	
-		public StrategyTree getOptimalStrategyTree()
-				throws UnexpectedInferenceException, IncompatibleEvidenceException, NotEvaluableNetworkException {
+		public StrategyTree getOptimalStrategyTree() {
 			return null;
 		}
 

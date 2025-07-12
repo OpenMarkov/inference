@@ -82,8 +82,8 @@ import java.util.List;
 	 * @param pNESupport <code>PNESupport</code>
 	 * @return A <code>HuginForest</code> */ protected ClusterForest createForest(ProbNet markovNet,
 			EliminationHeuristic heuristic, List<Node> queryNodes) // [Iago] maybe name queryNodes as variablesOfInterest
-			throws ConstraintViolationException, NonProjectablePotentialException,
-			WrongCriterionException, DoEditException {
+			throws
+			DoEditException {
 		return new HuginForest(markovNet, heuristic, queryNodes);
 	}
 
@@ -95,7 +95,7 @@ import java.util.List;
 	 *   destroyed.
 	 * @param heuristic <code>EliminationHeuristic</code> */ protected ClusterForest createForest(ProbNet markovNet,
 			EliminationHeuristic heuristic)
-			throws DoEditException, NonProjectablePotentialException, WrongCriterionException {
+			throws DoEditException {
 		return new HuginForest(markovNet, heuristic);
 	}
 
@@ -105,17 +105,15 @@ import java.util.List;
 	 * @param markovNet <code>ProbNet</code> This Markov network will be
 	 *                  destroyed.
 	 * @return A <code>HuginForest</code>
-	 * @throws WrongCriterionException WrongCriterionException
-	 * @throws NonProjectablePotentialException NonProjectablePotentialException
 	 * @throws DoEditException DoEditException
 	 */
 	protected ClusterForest createForest(ProbNet markovNet)
-			throws DoEditException, NonProjectablePotentialException, WrongCriterionException {
+			throws DoEditException {
 		return new HuginForest(markovNet, heuristic);
 	}
 
 	/// No optimal strategy for an algorithm that only works in BayesianNets. There is no specific Exception
-	public StrategyTree getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException {
+	public StrategyTree getOptimalStrategy() {
 		// TODO Auto-generated method stub. Delete?
 		// throw new NotImplementedException();
 		return null;

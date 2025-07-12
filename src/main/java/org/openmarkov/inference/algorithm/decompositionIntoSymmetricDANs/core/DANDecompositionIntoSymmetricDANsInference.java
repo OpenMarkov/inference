@@ -53,11 +53,11 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
 					ProbNet dan_x = DANOperations.instantiate(dan, x, state);
 					try {
 						childEvaluationDecompositionIntoSymmetricDANs(dan_x, newConditioningVariablesList,
-								DANOperations.extendEvidenceCase(evidenceCase, x, state));
-					} catch (InvalidStateException | IncompatibleEvidenceException e) {
+																	  DANOperations.extendEvidenceCase(evidenceCase, x, state));
+					} catch (IncompatibleEvidenceException e) {
 						e.printStackTrace();
 					}
-				}
+                }
 				conditionEliminateChanceAndSetProbabilityAndUtility(dan, x);
 			} else {// If O_A is empty, then some variable introduces asymmetries
 				Variable rootDecision;

@@ -25,7 +25,7 @@ public class DecompositionGenerateDecisionTree implements GenerateDecisionTree {
 	private boolean isUnicriterion;
 
 	@Override
-	public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) throws IncompatibleEvidenceException {
+	public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) {
 		this.preresolutionEvidence = preresolutionEvidence;
 		
 	}

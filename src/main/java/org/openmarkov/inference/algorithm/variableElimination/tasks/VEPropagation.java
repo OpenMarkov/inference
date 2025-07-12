@@ -280,14 +280,10 @@ public class VEPropagation extends VariableElimination implements Propagation {
 
 	public EvidenceCase getAllEvidence() throws IncompatibleEvidenceException {
 		EvidenceCase evidence = new EvidenceCase(getPreResolutionEvidence());
-		try {
-			if (postResolutionEvidence != null) {
-				evidence.addFindings(postResolutionEvidence.getFindings());
-			}
-		} catch (InvalidStateException e) {
-			e.printStackTrace();
-		}
-		return evidence;
+        if (postResolutionEvidence != null) {
+            evidence.addFindings(postResolutionEvidence.getFindings());
+        }
+        return evidence;
 	}
 
 	public List<Variable> getVariablesOfInterest() {

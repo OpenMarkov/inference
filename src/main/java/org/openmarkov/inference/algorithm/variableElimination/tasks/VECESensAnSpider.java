@@ -82,7 +82,7 @@ public class VECESensAnSpider extends VariableElimination  {
 	 * 
 	 **/
 	public HashMap<UncertainParameter, List<GTablePotential>> getCEPotentials()
-			throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException, NodeNotFoundException {
+			throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
 		
 		resolve();
 		return uncertainParametersPotentials;

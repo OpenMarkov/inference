@@ -735,10 +735,9 @@ public class CEBaseOperations {
 	 * @param firstBranches  <code>List</code> of <code>TreeADDBranch</code>
 	 * @param secondBranches <code>List</code> of <code>TreeADDBranch</code>
 	 * @return <code>true</code> if both list are equal.
-	 * @throws CostEffectivenessException
 	 */
 	private static boolean sameBranchesCollections(List<TreeADDBranch> firstBranches,
-			List<TreeADDBranch> secondBranches) throws CostEffectivenessException {
+			List<TreeADDBranch> secondBranches) {
 		boolean foundEqualBranches = true;
 		int numBranches = firstBranches.size();
 		for (int i = 0; i < numBranches && foundEqualBranches; i++) {
@@ -760,10 +759,8 @@ public class CEBaseOperations {
 	 * @param firstBranch   <code>TreeADDBranch</code>
 	 * @param secondBbranch <code>TreeADDBranch</code>
 	 * @return <code>true</code> if both branches are equal.
-	 * @throws CostEffectivenessException
 	 */
-	private static boolean sameBranches(TreeADDBranch firstBranch, TreeADDBranch secondBbranch)
-			throws CostEffectivenessException {
+	private static boolean sameBranches(TreeADDBranch firstBranch, TreeADDBranch secondBbranch) {
 		boolean same = true;
 		Variable rootVariable = firstBranch.getRootVariable();
 		same &= rootVariable == secondBbranch.getRootVariable();

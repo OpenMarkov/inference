@@ -192,7 +192,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     }
 
 
-    public MIDTemporalEvolution(ProbNet probNet, List<Node> aggregatedUtilities, int numSlices) throws NotEvaluableNetworkException, NodeNotFoundException {
+    public MIDTemporalEvolution(ProbNet probNet, List<Node> aggregatedUtilities, int numSlices) throws NotEvaluableNetworkException {
         this(probNet, aggregatedUtilities);
         this.numSlices = numSlices;
     }

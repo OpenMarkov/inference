@@ -33,8 +33,6 @@ public class DANConditionalSymmetricInference extends DANInference {
 			ver = (!isCEAnalysis? new VEEvaluation(dan):new VECEAnalysis(dan));
 			ver.setPreResolutionEvidence(DANOperations.translateEvidenceTo(dan, evidenceCase));
 			ver.setConditioningVariables(conditioningVariables);
-		} catch (UnexpectedInferenceException e) {
-			e.printStackTrace();
 		} catch (IncompatibleEvidenceException e) {
 			probability = DiscretePotentialOperations.createZeroProbabilityPotential();
 			utility = DiscretePotentialOperations.createZeroUtilityPotential(dan);

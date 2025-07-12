@@ -61,10 +61,9 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	 *
 	 * @throws IncompatibleEvidenceException Incompatible evidence exception
 	 * @throws UnexpectedInferenceException  Unexpected inference execption
-	 * @throws NotEvaluableNetworkException  Not evaluable network exception
 	 */
 	private void resolve()
-			throws IncompatibleEvidenceException, UnexpectedInferenceException, NotEvaluableNetworkException {
+			throws IncompatibleEvidenceException, UnexpectedInferenceException {
 		LogManager.getLogger(getClass()).trace("Resolving VEEvaluation");
 
 		generalPreprocessing();
@@ -90,7 +89,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public TablePotential getProbability()
-			throws IncompatibleEvidenceException, UnexpectedInferenceException, NotEvaluableNetworkException {
+			throws IncompatibleEvidenceException, UnexpectedInferenceException {
 		if (variableEliminationCore == null) {
 			resolve();
 		}
@@ -98,7 +97,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public TablePotential getUtility()
-			throws UnexpectedInferenceException, IncompatibleEvidenceException, NotEvaluableNetworkException {
+			throws UnexpectedInferenceException, IncompatibleEvidenceException {
 		if (variableEliminationCore == null) {
 			resolve();
 		}
@@ -106,7 +105,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public StrategyTree getOptimalStrategyTree()
-			throws UnexpectedInferenceException, IncompatibleEvidenceException, NotEvaluableNetworkException {
+			throws UnexpectedInferenceException, IncompatibleEvidenceException {
 		if (variableEliminationCore == null) {
 			resolve();
 		}
@@ -114,7 +113,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public HashMap<Variable, Potential> getOptimalPolicies()
-			throws UnexpectedInferenceException, NotEvaluableNetworkException, IncompatibleEvidenceException {
+			throws UnexpectedInferenceException, IncompatibleEvidenceException {
 		if (variableEliminationCore == null) {
 			resolve();
 		}
@@ -134,7 +133,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public Potential getOptimalPolicy(Variable decision)
-			throws UnexpectedInferenceException, NotEvaluableNetworkException, IncompatibleEvidenceException {
+			throws UnexpectedInferenceException, IncompatibleEvidenceException {
 		getOptimalPolicies();
 		return variableEliminationCore.getOptimalPolicy(decision);
 	}

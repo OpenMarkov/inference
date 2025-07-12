@@ -72,15 +72,12 @@ public class HuginForest extends ClusterForest {
 	 * @param heuristic  <code>EliminationHeuristic</code>.
 	 * @param queryNodes <code>ArrayList</code> of <code>Node</code>. <code>queryNodes</code>
 	 *                      must contain at least one element.
-	 * @throws WrongCriterionException WrongCriterionException
-	 * @throws NonProjectablePotentialException NonProjectablePotentialException
-	 * @throws ConstraintViolationException ConstraintViolationException
 	 * @throws DoEditException DoEditException
 	 */
 	/// TODO: Why this constructor have not PNEsupport?
 	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic, List<Node> queryNodes)
-			throws ConstraintViolationException, NonProjectablePotentialException,
-			WrongCriterionException, DoEditException {
+			throws
+			DoEditException {
 		super();
 		this.markovNet = markovNet;
 		markovNet.marry(queryNodes);
@@ -104,12 +101,10 @@ public class HuginForest extends ClusterForest {
 	 *
 	 * @param markovNet <code>MarkovNet</code>.
 	 * @param heuristic <code>EliminationHeuristic</code>.
-	 * @throws WrongCriterionException WrongCriterionException
-	 * @throws NonProjectablePotentialException NonProjectablePotentialException
 	 * @throws DoEditException DoEditException
 	 */
 	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic)
-			throws DoEditException, NonProjectablePotentialException, WrongCriterionException {
+			throws DoEditException {
 		super();
 		this.markovNet = markovNet;
 		orphanCliques = new HashMap<Variable, List<HuginClique>>();
@@ -197,7 +192,7 @@ public class HuginForest extends ClusterForest {
 	 * @throws Exception Exception
 	 */
 	@SuppressWarnings("unused") private ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
-			ArrayList<Node> queryNodes) throws Exception {
+			ArrayList<Node> queryNodes) throws DoEditException {
 		return new HuginForest(markovNet, heuristic, queryNodes);
 	}
 
@@ -255,7 +250,7 @@ public class HuginForest extends ClusterForest {
 	 * @param variable <code>Variable</code>
 	 */
 	protected void removeMarkovNetNode(Variable variable)
-			throws DoEditException, NonProjectablePotentialException, WrongCriterionException {
+			throws DoEditException {
 		Node markovNetNode = markovNet.getNode(variable);
 		List<Node> neighborNodes = markovNetNode.getNeighbors();
 		// cliqueNodes = node + neighborNodes

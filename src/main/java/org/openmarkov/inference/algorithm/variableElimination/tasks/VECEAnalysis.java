@@ -96,7 +96,7 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 	}
 
 	@Override public TablePotential getProbability()
-			throws UnexpectedInferenceException, NotEvaluableNetworkException, IncompatibleEvidenceException {
+			throws UnexpectedInferenceException, IncompatibleEvidenceException {
 
 		if (!solved) {
 			resolve();

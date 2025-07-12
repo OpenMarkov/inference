@@ -365,11 +365,10 @@ public class CEPotentialOperation {
 	 * @param influenceDiagram <code>ProbNet</code>
 	 * @param lambdaMin        <code>Double</code>
 	 * @param lambdaMax        <code>Double</code>
-	 * @throws CostEffectivenessException
 	 * @throws NotEvaluableNetworkException
 	 */
 	public static ProbNet getInitializedID(ProbNet influenceDiagram, double lambdaMin, double lambdaMax)
-			throws CostEffectivenessException, NotEvaluableNetworkException {
+			throws NotEvaluableNetworkException {
 		influenceDiagram = getCostEffectivenessNetwork(influenceDiagram);
 		// Gets cost and effectiveness potentials of id
 		TablePotential costPotential = getCostPotential(influenceDiagram);
@@ -424,13 +423,9 @@ public class CEPotentialOperation {
 	 * @param effectivenessPotential <code>TablePotential</code>.
 	 * @param lambdaMin              used in <code>CEPartitionPotential</code>.
 	 * @param lambdaMax              used in <code>CEPartitionPotential</code>.
-	 * @throws CostEffectivenessException CostEffectivenessException
-	 * <code>fsVariables</code> must be equal to <code>effectiveness.getVariables()</code> union
-	 * <code>cost.getVariables()</code>.
 	 */
 	@SuppressWarnings("unchecked") public static GTablePotential getCEPotential(TablePotential costPotential,
-			TablePotential effectivenessPotential, double lambdaMin, double lambdaMax)
-			throws CostEffectivenessException {
+			TablePotential effectivenessPotential, double lambdaMin, double lambdaMax) {
 
 		// Gets the union of the variables of cost and effectiveness potential
 		ArrayList<Variable> costVariables = new ArrayList<Variable>();
@@ -546,11 +541,10 @@ public class CEPotentialOperation {
 	 * @return Marginalization of <code>potential</code>. Each configuration is
 	 * the addition of several <code>CEPartitionPotential</code>
 	 * @throws CostEffectivenessException
-	 * @throws PotentialOperationException
-	 */
+     */
 	@SuppressWarnings("unchecked") public static GTablePotential marginalize(GTablePotential cepsPotential,
 			Variable variableToDelete, double[] chanceVariableDistribution)
-			throws PotentialOperationException, CostEffectivenessException {
+			throws CostEffectivenessException {
 
 		// create returning potential
 		ArrayList<Variable> potentialVariables = new ArrayList<Variable>(cepsPotential.getVariables());

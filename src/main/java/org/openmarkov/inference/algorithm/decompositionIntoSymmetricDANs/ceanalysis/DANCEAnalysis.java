@@ -24,23 +24,20 @@ public abstract class DANCEAnalysis implements CEAnalysis {
 	
 	DANInference inferenceProcess;
 
-	@Override public CEP getCEP()
-			throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
+	@Override public CEP getCEP() {
 		return (CEP) getUtility().elementTable.get(0);
 	}
 
-	@Override public GTablePotential getUtility()
-			throws UnexpectedInferenceException, NotEvaluableNetworkException, IncompatibleEvidenceException {
+	@Override public GTablePotential getUtility() {
 		return (GTablePotential) inferenceProcess.getUtility();
 	}
 
-	@Override public TablePotential getProbability()
-			throws UnexpectedInferenceException, NotEvaluableNetworkException, IncompatibleEvidenceException {
+	@Override public TablePotential getProbability() {
 		return inferenceProcess.getProbability();
 	}
 
 	@Override
-	public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) throws IncompatibleEvidenceException {
+	public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) {
 		// TODO Auto-generated method stub
 		
 	}

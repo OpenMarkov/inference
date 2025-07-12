@@ -257,14 +257,14 @@ public class TemporalEvaluation extends VariableElimination {
 
 	// ------- GETTERS (TO OBTAIN THE RESULTS OF THE ANALYSIS) -----
 	public List<TablePotential> getUtilityPotentialsPerSlice()
-			throws UnexpectedInferenceException, NotEvaluableNetworkException {
+			throws UnexpectedInferenceException {
 		if (utilityPotentialsPerSlice == null || utilityPotentialsPerSlice.isEmpty()) {
 			resolve();
 		}
 		return utilityPotentialsPerSlice;
 	}
 
-	public TablePotential getAtemporalUtility() throws UnexpectedInferenceException, NotEvaluableNetworkException {
+	public TablePotential getAtemporalUtility() throws UnexpectedInferenceException {
 		if (atemporalUtility == null) {
 			resolve();
 		}

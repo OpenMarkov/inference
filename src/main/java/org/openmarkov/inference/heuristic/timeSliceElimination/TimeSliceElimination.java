@@ -68,9 +68,7 @@ public class TimeSliceElimination extends EliminationHeuristic {
 		return numSlices;
 	}
 
-	@Override public void undoableEditWillHappen(UndoableEditEvent event)
-			throws ConstraintViolationException, NonProjectablePotentialException,
-			WrongCriterionException {
+	@Override public void undoableEditWillHappen(UndoableEditEvent event) {
 		// TODO Auto-generated method stub
 	}
 

@@ -56,9 +56,7 @@ public class SimpleElimination extends EliminationHeuristic {
 		return (bestNode != null) ? bestNode.getVariable() : null;
 	}
 
-	@Override public void undoableEditWillHappen(UndoableEditEvent event)
-			throws ConstraintViolationException, NonProjectablePotentialException,
-			WrongCriterionException {
+	@Override public void undoableEditWillHappen(UndoableEditEvent event) {
 		// TODO Auto-generated method stub
 }
 

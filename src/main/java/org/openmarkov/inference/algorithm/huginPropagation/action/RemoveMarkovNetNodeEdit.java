@@ -29,7 +29,7 @@ import java.util.List;
 		return nodeToDelete.getVariable();
 	}
 
-	@Override public void doEdit() throws DoEditException {
+	@Override public void doEdit() {
 		List<Node> siblings = new ArrayList<Node>(nodeToDelete.getSiblings());
 		Variable variableToDelete = nodeToDelete.getVariable();
 		for (Node sibling : siblings) {

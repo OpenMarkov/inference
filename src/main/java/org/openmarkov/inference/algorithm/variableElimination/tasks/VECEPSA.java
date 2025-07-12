@@ -137,7 +137,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
 			this.probNet = probNet;
 		}
 
-		@Override public GTablePotential call() throws Exception {
+		@Override public GTablePotential call() throws UnexpectedInferenceException {
 			sampleNetworkPotentials(probNet);
 			GTablePotential result = null;
 			CEAnalysis veEvaluation;

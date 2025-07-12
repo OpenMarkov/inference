@@ -48,8 +48,7 @@ public abstract class DANEvaluation implements Evaluation {
 	}
 
 
-	public TablePotential getProbability()
-			throws IncompatibleEvidenceException, UnexpectedInferenceException, NotEvaluableNetworkException {
+	public TablePotential getProbability() {
 		return inferenceProcess.getProbability();
 	}
 
@@ -58,7 +57,7 @@ public abstract class DANEvaluation implements Evaluation {
 	}
 	
 	@Override
-	public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) throws IncompatibleEvidenceException {
+	public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) {
 		// TODO Auto-generated method stub
 		
 	}
@@ -70,8 +69,7 @@ public abstract class DANEvaluation implements Evaluation {
 	}
 	
 	@Override
-	public StrategyTree getOptimalStrategyTree()
-			throws UnexpectedInferenceException, IncompatibleEvidenceException, NotEvaluableNetworkException {
+	public StrategyTree getOptimalStrategyTree() {
 		// TODO Auto-generated method stub
 		return null;
 	}

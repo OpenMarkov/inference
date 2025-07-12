@@ -127,7 +127,8 @@ public class VariableEliminationCore {
 		while ((variableToDelete = heuristic.getVariableToDelete()) != null) {
 			try {
 				eliminateVariable(variableToDelete);
-			} catch (UnexpectedInferenceException | PotentialOperationException | CostEffectivenessException | NonProjectablePotentialException | DoEditException | WrongCriterionException e) {
+			} catch (UnexpectedInferenceException | PotentialOperationException | CostEffectivenessException |
+					 DoEditException e) {
 				throw new UnexpectedInferenceException(e.getMessage());
 			}
 		}
@@ -139,12 +140,10 @@ public class VariableEliminationCore {
 	 * @throws PotentialOperationException
 	 * @throws CostEffectivenessException
 	 * @throws DoEditException
-	 * @throws NonProjectablePotentialException
-	 * @throws WrongCriterionException
 	 */
 	@SuppressWarnings("rawtypes") private void eliminateVariable(Variable variableToDelete)
 			throws UnexpectedInferenceException, PotentialOperationException, CostEffectivenessException,
-			DoEditException, NonProjectablePotentialException, WrongCriterionException {
+			DoEditException {
 		NodeType nodeType = markovDecisionNetwork.getNode(variableToDelete).getNodeType();
 
 		if (!isUnicriterion && nodeType == NodeType.DECISION && !thereIsCEPPotential) {

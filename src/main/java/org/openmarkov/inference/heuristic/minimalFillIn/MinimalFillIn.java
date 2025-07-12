@@ -109,9 +109,7 @@ public class MinimalFillIn extends EliminationHeuristic {
 		return fillIn;
 	}
 
-	@Override public void undoableEditWillHappen(UndoableEditEvent event)
-			throws ConstraintViolationException, NonProjectablePotentialException,
-			WrongCriterionException {
+	@Override public void undoableEditWillHappen(UndoableEditEvent event) {
 		// Does nothing
 	}
 

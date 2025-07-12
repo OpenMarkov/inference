@@ -135,9 +135,7 @@ public class minimalCliqueSize extends EliminationHeuristic {
 		return potentialSize;
 	}
 
-	@Override public void undoableEditWillHappen(UndoableEditEvent event)
-			throws ConstraintViolationException, NonProjectablePotentialException,
-			WrongCriterionException {
+	@Override public void undoableEditWillHappen(UndoableEditEvent event) {
 		// Does nothing
 	}
 

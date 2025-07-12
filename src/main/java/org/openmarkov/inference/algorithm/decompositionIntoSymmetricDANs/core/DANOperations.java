@@ -69,7 +69,7 @@ public class DANOperations {
 		if (originalNode != null /*&& originalNode.getNodeType().equals(NodeType.DECISION)*/) {
 			try {
 				projectPotentials(instantiatedNet, variable, state);
-			} catch (InvalidStateException | IncompatibleEvidenceException | NonProjectablePotentialException | WrongCriterionException e) {
+			} catch (IncompatibleEvidenceException | NonProjectablePotentialException | WrongCriterionException e) {
 				e.printStackTrace();
 			}
 		}
@@ -177,7 +177,7 @@ public class DANOperations {
 			EvidenceCase auxEvi = new EvidenceCase();
 			try {
 				auxEvi.addFinding(new Finding(oldVariable, auxState));
-			} catch (InvalidStateException | IncompatibleEvidenceException e) {
+			} catch (IncompatibleEvidenceException e) {
 				e.printStackTrace();
 			}
 			evidence.put(auxState, auxEvi);
@@ -348,13 +348,12 @@ public class DANOperations {
 	 * @param probNet  network
 	 * @param variable decision variable
 	 * @param state    state of the decision
-	 * @throws InvalidStateException
 	 * @throws IncompatibleEvidenceException
 	 * @throws NonProjectablePotentialException
 	 * @throws WrongCriterionException
 	 */
 	private static void projectPotentials(ProbNet probNet, Variable variable, State state)
-			throws InvalidStateException, IncompatibleEvidenceException, NonProjectablePotentialException,
+			throws IncompatibleEvidenceException, NonProjectablePotentialException,
 			WrongCriterionException {
 
 		EvidenceCase decisionEvidence = new EvidenceCase();
@@ -500,7 +499,7 @@ public class DANOperations {
 	}
 
 	static EvidenceCase extendEvidenceCase(EvidenceCase evidenceCase, Variable x, State state)
-			throws InvalidStateException, IncompatibleEvidenceException {
+			throws IncompatibleEvidenceException {
 		EvidenceCase newEvi;
 		newEvi = new EvidenceCase(evidenceCase);
 		newEvi.addFinding(new Finding(x, state));
@@ -641,7 +640,7 @@ public class DANOperations {
 	 * of 'evidenceCase' has variables whose names appear in 'network', but in different Variable objects.
 	 * @throws IncompatibleEvidenceException
 	 */
-	static EvidenceCase translateEvidenceTo(ProbNet network, EvidenceCase evidenceCase) throws Exception {
+	static EvidenceCase translateEvidenceTo(ProbNet network, EvidenceCase evidenceCase) throws IncompatibleEvidenceException {
 		EvidenceCase newEvidenceCase = new EvidenceCase();
 		if (evidenceCase != null) {
 			for (Finding finding : evidenceCase.getFindings()) {

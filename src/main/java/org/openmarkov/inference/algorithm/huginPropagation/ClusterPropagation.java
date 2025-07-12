@@ -137,33 +137,28 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 	 *
 	 * @param markovNet <code>ProbNet</code>.
 	 * @param heuristic <code>EliminationHeuristic</code>.
-	 * @throws WrongCriterionException WrongCriterionException
-	 * @throws NonProjectablePotentialException NonProjectablePotentialException
-	 * @throws ConstraintViolationException ConstraintViolationException
 	 * @throws DoEditException DoEditException
 	 */
 	protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
 			List<Node> queryNodes)
-			throws ConstraintViolationException, NonProjectablePotentialException,
-			WrongCriterionException, DoEditException;
+			throws
+			DoEditException;
 
 	/**
 	 * Creates a <code>ClusterForest</code> given a <code>MarkovNet</code>.
 	 *
 	 * @param markovNet <code>ProbNet</code>.
 	 * @param heuristic <code>EliminationHeuristic</code>.
-	 * @throws WrongCriterionException WrongCriterionException
-	 * @throws NonProjectablePotentialException NonProjectablePotentialException
 	 * @throws DoEditException DoEditException
 	 */
 	protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic)
-			throws DoEditException, NonProjectablePotentialException, WrongCriterionException;
+			throws DoEditException;
 
 	public boolean isEvaluable(ProbNet probNet) {
 		return probNet.getNetworkType().equals(BayesianNetworkType.getUniqueInstance());
 	}
 
-	public TablePotential getGlobalUtility() throws IncompatibleEvidenceException {
+	public TablePotential getGlobalUtility() {
 		// TODO Auto-generated method stub
 		return null;
 	}
@@ -291,13 +286,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 
 	private EvidenceCase joinPreAndPostResolutionEvidence() throws IncompatibleEvidenceException {
 		EvidenceCase evidence = new EvidenceCase(getPreResolutionEvidence());
-		try {
-			evidence.addFindings(getPostResolutionEvidence().getFindings());
-		} catch (InvalidStateException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		return evidence;
+        evidence.addFindings(getPostResolutionEvidence().getFindings());
+        
+        return evidence;
 	}
 
 	/**
@@ -364,7 +355,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 				rootCluster.compilePriorPotentials();
 			}
 			netCompiled = true;
-		} catch (DoEditException | NonProjectablePotentialException | WrongCriterionException e) {
+		} catch (DoEditException e) {
 			e.printStackTrace();
 		} catch (IncompatibleEvidenceException e) {
 			e.printStackTrace();
@@ -402,14 +393,12 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 		return buffer.toString();
 	}
 
-	public Potential getOptimizedPolicy(Variable decisionVariable)
-			throws IncompatibleEvidenceException, UnexpectedInferenceException {
+	public Potential getOptimizedPolicy(Variable decisionVariable) {
 		// TODO Auto-generated method stub
 		return null;
 	}
 
-	public Potential getExpectedUtilities(Variable decisionVariable)
-			throws IncompatibleEvidenceException, UnexpectedInferenceException {
+	public Potential getExpectedUtilities(Variable decisionVariable) {
 		// TODO Auto-generated method stub
 		return null;
 	}
