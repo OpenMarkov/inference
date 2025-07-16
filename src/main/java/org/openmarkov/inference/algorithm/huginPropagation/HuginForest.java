@@ -306,7 +306,7 @@ public class HuginForest extends ClusterForest {
 			try {
 				markovNet.doEdit(deleteMarkovNetNodeEdit);
 			} catch (ConstraintViolationException e) {
-				throw new DoEditException(e);
+				throw new DoEditException(e.getToken());
 			}
 		}
 		relocateOrphanCliques(clique, cliqueVariables);
