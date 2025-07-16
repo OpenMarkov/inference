@@ -44,14 +44,14 @@ public class StochasticPropagationTest {
 
 
 	// Sets a five-node net as default and a max error for stochastic deviation.
-	@BeforeEach public void setUp() throws NodeNotFoundException {
+	@BeforeEach public void setUp() {
 		defaultNet = ExampleNets.bigNet();
 		maxError = 2E-2;
 	}
 
     // Tests if topological sorting is working.
     @Test
-    public void testTopologicalSorting() throws NotEvaluableNetworkException, NodeNotFoundException {
+    public void testTopologicalSorting() throws NotEvaluableNetworkException {
         for (int i = 0; i < 2; i++) {
 
             // Algorithm to use
@@ -103,7 +103,7 @@ public class StochasticPropagationTest {
 	 * @throws IncompatibleEvidenceException when evidence can't be propagated by the algorithm.
 	 */
 	@Test
-	public void testOneNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException, NodeNotFoundException, WrongCriterionException, NonProjectablePotentialException {
+	public void testOneNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException {
 
 	    for (int i = 0; i < 2; i++) {
 
@@ -145,8 +145,7 @@ public class StochasticPropagationTest {
 	 * @throws InvalidStateException when the state from the evidence is wrong.
 	 */
 	@Test
-	public void testTwoNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException, NodeNotFoundException,
-            InvalidStateException {
+	public void testTwoNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException {
 
 	    for (int i = 0; i < 2; i++) {
 
@@ -227,8 +226,7 @@ public class StochasticPropagationTest {
 	 */
     @Tag(TestSpeed.MEDIUM)
 	@Test
-	public void testBigNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException,
-            NodeNotFoundException, InvalidStateException {
+	public void testBigNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException {
 
         for (int i = 0; i < 2; i++) {
 
@@ -358,7 +356,7 @@ public class StochasticPropagationTest {
     @Tag(TestSpeed.MEDIUM)
 	@Test
 	public void testAsiaNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException,
-            NodeNotFoundException, InvalidStateException {
+            InvalidStateException {
 
         for (int i = 0; i < 2; i++) {
 

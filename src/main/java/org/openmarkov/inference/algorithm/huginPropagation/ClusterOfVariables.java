@@ -7,8 +7,7 @@
 
 package org.openmarkov.inference.algorithm.huginPropagation;
 
-import org.openmarkov.core.exception.IllegalArgumentTypeException;
-import org.openmarkov.core.exception.PotentialOperationException;
+import org.openmarkov.core.exception.UnsupportedOperationException;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -241,7 +240,7 @@ public abstract class ClusterOfVariables {
 	 * @param storageLevel <code>int</code>.
 	 * @return The <code>Potential</code> sended to <code>child</code>.
 	 */
-	protected Potential getDowngoingPotential(ClusterOfVariables child, StorageLevel storageLevel) throws IllegalArgumentTypeException {
+	protected Potential getDowngoingPotential(ClusterOfVariables child, StorageLevel storageLevel) throws UnsupportedOperationException {
 		TablePotential intermediateProduct = getIntermediateProduct();
 		// sends a downgoingMessage to each child;
 		// this message is the product of the intermediateProduct multiplied
@@ -258,8 +257,8 @@ public abstract class ClusterOfVariables {
 		for (ClusterOfVariables otherChild : otherChildren) {
 			potentials.add(otherChild.getUpgoingMessage(storageLevel));
 		}
-		return PotentialOperations.multiplyAndMarginalize(potentials, child.getSeparatorVariables());
-	}
+            return PotentialOperations.multiplyAndMarginalize(potentials, child.getSeparatorVariables());
+    }
 
 	/**
 	 * @param storageLevel <code>int</code>.

@@ -154,7 +154,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * @param probNet probNet containing temporalVariable
      * @throws NotEvaluableNetworkException
      */
-    public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable) throws NotEvaluableNetworkException, NodeNotFoundException {
+    public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable) throws NotEvaluableNetworkException {
         //ProbNet is copied in class InferenceAlgorithm
         //All decision nodes are added to conditioning variables
         this(probNet);
@@ -169,7 +169,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         forceUnicriterion();
     }
 
-    public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable, int numSlices) throws NotEvaluableNetworkException, NodeNotFoundException {
+    public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable, int numSlices) throws NotEvaluableNetworkException {
         //ProbNet is copied in class InferenceAlgorithm
         //All decision nodes are added to conditioning variables
         this(probNet, temporalVariable);
@@ -202,14 +202,16 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * If the analysis is global conditioningDecision is null and this is not applicable.
      * @param network MID to which the variable to be displayed belongs
      */
-    public static void checkDecision(ProbNet network, Node conditioningDecision) throws ImposedPoliciesException {
+    public static void checkDecision(ProbNet network, Node conditioningDecision) throws NodesMissingPoliciesException {
         //Only one decision node without policy;
         if (conditioningDecision != null) {
-            List<Node> nodesWithPolicy = network.getNodes(NodeType.DECISION);
-            nodesWithPolicy.remove(conditioningDecision);
+            List<Node> nodesWithoutPolicy = network.getNodes(NodeType.DECISION);
+            nodesWithoutPolicy.remove(conditioningDecision);
             //FIXME What happens when the exception is raised?
-            if (nodesWithPolicy.stream().anyMatch(node -> !node.hasPolicy()))
-                throw new ImposedPoliciesException("There is at least one decision node other than " + conditioningDecision.getName() + "without policy.");
+            nodesWithoutPolicy.removeIf(Node::hasPolicy);
+            if(!nodesWithoutPolicy.isEmpty()){
+                throw new NodesMissingPoliciesException(conditioningDecision, nodesWithoutPolicy);
+            }
         }
     }
 
@@ -219,8 +221,8 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         if (posteriorValues.isEmpty()) {
             try {
                 resolve();
-            } catch (UnexpectedInferenceException | NonProjectablePotentialException | WrongCriterionException |
-                     NodeNotFoundException | NormalizeNullVectorException | ImposedPoliciesException e) {
+            } catch (UnexpectedInferenceException | NonProjectablePotentialException |
+                     CannotNormalizeNullVectorException | NodesMissingPoliciesException e) {
                 throw new RuntimeException(e);
             }
         }
@@ -262,15 +264,15 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         if (atemporalUtility == null) {
             try {
                 resolve();
-            } catch (UnexpectedInferenceException | NonProjectablePotentialException | WrongCriterionException |
-                     NodeNotFoundException | NormalizeNullVectorException | ImposedPoliciesException e) {
+            } catch (UnexpectedInferenceException | NonProjectablePotentialException |
+                     CannotNormalizeNullVectorException | NodesMissingPoliciesException e) {
                 throw new RuntimeException(e);
             }
         }
         return atemporalUtility;
     }
 
-    public void resolve() throws UnexpectedInferenceException, NonProjectablePotentialException, WrongCriterionException, NodeNotFoundException, NormalizeNullVectorException, ImposedPoliciesException {
+    public void resolve() throws UnexpectedInferenceException, NonProjectablePotentialException, CannotNormalizeNullVectorException, NodesMissingPoliciesException {
         commonPreprocessing();
 
         tableProjectAndClassifyPotentials(probNet, getPreResolutionEvidence());
@@ -285,7 +287,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * Check polities
      * Sets conditioning variable.
      */
-    private void commonPreprocessing() throws ImposedPoliciesException {
+    private void commonPreprocessing() throws NodesMissingPoliciesException {
         checkDecision(probNet, probNet.getNode(conditioningDecision));
         setConditioningVariables(Collections.singletonList(conditioningDecision));
 
@@ -348,10 +350,9 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      *
      * @param evidenceCase Evidence in that the potentials will be projected
      * @throws NonProjectablePotentialException NonProjectablePotentialException
-     * @throws WrongCriterionException          WrongCriterionException
      */
     public void tableProjectAndClassifyPotentials(ProbNet probNet, EvidenceCase evidenceCase)
-            throws NonProjectablePotentialException, WrongCriterionException {
+            throws NonProjectablePotentialException {
         List<Potential> originalPotentials = probNet.getSortedPotentials();
         List<TablePotential> projectedPotentials = new ArrayList<>();
         // each original potential may yield several projected potentials;
@@ -435,13 +436,11 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      *
      * @param slice            slice to be evaluated
      * @param markovToEvaluate Markov ProbNet to be evaluated
-     * @throws NodeNotFoundException            if @link{temporalVariable} doesn't belong to @link{probNet}
      * @throws UnexpectedInferenceException     if the inference cannot be performed
      * @throws NonProjectablePotentialException if a deterministic potential fails to be created
-     * @throws WrongCriterionException          if a deterministic potential fails to be created because the criterion is wrong
-     * @throws NormalizeNullVectorException     if a potential cannot be normalised
+     * @throws CannotNormalizeNullVectorException     if a potential cannot be normalised
      */
-    private void evaluateSlice(int slice, ProbNet markovToEvaluate) throws NodeNotFoundException, UnexpectedInferenceException, NonProjectablePotentialException, WrongCriterionException, NormalizeNullVectorException {
+    private void evaluateSlice(int slice, ProbNet markovToEvaluate) throws UnexpectedInferenceException, NonProjectablePotentialException, CannotNormalizeNullVectorException {
         ProbNet markovForInference = markovToEvaluate.copy();
         //Do variables change? I want to say a variable is removed and another added or it is only changed?. Supposing they not change.
         List<Variable> variablesToEliminate = markovForInference.getChanceAndDecisionVariables();
@@ -509,13 +508,11 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     /**
      * Computes the temporal evaluation of a probabilistic/utility node or a list of utility nodes depending on
      *
-     * @throws NodeNotFoundException            if @link{temporalVariable} doesn't belong to @link{probNet}
      * @throws UnexpectedInferenceException     if the inference cannot be performed
      * @throws NonProjectablePotentialException if a deterministic potential fails to be created
-     * @throws WrongCriterionException          if a deterministic potential fails to be created because the criterion is wrong
-     * @throws NormalizeNullVectorException     if a potential cannot be normalised
+     * @throws CannotNormalizeNullVectorException     if a potential cannot be normalised
      */
-    private void evaluate() throws NodeNotFoundException, UnexpectedInferenceException, NonProjectablePotentialException, WrongCriterionException, NormalizeNullVectorException {
+    private void evaluate() throws UnexpectedInferenceException, NonProjectablePotentialException, CannotNormalizeNullVectorException {
 
         // First we evaluate the no temporal part of the network, for that we build a Markov network with atemporal
         // probability potentials.
@@ -562,21 +559,11 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      *
      * @param temporalVariable @link{Variable} whose first slice whe want to know
      * @return the first slice for which this variable exists
-     * @throws NodeNotFoundException if @link{temporalVariable} doesn't belong to @link{probNet}
      */
-    private int getFirstSlice(Variable temporalVariable, ProbNet probNet) throws NodeNotFoundException {
+    private int getFirstSlice(Variable temporalVariable, ProbNet probNet) {
         int timeSlice = 0;
-        if (probNet.getNode(temporalVariable) == null) {
-            throw new NodeNotFoundException("Temporal node does not exist");
-        }
-        while (true) {
-            try {
-                probNet.getVariable(temporalVariable.getBaseName(), timeSlice);
-                return timeSlice;
-            } catch (NodeNotFoundException e) {
-                timeSlice++;
-            }
-        }
+        probNet.getVariable(temporalVariable.getBaseName(), timeSlice);
+        return timeSlice;
     }
 
     /**
@@ -585,10 +572,9 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * @param variableOfInterest @link{Variable} whose temporal evolution is displayed.
      * @return a deterministic @link{TablePotential} with "1" value for the State belonging to pre-resolution evidence.
      * @throws NonProjectablePotentialException if a deterministic potential fails to be created
-     * @throws WrongCriterionException          if a deterministic potential fails to be created because the criterion is wrong
      */
     private TablePotential createDeterministicPotential(Variable variableOfInterest) throws
-            NonProjectablePotentialException, WrongCriterionException {
+            NonProjectablePotentialException {
         // We have to create a potential for each variable of interest that belongs to the evidence
         TablePotential probPotential;
 
@@ -612,10 +598,10 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * @param variableEliminationCore performs the variable elimination algorithm
      * @param probabilityVariable     variable whose temporal sequence values we want
      * @return P(TV | D)
-     * @throws NormalizeNullVectorException
+     * @throws CannotNormalizeNullVectorException
      */
     private TablePotential computePosteriorProbability(VariableEliminationCore variableEliminationCore, Variable
-            probabilityVariable) throws NormalizeNullVectorException {
+            probabilityVariable) throws CannotNormalizeNullVectorException {
         // 13/10/2022 only one conditioning decision variable
         TablePotential posteriorValue = variableEliminationCore.getProbability();
          //copied from org.openmarkov.inference.variableElimination.tasks.VEPropagation.InvokeVariableEliminationCore lines 220-236

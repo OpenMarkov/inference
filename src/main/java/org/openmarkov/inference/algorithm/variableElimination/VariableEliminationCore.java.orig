@@ -121,10 +121,9 @@ public class VariableEliminationCore {
 	 * @throws CostEffectivenessException
 	 * @throws DoEditException
 	 * @throws NonProjectablePotentialException
-	 * @throws WrongCriterionException
      */
 	@SuppressWarnings("rawtypes")
-	private void eliminateVariable(Variable variableToDelete) throws UnexpectedInferenceException, PotentialOperationException, CostEffectivenessException, DoEditException, NonProjectablePotentialException, WrongCriterionException {
+	private void eliminateVariable(Variable variableToDelete) throws UnexpectedInferenceException, PotentialOperationException, CostEffectivenessException, DoEditException, NonProjectablePotentialException {
 		NodeType nodeType = markovDecisionNetwork.getNode(variableToDelete).getNodeType();
 
 		if (!isUnicriterion && nodeType == NodeType.DECISION && !thereIsCEPPotential) {

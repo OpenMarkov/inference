@@ -7,13 +7,9 @@
 
 package org.openmarkov.inference.algorithm.huginPropagation;
 
-import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
-import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.annotation.InferenceAnnotation;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.tasks.Propagation;
@@ -40,7 +36,7 @@ import java.util.List;
  * @version 1.0
  * @since OpenMarkov 1.0
  */
-@InferenceAnnotation(name = "HuginPropagation") public class HuginPropagation extends ClusterPropagation implements Propagation {
+@InferenceAnnotation(name = "HuginPropagation") public class HuginPropagation extends ClusterPropagation {
 	// Constructor
 
 	/**

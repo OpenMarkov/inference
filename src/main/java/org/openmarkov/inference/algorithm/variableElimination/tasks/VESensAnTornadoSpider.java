@@ -8,7 +8,6 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.SensAnTornadoSpider;
@@ -66,14 +65,10 @@ public class VESensAnTornadoSpider implements SensAnTornadoSpider {
 
 			List<Variable> conditioningVariables = new ArrayList<>();
 			Variable conditionedVariable;
-			try {
-				conditionedVariable = sampledProbNet.getVariable(iterationVariableName);
-				conditioningVariables.add(conditionedVariable);
-			} catch (NodeNotFoundException e) {
-				e.printStackTrace();
-			}
-
-			if (decisionVariable != null) {
+            conditionedVariable = sampledProbNet.getVariable(iterationVariableName);
+            conditioningVariables.add(conditionedVariable);
+            
+            if (decisionVariable != null) {
 				conditioningVariables.add(decisionVariable);
 			}
 

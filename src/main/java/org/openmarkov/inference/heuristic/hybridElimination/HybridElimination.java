@@ -10,9 +10,7 @@ package org.openmarkov.inference.heuristic.hybridElimination;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -96,7 +94,7 @@ public class HybridElimination extends EliminationHeuristic {
 
 		try {
 			returnedProjectedPotentials = network.tableProjectPotentials(evidence);
-		} catch (NonProjectablePotentialException | WrongCriterionException e1) {
+		} catch (NonProjectablePotentialException e1) {
 			throw new IncompatibleEvidenceException("Unexpected inference exception :" + e1.getMessage());
 		}
 		List<TablePotential> projectedPotentials = new ArrayList<>();
@@ -132,13 +130,9 @@ public class HybridElimination extends EliminationHeuristic {
 			if (isSuperValueNode(utilityVariable)) {
 				getChanceAncestors(utilityVariable, nodes);
 				for (Node ancestor : nodes) {
-					try {
-						triangulatedNet.addLink(ancestor.getVariable(), utilityVariable, true);
-					} catch (NodeNotFoundException e) {
-						// TODO Auto-generated catch block
-						e.printStackTrace();
-					}
-				}
+                    triangulatedNet.addLink(ancestor.getVariable(), utilityVariable, true);
+                    
+                }
 				nodes.clear();
 			}
 		}

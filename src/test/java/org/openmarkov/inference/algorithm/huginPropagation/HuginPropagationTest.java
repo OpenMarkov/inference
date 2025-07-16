@@ -40,7 +40,7 @@ public class HuginPropagationTest {
     private ProbNet bigNet;
     private ArrayList<Variable> variables;
 
-	@BeforeEach public void setUp() throws Exception {
+	@BeforeEach public void setUp() {
 	    bigNet = buildTestNet();
     }
 
@@ -51,7 +51,7 @@ public class HuginPropagationTest {
 		return algorithm;
 	}
 
-    private ProbNet buildTestNet() throws Exception {
+    private ProbNet buildTestNet() {
         ProbNet testNet = new ProbNet();
         variables = new ArrayList<Variable>();
         variables.add(new Variable("A", 2));
@@ -101,7 +101,7 @@ public class HuginPropagationTest {
         return testNet;
     }
 
-	@Test public void testHuginBigNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException, InvalidStateException{
+	@Test public void testHuginBigNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException {
         ProbNet probNet;
         HashMap<Variable, TablePotential> posteriorProbabilities;
 

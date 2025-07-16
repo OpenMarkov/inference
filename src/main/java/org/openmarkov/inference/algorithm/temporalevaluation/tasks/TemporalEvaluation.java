@@ -11,7 +11,6 @@ import org.apache.logging.log4j.LogManager;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
-import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.InferenceOptions;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
@@ -104,7 +103,7 @@ public class TemporalEvaluation extends VariableElimination {
 		// Project and classify potentials
 		try {
 			tableProjectAndClassifyPotentials(probNet, getPreResolutionEvidence());
-		} catch (NonProjectablePotentialException | WrongCriterionException e) {
+		} catch (NonProjectablePotentialException e) {
 			LogManager.getLogger().error(e);
 		}
 		LogManager.getLogger().debug("Evaluating");
@@ -118,10 +117,9 @@ public class TemporalEvaluation extends VariableElimination {
 	 *
 	 * @param evidenceCase Evidence in that the potentials will be projected
 	 * @throws NonProjectablePotentialException NonProjectablePotentialException
-	 * @throws WrongCriterionException WrongCriterionException
 	 */
 	public void tableProjectAndClassifyPotentials(ProbNet probNet, EvidenceCase evidenceCase)
-			throws NonProjectablePotentialException, WrongCriterionException {
+			throws NonProjectablePotentialException {
 		List<Potential> originalPotentials = probNet.getSortedPotentials();
 		List<TablePotential> projectedPotentials = new ArrayList<>();
 		// each original potential may yield several projected potentials;

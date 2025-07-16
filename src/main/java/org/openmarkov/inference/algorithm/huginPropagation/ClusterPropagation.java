@@ -84,7 +84,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 
 		try {
 			returnedProjectedPotentials = network.tableProjectPotentials(evidence);
-		} catch (NonProjectablePotentialException | WrongCriterionException e1) {
+		} catch (NonProjectablePotentialException e1) {
 			throw new IncompatibleEvidenceException("Unexpected inference exception :" + e1.getMessage());
 		}
 		List<TablePotential> projectedPotentials = new ArrayList<>();
@@ -202,7 +202,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 			try {
 				individualProbabilities
 						.put(variable, DiscretePotentialOperations.normalize(individualProbabilities.get(variable)));
-			} catch (NormalizeNullVectorException e) {
+			} catch (CannotNormalizeNullVectorException e) {
 				throw new IncompatibleEvidenceException("Incompatible evidence");
 			}
 		}
@@ -238,7 +238,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 		jointProbability.setPotentialRole(PotentialRole.JOINT_PROBABILITY);
 		try {
 			jointProbability = DiscretePotentialOperations.normalize(jointProbability);
-		} catch (NormalizeNullVectorException e) {
+		} catch (CannotNormalizeNullVectorException e) {
 			e.printStackTrace();
 		}
 		return jointProbability;

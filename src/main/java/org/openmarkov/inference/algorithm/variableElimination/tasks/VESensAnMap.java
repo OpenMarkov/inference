@@ -8,7 +8,6 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.SensAnMap;
@@ -59,14 +58,10 @@ public class VESensAnMap implements SensAnMap {
 						numberOfIntervals, iterationFirstVariableName, iterationSecondVariableName);
 
 		List<Variable> variablesConditioning = new ArrayList<>();
-		try {
-			variablesConditioning.add(sampledProbNet.getVariable(iterationFirstVariableName));
-			variablesConditioning.add(sampledProbNet.getVariable(iterationSecondVariableName));
-		} catch (NodeNotFoundException e) {
-			e.printStackTrace();
-		}
-
-		if (decisionVariable != null) {
+        variablesConditioning.add(sampledProbNet.getVariable(iterationFirstVariableName));
+        variablesConditioning.add(sampledProbNet.getVariable(iterationSecondVariableName));
+        
+        if (decisionVariable != null) {
 			variablesConditioning.add(decisionVariable);
 		}
 

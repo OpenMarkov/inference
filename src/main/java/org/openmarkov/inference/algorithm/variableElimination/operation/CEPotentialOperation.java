@@ -8,11 +8,8 @@
 package org.openmarkov.inference.algorithm.variableElimination.operation;
 
 import org.openmarkov.core.exception.CostEffectivenessException;
-import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.PotentialOperationException;
-import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.model.network.CEP;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.Criterion.CECriterion;
@@ -117,7 +114,7 @@ public class CEPotentialOperation {
 						Node node = influenceDiagram.getNode(variable);
 						influenceDiagram.addLink(node, utilityNode, true);
 					}
-				} catch (NonProjectablePotentialException | WrongCriterionException e1) {
+				} catch (NonProjectablePotentialException e1) {
 					e1.printStackTrace(); // Unreachable code
 				}
 			}
@@ -365,10 +362,8 @@ public class CEPotentialOperation {
 	 * @param influenceDiagram <code>ProbNet</code>
 	 * @param lambdaMin        <code>Double</code>
 	 * @param lambdaMax        <code>Double</code>
-	 * @throws NotEvaluableNetworkException
 	 */
-	public static ProbNet getInitializedID(ProbNet influenceDiagram, double lambdaMin, double lambdaMax)
-			throws NotEvaluableNetworkException {
+	public static ProbNet getInitializedID(ProbNet influenceDiagram, double lambdaMin, double lambdaMax) {
 		influenceDiagram = getCostEffectivenessNetwork(influenceDiagram);
 		// Gets cost and effectiveness potentials of id
 		TablePotential costPotential = getCostPotential(influenceDiagram);
@@ -406,12 +401,8 @@ public class CEPotentialOperation {
 
 		// Add links from parents to the new node
 		for (Node parent : parents) {
-			try {
-				influenceDiagram.addLink(parent.getVariable(), ceVariable, true);
-			} catch (NodeNotFoundException e) {
-				throw new NotEvaluableNetworkException(e.getMessage());
-			}
-		}
+            influenceDiagram.addLink(parent.getVariable(), ceVariable, true);
+        }
 		return influenceDiagram;
 	}
 

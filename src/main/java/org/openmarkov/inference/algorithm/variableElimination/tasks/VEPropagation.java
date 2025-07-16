@@ -8,14 +8,8 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.apache.logging.log4j.LogManager;
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.InvalidStateException;
-import org.openmarkov.core.exception.NodeNotFoundException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.NormalizeNullVectorException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
-import org.openmarkov.core.exception.WrongCriterionException;
+import org.openmarkov.core.exception.*;
+import org.openmarkov.core.exception.CannotNormalizeNullVectorException;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.tasks.Propagation;
@@ -145,20 +139,16 @@ public class VEPropagation extends VariableElimination implements Propagation {
 
 		if (variablesOfInterest != null) {
 			for (Variable variableOfInterest : variablesOfInterest) {
-				try {
-					Variable variableOfInterestInProbnet = probNet.getVariable(variableOfInterest.getName());
-					if (evidenceVariables.contains(variableOfInterestInProbnet)) {
-						variablesOfInterestBelongingToEvidence.add(variableOfInterestInProbnet);
-					} else {
-						ProbNet preprocessedNetwork = pruneNetwork(probNet.copy(), variableOfInterest);
-						ProbNet markovNetwork = TaskUtilities
-								.projectTablesAndBuildMarkovDecisionNetwork(preprocessedNetwork, evidence);
-						InvokeVariableEliminationCore(markovNetwork, evidence, variableOfInterest);
-					}
-				} catch (NodeNotFoundException e) {
-					e.printStackTrace();
-				}
-			}
+                Variable variableOfInterestInProbnet = probNet.getVariable(variableOfInterest.getName());
+                if (evidenceVariables.contains(variableOfInterestInProbnet)) {
+                    variablesOfInterestBelongingToEvidence.add(variableOfInterestInProbnet);
+                } else {
+                    ProbNet preprocessedNetwork = pruneNetwork(probNet.copy(), variableOfInterest);
+                    ProbNet markovNetwork = TaskUtilities
+                            .projectTablesAndBuildMarkovDecisionNetwork(preprocessedNetwork, evidence);
+                    InvokeVariableEliminationCore(markovNetwork, evidence, variableOfInterest);
+                }
+            }
 		}
 
 		// We have to create a potential for each variable of interest that belongs to the evidence
@@ -171,15 +161,11 @@ public class VEPropagation extends VariableElimination implements Propagation {
 				probPotential = deltaPotential.tableProject(new EvidenceCase(), null).get(0);
 				probPotential.setPotentialRole(PotentialRole.CONDITIONAL_PROBABILITY);
 
-			} catch (NonProjectablePotentialException | WrongCriterionException e) {
+			} catch (NonProjectablePotentialException e) {
 				e.printStackTrace();
 			}
-			try {
-				posteriorValues.put(probNet.getVariable(variable.getName()), probPotential);
-			} catch (NodeNotFoundException e) {
-				e.printStackTrace();
-			}
-		}
+            posteriorValues.put(probNet.getVariable(variable.getName()), probPotential);
+        }
 
 	}
 
@@ -232,7 +218,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
 						DiscretePotentialOperations.normalize(posteriorValue);
 					}
 				}
-			} catch (NormalizeNullVectorException e) {
+			} catch (CannotNormalizeNullVectorException e) {
 				throw new IncompatibleEvidenceException("Incompatible Evidence");
 			}
 		}

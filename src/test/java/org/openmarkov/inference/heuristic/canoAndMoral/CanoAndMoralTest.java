@@ -12,8 +12,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.action.PNUndoableEditEvent;
 import org.openmarkov.core.action.RemoveNodeEdit;
-import org.openmarkov.core.exception.ParserException;
-import org.openmarkov.core.exception.WrongGraphStructureException;
 import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
@@ -89,14 +87,14 @@ public class CanoAndMoralTest {
 		return probNet;
 	}
 
-	@BeforeEach public void setUp() throws Exception {
+	@BeforeEach public void setUp() {
 		probNet = buildDI_test_CanoAndMoral_1_java();
 		List<List<Variable>> setsOfVariablesToEliminate = BasicOperations.calculatePartialOrder(probNet);
 		canoAndMoral = new CanoMoralElimination(probNet, setsOfVariablesToEliminate);
 	}
 	
 	@Tag(TestSpeed.SLOW)
-	@Test public void testCanoAndMoral() throws ParserException, WrongGraphStructureException {
+	@Test public void testCanoAndMoral() {
 		Variable variable = removeNextVariable(canoAndMoral);
 		assertNotNull(variable);
 		assertTrue(variable.getName().contentEquals("A"));

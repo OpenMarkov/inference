@@ -7,7 +7,6 @@
 
 package org.openmarkov.inference.algorithm.likelihoodWeighting;
 
-import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
@@ -57,7 +56,7 @@ class ExampleNets {
 	 *
 	 * @return itself as a ProbNet
 	 */
-	public static ProbNet twoNet() throws NodeNotFoundException {
+	public static ProbNet twoNet() {
 		// Net construction.
 		ProbNet two = new ProbNet();
 		two.setName("Two node net");
@@ -91,7 +90,7 @@ class ExampleNets {
 	 *
 	 * @return itself as a ProbNet
 	 */
-	public static ProbNet bigNet() throws NodeNotFoundException {
+	public static ProbNet bigNet() {
 		ProbNet testNet = new ProbNet();
 		testNet.setName("Five node net");
 

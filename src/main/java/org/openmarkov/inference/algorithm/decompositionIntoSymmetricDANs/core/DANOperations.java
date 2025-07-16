@@ -9,9 +9,7 @@ package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
-import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.CEP;
@@ -59,17 +57,13 @@ public class DANOperations {
 		ProbNet instantiatedNet = originalDAN.copy();
 
 		Node originalNode = null;
-		try {
-			originalNode = originalDAN.getNode(variable.getName());
-		} catch (NodeNotFoundException e) {
-			e.printStackTrace();
-		}
-
+		originalNode = originalDAN.getNode(variable.getName());
+		
 		// If we are instantiating a decision variable we must project potentials for the selected state of the decision
 		if (originalNode != null /*&& originalNode.getNodeType().equals(NodeType.DECISION)*/) {
 			try {
 				projectPotentials(instantiatedNet, variable, state);
-			} catch (IncompatibleEvidenceException | NonProjectablePotentialException | WrongCriterionException e) {
+			} catch (IncompatibleEvidenceException | NonProjectablePotentialException e) {
 				e.printStackTrace();
 			}
 		}
@@ -200,7 +194,7 @@ public class DANOperations {
 						auxPotBranch = (
 								auxPotential instanceof TablePotential || auxPotential instanceof ExactDistrPotential
 						) ? auxPotential.project(auxEvidence) : auxPotential.tableProject(auxEvidence, null).get(0);
-					} catch (WrongCriterionException | NonProjectablePotentialException e) {
+					} catch (NonProjectablePotentialException e) {
 						e.printStackTrace();
 					}
 					branches.add(new TreeADDBranch(Arrays.asList(auxState), newVariable, auxPotBranch, newVars));
@@ -237,18 +231,14 @@ public class DANOperations {
 	 */
 	public static ProbNet prioritize(ProbNet probNet, Variable decisionVariable) {
 		ProbNet prioritizedNetwork = probNet.copy();
-		try {
-			List<Node> nextDecisions = getNextDecisions(prioritizedNetwork);
-			Variable priorVariable = prioritizedNetwork.getVariable(decisionVariable.getName());
-
-			for (Node decisionNode : nextDecisions) {
-				Variable nextDecisionVariable = decisionNode.getVariable();
-				if (nextDecisionVariable != priorVariable) {
-					prioritizedNetwork.addLink(priorVariable, nextDecisionVariable, true);
-				}
+		List<Node> nextDecisions = getNextDecisions(prioritizedNetwork);
+		Variable priorVariable = prioritizedNetwork.getVariable(decisionVariable.getName());
+		
+		for (Node decisionNode : nextDecisions) {
+			Variable nextDecisionVariable = decisionNode.getVariable();
+			if (nextDecisionVariable != priorVariable) {
+				prioritizedNetwork.addLink(priorVariable, nextDecisionVariable, true);
 			}
-		} catch (NodeNotFoundException e) {
-			e.printStackTrace();
 		}
 		return prioritizedNetwork;
 	}
@@ -305,11 +295,7 @@ public class DANOperations {
 			List<Variable> eviVariables = evidence.getVariables();
 			if (eviVariables != null) {
 				for (Variable var : evidence.getVariables()) {
-					try {
-						decisionNodes.remove(probNet.getNode(var.getName()));
-					} catch (NodeNotFoundException e) {
-						e.printStackTrace();
-					}
+					decisionNodes.remove(probNet.getNode(var.getName()));
 				}
 			}
 		}
@@ -350,11 +336,9 @@ public class DANOperations {
 	 * @param state    state of the decision
 	 * @throws IncompatibleEvidenceException
 	 * @throws NonProjectablePotentialException
-	 * @throws WrongCriterionException
 	 */
 	private static void projectPotentials(ProbNet probNet, Variable variable, State state)
-			throws IncompatibleEvidenceException, NonProjectablePotentialException,
-			WrongCriterionException {
+			throws IncompatibleEvidenceException, NonProjectablePotentialException {
 
 		EvidenceCase decisionEvidence = new EvidenceCase();
 		decisionEvidence.addFinding(new Finding(variable, state));
@@ -597,11 +581,7 @@ public class DANOperations {
 		Variable variableInNetwork = null;
 		String variableName = variable.getName();
 		if (network.containsVariable(variableName)) {
-			try {
-				variableInNetwork = network.getVariable(variableName);
-			} catch (NodeNotFoundException e) {
-				e.printStackTrace();
-			}
+			variableInNetwork = network.getVariable(variableName);
 		}
 		return variableInNetwork;
 		

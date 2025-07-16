@@ -25,7 +25,7 @@ public class InferenceManagerTest {
     private InferenceManager inferenceManager;
     private ProbNet probNet;
     
-    @BeforeEach public void setUp() throws Exception {
+    @BeforeEach public void setUp() {
         inferenceManager = new InferenceManager();
         probNet = new ProbNet();
     }
@@ -33,7 +33,7 @@ public class InferenceManagerTest {
     // TODO - Check InferenceManager Class and this test (remove it or change to tasks logic?)
     @Test
     @Disabled("VariableElimination is no a concrete algorithm, but an Abstract class, therefore no concrete algorithm is named VariableElimination")
-    public void testGetInferenceAlgorithms() throws Exception {
+    public void testGetInferenceAlgorithms() {
         List<String> algorithmNames = inferenceManager.getInferenceAlgorithmNames(probNet);
         assertTrue(algorithmNames.contains(VariableEliminationName));
     }

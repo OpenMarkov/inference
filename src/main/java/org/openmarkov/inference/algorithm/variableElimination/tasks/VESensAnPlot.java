@@ -8,7 +8,6 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.SensAnPlot;
@@ -57,14 +56,10 @@ public class VESensAnPlot implements SensAnPlot {
 
 		List<Variable> variablesConditioning = new ArrayList<>();
 		Variable conditionedVariable;
-		try {
-			conditionedVariable = sampledProbNet.getVariable(iterationVariableName);
-			variablesConditioning.add(conditionedVariable);
-		} catch (NodeNotFoundException e) {
-			e.printStackTrace();
-		}
-
-		if (decisionVariable != null) {
+        conditionedVariable = sampledProbNet.getVariable(iterationVariableName);
+        variablesConditioning.add(conditionedVariable);
+        
+        if (decisionVariable != null) {
 			variablesConditioning.add(decisionVariable);
 		}
 

@@ -9,9 +9,7 @@ package org.openmarkov.inference.algorithm.dlimidevaluation;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
@@ -122,21 +120,16 @@ public class StrategyManager {
             }
         }
         orderedNodesBySlice.add(sliceNodes);
-
-        try {
-            for (int slice = 1; slice <= horizon; slice++) {
-                sliceNodes = new ArrayList<>();
-                for (Node reference : orderedNodesBySlice.get(0)) {
-                    // Use of the blueprint here
-                    String name = reference.getName().replaceFirst(" \\[\\d+]",
-                            " [" + slice + "]");
-                    sliceNodes.add(probNet.getNode(name));
-                }
-                orderedNodesBySlice.add(sliceNodes);
+        
+        for (int slice = 1; slice <= horizon; slice++) {
+            sliceNodes = new ArrayList<>();
+            for (Node reference : orderedNodesBySlice.get(0)) {
+                // Use of the blueprint here
+                String name = reference.getName().replaceFirst(" \\[\\d+]",
+                        " [" + slice + "]");
+                sliceNodes.add(probNet.getNode(name));
             }
-        } catch (NodeNotFoundException e) {
-            logger.error("This should never happen." +
-                    " If it occurs is because slice naming (i.e. nodename[i]) has changed its format", e);
+            orderedNodesBySlice.add(sliceNodes);
         }
         return orderedNodesBySlice;
     }
@@ -375,7 +368,7 @@ public class StrategyManager {
                     }
                 }
 
-            } catch (NonProjectablePotentialException | WrongCriterionException e) {
+            } catch (NonProjectablePotentialException e) {
                 logger.error("The potential can't be converted to table", e);
             }
 

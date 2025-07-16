@@ -9,24 +9,13 @@
 
 package org.openmarkov.inference.heuristic.hybridElimination;
 
-import org.openmarkov.core.action.PNUndoableEditEvent;
-import org.openmarkov.core.action.RemoveNodeEdit;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.WrongGraphStructureException;
-import org.openmarkov.core.inference.InferenceAlgorithm;
 //import org.openmarkov.core.inference.InferenceAlgorithmBNTest;
 //import org.openmarkov.core.inference.PartialOrder;
-import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
-import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.Variable;
 //import org.openmarkov.inference.variableElimination.VariableElimination;
 //import org.openmarkov.io.probmodel.PGMXReader;
-
-import java.net.URL;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+        
+        import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class HybridEliminationTest { // extends InferenceAlgorithmBNTest {
     private ProbNet probNet1;
