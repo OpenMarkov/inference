@@ -10,7 +10,6 @@ package org.openmarkov.inference.algorithm.huginPropagation;
 import org.junit.jupiter.api.*;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.model.network.*;
@@ -219,7 +218,7 @@ public class HuginPropagationTest {
             }
         }
 
-        @Test public void testHuginWithEvidence () throws Exception {
+        @Test public void testHuginWithEvidence () throws IncompatibleEvidenceException, NotEvaluableNetworkException {
             ProbNet probNet;
             HashMap<Variable, TablePotential> posteriorProbabilities;
             for (StorageLevel storage : StorageLevel.values()) {

@@ -68,7 +68,7 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 		}
 
 		//TODO - Check 3. Convert the decision nodes with imposed policies into chance nodes
-		probNet = TaskUtilities.imposePolicies(probNet);
+		TaskUtilities.imposePolicies(probNet);
 
 		// 4. Extend the pre-resolution evidence (the post-resolution evidence is not taken into account). Some potentials may generate pre-resolution findings; for example, a delta potential or a table in which the probability of one of the values (states) of the variables is 1.
 		probNet = TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence());

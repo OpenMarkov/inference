@@ -10,10 +10,8 @@
 	import org.openmarkov.core.dt.DecisionTreeBranch;
 	import org.openmarkov.core.dt.DecisionTreeNode;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
-	import org.openmarkov.core.exception.InvalidStateException;
 	import org.openmarkov.core.exception.NotEvaluableNetworkException;
-	import org.openmarkov.core.exception.UnexpectedInferenceException;
-    import org.openmarkov.core.model.network.EvidenceCase;
+	import org.openmarkov.core.model.network.EvidenceCase;
 	import org.openmarkov.core.model.network.Finding;
 	import org.openmarkov.core.model.network.Node;
 	import org.openmarkov.core.model.network.NodeType;
@@ -144,13 +142,9 @@ import java.util.Stack;
 						// Prioritize each decision
 						for (Node decision : nextDecisions) {
 							ProbNet prioritizedDAN = DANOperations.prioritize(dan, decision);
-							try {
-								childEvaluationDecisionTree(prioritizedDAN, evidenceCase, maximumTreeDepth, childTreeDepth,
-										rootDecision, rootDecision.getState(decision.getName()));
-							} catch (InvalidStateException e) {
-								e.printStackTrace();
-							}
-						}
+                            childEvaluationDecisionTree(prioritizedDAN, evidenceCase, maximumTreeDepth, childTreeDepth,
+                                    rootDecision, rootDecision.getState(decision.getName()));
+                        }
 					}
 					conditionMaximizeAndSetProbabilityAndUtility(dan, rootDecision);
 				}

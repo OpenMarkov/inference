@@ -3,8 +3,9 @@ open module org.openmarkov.inference {
 	requires org.apache.logging.log4j;
 	
 	requires java.desktop;
-	
-	exports org.openmarkov.inference.heuristic.canoAndMoral;
+    requires org.jetbrains.annotations;
+    
+    exports org.openmarkov.inference.heuristic.canoAndMoral;
 	
 	exports org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs;
 	exports org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.ceanalysis;

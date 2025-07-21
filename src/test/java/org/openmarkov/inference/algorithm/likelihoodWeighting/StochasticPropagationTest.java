@@ -355,8 +355,7 @@ public class StochasticPropagationTest {
 	 */
     @Tag(TestSpeed.MEDIUM)
 	@Test
-	public void testAsiaNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException,
-            InvalidStateException {
+	public void testAsiaNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException {
 
         for (int i = 0; i < 2; i++) {
 
