@@ -155,7 +155,7 @@ public class HuginPropagationTest {
 
     }
 
-    @Test public void testHuginNoEvidence () throws Exception {
+    @Test public void testHuginNoEvidence () throws NotEvaluableNetworkException, IncompatibleEvidenceException {
             ProbNet probNet;
             HashMap<Variable, TablePotential> posteriorProbabilities;
 

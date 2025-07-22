@@ -262,7 +262,7 @@ public class CEPotentialOperation {
 	 */
 	@SuppressWarnings("unchecked") public static GTablePotential multiplyAndMarginalize(
 			TablePotential probabilityPotential, GTablePotential utilityPotential, Variable variableToRemove)
-			throws CostEffectivenessException {
+            throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 
 		// Create returning potential
 		List<Variable> utilityVariables = new ArrayList<Variable>(utilityPotential.getVariables());
@@ -535,7 +535,7 @@ public class CEPotentialOperation {
      */
 	@SuppressWarnings("unchecked") public static GTablePotential marginalize(GTablePotential cepsPotential,
 			Variable variableToDelete, double[] chanceVariableDistribution)
-			throws CostEffectivenessException {
+            throws CostEffectivenessException.PartitionsAndProbabilitiesHaveDifferentSizes, CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 
 		// create returning potential
 		ArrayList<Variable> potentialVariables = new ArrayList<Variable>(cepsPotential.getVariables());
@@ -600,12 +600,11 @@ public class CEPotentialOperation {
 	 * @return CEPartitionPotential
 	 */
 	private static CEP addMarginalize(ArrayList<CEP> partitions, Variable variableToDelete, double[] probabilities)
-			throws CostEffectivenessException {
+            throws CostEffectivenessException.PartitionsAndProbabilitiesHaveDifferentSizes, CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 		int numPartitions = partitions.size();
 		if (numPartitions != probabilities.length) {
-			throw new CostEffectivenessException(
-					"Number of partitions = " + partitions.size() + " and number of probabilities = "
-							+ probabilities.length);
+			throw new CostEffectivenessException.PartitionsAndProbabilitiesHaveDifferentSizes(
+					partitions, probabilities);
 		}
 		if (checkZero(probabilities)) {
 			return CEP.getZeroPartition();

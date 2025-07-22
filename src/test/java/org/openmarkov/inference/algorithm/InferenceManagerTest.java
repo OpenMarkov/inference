@@ -40,14 +40,14 @@ public class InferenceManagerTest {
     
     @Disabled("VariableElimination is no a concrete algorithm, but an Abstract class, therefore no concrete algorithm is named VariableElimination")
     @Test
-    public void testGetInferenceAlgorithmsByName() throws Exception {
+    public void testGetInferenceAlgorithmsByName() throws org.openmarkov.core.exception.NotEvaluableNetworkException, NoSuchMethodException {
         InferenceAlgorithm algorithm = inferenceManager.getInferenceAlgorithmByName(VariableEliminationName, probNet);
         assertNotNull(algorithm);
     }
     
     @Disabled("VariableElimination is not exported via annotation, and therefore, the InferenceManager cannot find any VariableElimination class")
     @Test
-    public void testGetDefaultInferenceAlgorithm() throws Exception {
+    public void testGetDefaultInferenceAlgorithm() throws org.openmarkov.core.exception.NotEvaluableNetworkException {
         InferenceAlgorithm algorithm = inferenceManager.getDefaultInferenceAlgorithm(probNet);
         assertNotNull(algorithm);
         assertEquals(algorithm.getClass(), VariableElimination.class);

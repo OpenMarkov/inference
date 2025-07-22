@@ -232,7 +232,6 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     @Override
     public HashMap<Variable, TablePotential> getTemporalEvolutionWithDiscount() {
         getTemporalEvolution();
-        if (decisionCriterion == null) throw new NullPointerException("Discounting not applicable here");
         posteriorValues.entrySet()
                        .forEach(entry -> discountedPosteriorValues.put(entry.getKey(), applyDiscount(entry.getKey(), entry.getValue())));
         return discountedPosteriorValues;
@@ -240,7 +239,6 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     
     @Override
     public HashMap<Variable, TablePotential> getTemporalEvolutionWithDiscount(Criterion criterion) {
-        if (criterion == null) throw new NullPointerException("Discounting not applicable here");
         this.decisionCriterion = criterion;
         return getTemporalEvolutionWithDiscount();
     }

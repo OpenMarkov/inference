@@ -26,7 +26,7 @@ public class ChanceVariableElimination {
 	List<TablePotential> utilityPotentials;
 
 	public ChanceVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials,
-			List<TablePotential> inputUtilityPotentials) throws CostEffectivenessException {
+			List<TablePotential> inputUtilityPotentials) throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 
 		List<TablePotential> utilityPotentialsByCriterion = DiscretePotentialOperations
 				.sumByCriterion(inputUtilityPotentials);

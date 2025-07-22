@@ -52,7 +52,7 @@ public class CEBaseOperations {
 	 * @throws CostEffectivenessException CostEffectivenessException
 	 * @return <code>CEPartitionPotential</code>
 	 */
-	public static CEP optimalCEP(Variable decisionVariable, List<CEP> partitions) throws CostEffectivenessException {
+	public static CEP optimalCEP(Variable decisionVariable, List<CEP> partitions) throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 		CEP result;
 		int i;
 		for (i = 0; i < partitions.size() && partitions.get(i).isZero(); i++)
@@ -119,7 +119,7 @@ public class CEBaseOperations {
 		return result;
 	}
 
-	private static CEP removeZeroLengthIntervals(CEP result) throws CostEffectivenessException {
+	private static CEP removeZeroLengthIntervals(CEP result) throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 		CEP newResult = result;
 		// Get intervals whose length is 0 or close to 0
 
@@ -171,7 +171,7 @@ public class CEBaseOperations {
 	 * @throws CostEffectivenessException
 	 */
 	private static CEP cutPartition(CEP unCuttedPartition, double minThreshold, double maxThreshold)
-			throws CostEffectivenessException {
+            throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 		// Get the first interval: threshold[firstInterval] > leftLambdaThresholds
 		int firstInterval = 0;
 		int lastInterval = 0;
@@ -227,7 +227,7 @@ public class CEBaseOperations {
 	 * @throws CostEffectivenessException
 	 */
 	private static CEP joinContiguousIntervals(CEP[] partitions, double[] allThresholds)
-			throws CostEffectivenessException {
+            throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 		CEP unionPartition = joinPartitions(partitions, allThresholds);
 		int numIntervalsUnionPartition = unionPartition.getNumIntervals();
 		boolean[] thresholdsToRemove = new boolean[numIntervalsUnionPartition - 1];
@@ -290,7 +290,7 @@ public class CEBaseOperations {
 	 * @return <code>CEPartitionPotential</code>
 	 * @throws CostEffectivenessException
 	 */
-	private static CEP joinPartitions(CEP[] partitions, double[] allThresholds) throws CostEffectivenessException {
+	private static CEP joinPartitions(CEP[] partitions, double[] allThresholds) throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 		int numIntervals = getNumIntervals(partitions, allThresholds);
 		// Get intervals whose length is 0 or close to 0
 		//        double closeToZeroIntervalLength = getCloseToZeroIntervalLength(allThresholds);
@@ -399,7 +399,7 @@ public class CEBaseOperations {
 	 * The size of arrays should be the same for all the arrays.
 	 */
 	public static CEP deterministicCEA(StrategyTree[] strategyTrees, double[] costs, double[] effectivities,
-			double minThreshold, double maxThreshold) throws CostEffectivenessException {
+			double minThreshold, double maxThreshold) throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 		CEP partition = deterministicCEA(strategyTrees, costs, effectivities);
 		return cutPartition(partition, minThreshold, maxThreshold);
 	}
@@ -414,7 +414,7 @@ public class CEBaseOperations {
 	 * All the arrays should have the same size.
 	 */
 	public static CEP deterministicCEA(StrategyTree[] strategyTrees, double[] costs, double[] effectivities)
-			throws CostEffectivenessException {
+            throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 		int sigmaIminus1 = 0, sigmaI;
 		double minCost = Double.POSITIVE_INFINITY;
 
@@ -561,7 +561,7 @@ public class CEBaseOperations {
 	 *                                    is distinct than the length of <code>probabilities</code>.
 	 */
 	public static CEP weightedAverage(List<CEP> partitions, Variable chanceVariable, double[] probabilities)
-			throws CostEffectivenessException {
+            throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 		int numPartitions = partitions.size();
 		boolean[] takeIntoAccount = new boolean[numPartitions];
 		for (int i = 0; i < numPartitions; i++) {
@@ -691,7 +691,7 @@ public class CEBaseOperations {
 	 * @throws CostEffectivenessException
 	 */
 	public static boolean samePotentials(Potential firstPotential, Potential secondPotential)
-			throws CostEffectivenessException {
+            throws CostEffectivenessException.PotentialsMustBeOfSameType {
 		boolean same = false;
 		if (firstPotential == secondPotential) {
 			same = true;
@@ -722,7 +722,7 @@ public class CEBaseOperations {
 						}
 					}
 				} else { // Add here more potentials and let the exception in the next else.
-					throw new CostEffectivenessException("Unsupported potential type.");
+					throw new CostEffectivenessException.PotentialsMustBeOfSameType(firstPotential, secondPotential);
 				}
 			}
 		}

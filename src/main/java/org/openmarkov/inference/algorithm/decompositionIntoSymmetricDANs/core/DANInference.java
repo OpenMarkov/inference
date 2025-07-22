@@ -106,7 +106,7 @@ public abstract class DANInference {
 		try {
 			elimination = new ChanceVariableElimination(x, Arrays.asList(probabilityPotential),
 					Arrays.asList(utilityPotential));
-		} catch (CostEffectivenessException e) {
+		} catch (CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions | CostEffectivenessException.WrongNumberOfThresholds e) {
 			e.printStackTrace();
 		}
 		setProbability(elimination.getMarginalProbability());

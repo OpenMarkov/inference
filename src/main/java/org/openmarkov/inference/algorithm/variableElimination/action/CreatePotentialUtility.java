@@ -44,7 +44,7 @@ public class CreatePotentialUtility {
 	 */
 	@SuppressWarnings({ "unchecked", "rawtypes" }) public static GTablePotential createCEPotential(
 			TablePotential costPotential, TablePotential effectivenessPotential, double lambdaMin, double lambdaMax)
-			throws CostEffectivenessException {
+            throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 
 		// Gets the union of the variables of cost and effectiveness potential
 		Set<Variable> aux = new LinkedHashSet<>();
