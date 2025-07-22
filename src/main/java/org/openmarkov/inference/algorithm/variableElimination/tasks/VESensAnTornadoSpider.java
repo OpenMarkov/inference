@@ -95,7 +95,7 @@ public class VESensAnTornadoSpider implements SensAnTornadoSpider {
 		}
 	}
 
-	public HashMap<UncertainParameter, TablePotential> getUncertainParametersPotentials() {
+	@Override public HashMap<UncertainParameter, TablePotential> getUncertainParametersPotentials() {
 		return uncertainParametersPotentials;
 	}
 

@@ -58,7 +58,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	/**
 	 * @return <code>ArrayList</code> of <code>ClusterOfVariables</code>
 	 */
-	public List<ClusterOfVariables> getNodes() {
+	@Override public List<ClusterOfVariables> getNodes() {
 		List<ClusterOfVariables> rootCliques = new ArrayList<>(getRootClusters());
 		List<ClusterOfVariables> cliques = new ArrayList<ClusterOfVariables>();
 		while (rootCliques.size() != 0) {
@@ -120,7 +120,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	/**
 	 * @return numClusters <code>int</code>
 	 */
-	public int getNumNodes() {
+	@Override public int getNumNodes() {
 		return numClusters;
 	}
 

@@ -45,7 +45,7 @@ public class HuginClique extends ClusterOfVariables {
 	/**
 	 * @param storageLevel <code>int</code>
 	 */
-	public void distributeEvidence(StorageLevel storageLevel) {
+	@Override public void distributeEvidence(StorageLevel storageLevel) {
 		for (ClusterOfVariables childClique : getChildren()) {
 			Potential upgoingChildMessage = childClique.getUpgoingMessage(storageLevel);
 			Potential posteriorMarginalized = DiscretePotentialOperations

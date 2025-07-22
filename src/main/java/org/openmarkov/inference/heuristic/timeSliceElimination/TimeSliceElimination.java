@@ -94,7 +94,7 @@ public class TimeSliceElimination extends EliminationHeuristic {
 		return (bestNode != null) ? bestNode.getVariable() : null;
 	}
 
-	public void undoableEditHappened(UndoableEditEvent event) {
+	@Override public void undoableEditHappened(UndoableEditEvent event) {
 		super.undoableEditHappened(event);
 		Variable deletedVariable = getEventVariable(event);
 		if (deletedVariable != null) {

@@ -124,7 +124,7 @@ public class HuginForest extends ClusterForest {
 	 * @return The set of cliques = rootCliques + its children (recursively) +
 	 * orphan cliques (<code>ArrayList</code> of <code>Node</code>s).
 	 */
-	public List<ClusterOfVariables> getNodes() {
+	@Override public List<ClusterOfVariables> getNodes() {
 		// rootCliques + its children (recursively)
 		List<ClusterOfVariables> nodes = super.getNodes();
 		// orphan cliques. recovers them in a HashMap because there are stored

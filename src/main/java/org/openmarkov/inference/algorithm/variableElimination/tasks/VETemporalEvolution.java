@@ -76,7 +76,7 @@ public class VETemporalEvolution extends VariableElimination implements Temporal
 		return temporalEvolution;
 	}
 
-	public void setDecisionVariable(Variable decisionVariable) {
+	@Override public void setDecisionVariable(Variable decisionVariable) {
 		this.decisionVariable = decisionVariable;
 	}
 

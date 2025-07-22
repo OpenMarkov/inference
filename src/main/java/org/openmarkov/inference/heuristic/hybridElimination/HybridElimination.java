@@ -212,14 +212,14 @@ public class HybridElimination extends EliminationHeuristic {
 	 *
 	 * @param event <code>UndoableEditEvent</code>.
 	 */
-	public void undoableEditWillHappen(UndoableEditEvent event) {
+	@Override public void undoableEditWillHappen(UndoableEditEvent event) {
 	}
 
 	/**
 	 * @param event (<code>UndoableEditEvent</code>) that contains the edit
 	 *              with the <code>variableToDelete</code>.
 	 */
-	public void undoableEditHappened(UndoableEditEvent event) {
+	@Override public void undoableEditHappened(UndoableEditEvent event) {
 		super.undoableEditHappened(event);
 		Variable variableToDelete = getEventVariable(event);
 		if (variableToDelete != null) {
@@ -502,7 +502,7 @@ public class HybridElimination extends EliminationHeuristic {
 		return cliques;
 	}
 
-	public void undoEditHappened(UndoableEditEvent event) {
+	@Override public void undoEditHappened(UndoableEditEvent event) {
 		// TODO Auto-generated method stub
 
 	}

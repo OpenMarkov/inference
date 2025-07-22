@@ -52,7 +52,7 @@ public class minimalCliqueSize extends EliminationHeuristic {
 	/**
 	 * @return Variable with minimal fill-in.
 	 */
-	public Variable getVariableToDelete() {
+	@Override public Variable getVariableToDelete() {
 		Variable variable = null;
 		int variableListIndex = variablesToEliminate.size() - 1;
 
@@ -159,7 +159,7 @@ public class minimalCliqueSize extends EliminationHeuristic {
 		variablesNodes.remove(variable);
 	}
 
-	public void undoEditHappened(UndoableEditEvent event) {
+	@Override public void undoEditHappened(UndoableEditEvent event) {
 	}
 
 }

@@ -48,11 +48,11 @@ public abstract class DANEvaluation implements Evaluation {
 	}
 
 
-	public TablePotential getProbability() {
+	@Override public TablePotential getProbability() {
 		return inferenceProcess.getProbability();
 	}
 
-	public TablePotential getUtility() {
+	@Override public TablePotential getUtility() {
 		return inferenceProcess.getUtility();
 	}
 	

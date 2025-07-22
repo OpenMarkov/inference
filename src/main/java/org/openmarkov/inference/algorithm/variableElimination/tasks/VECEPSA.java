@@ -116,7 +116,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
 
 	}
 
-	public Collection<GTablePotential> getCEPPotentials()
+	@Override public Collection<GTablePotential> getCEPPotentials()
 			throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
 		if (ceaResults == null) {
 			resolve();

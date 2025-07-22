@@ -260,7 +260,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
 		return postResolutionEvidence;
 	}
 
-	public void setPostResolutionEvidence(EvidenceCase postResolutionEvidence) {
+	@Override public void setPostResolutionEvidence(EvidenceCase postResolutionEvidence) {
 		this.postResolutionEvidence = postResolutionEvidence;
 	}
 
@@ -276,7 +276,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
 		return variablesOfInterest;
 	}
 
-	public void setVariablesOfInterest(List<Variable> variablesOfInterest) {
+	@Override public void setVariablesOfInterest(List<Variable> variablesOfInterest) {
 		this.variablesOfInterest = variablesOfInterest;
 	}
 }

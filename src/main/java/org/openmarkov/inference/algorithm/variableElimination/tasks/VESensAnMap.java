@@ -88,7 +88,7 @@ public class VESensAnMap implements SensAnMap {
 		uncertainParametersPotentials.put(hUncertainParameter, globalUtility);
 	}
 
-	public HashMap<UncertainParameter, TablePotential> getUncertainParametersPotentials() {
+	@Override public HashMap<UncertainParameter, TablePotential> getUncertainParametersPotentials() {
 		return uncertainParametersPotentials;
 	}
 

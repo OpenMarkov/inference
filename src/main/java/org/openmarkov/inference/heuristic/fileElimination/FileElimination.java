@@ -118,15 +118,15 @@ public class FileElimination extends EliminationHeuristic {
 		return variable;
 	}
 
-	public void undoableEditWillHappen(UndoableEditEvent e) {
+	@Override public void undoableEditWillHappen(UndoableEditEvent e) {
 	}
 
-	public void undoableEditHappened(UndoableEditEvent e) {
+	@Override public void undoableEditHappened(UndoableEditEvent e) {
 		Variable variableToEliminate = getVariableToDelete();
 		fileVariables.get(0).remove(variableToEliminate);
 	}
 
-	public void undoEditHappened(UndoableEditEvent event) {
+	@Override public void undoEditHappened(UndoableEditEvent event) {
 	}
 
 }

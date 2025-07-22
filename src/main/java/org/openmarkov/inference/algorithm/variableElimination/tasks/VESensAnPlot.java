@@ -87,7 +87,7 @@ public class VESensAnPlot implements SensAnPlot {
 
 	}
 
-	public HashMap<UncertainParameter, TablePotential> getUncertainParametersPotentials() {
+	@Override public HashMap<UncertainParameter, TablePotential> getUncertainParametersPotentials() {
 		return uncertainParametersPotentials;
 	}
 

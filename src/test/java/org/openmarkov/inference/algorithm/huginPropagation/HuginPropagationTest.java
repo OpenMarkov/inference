@@ -131,7 +131,7 @@ public class HuginPropagationTest {
 
         // Nested class to compare variable's names
         class VariableNameOrder implements Comparator<Variable> {
-            public int compare(Variable v1, Variable v2) {
+            @Override public int compare(Variable v1, Variable v2) {
                 String s1 = v1.toString().toLowerCase(); // Convert to lower case.
                 String s2 = v2.toString().toLowerCase();
                 return s1.compareTo(s2); // Compare lower-case Strings.

@@ -121,7 +121,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     
     // Methods
     
-    public void setPostResolutionEvidence(EvidenceCase postResolutionEvidence) {
+    @Override public void setPostResolutionEvidence(EvidenceCase postResolutionEvidence) {
         this.postResolutionEvidence = postResolutionEvidence;
         try {
             updateEvidence();
@@ -163,7 +163,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         return null;
     }
     
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException {
+    @Override public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException {
         return getPosteriorValues(probNet.getVariables());
     }
     
