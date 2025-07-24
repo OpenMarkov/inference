@@ -725,7 +725,7 @@ public class CEPotentialOperation {
 			CEP maximizedPartition;
 			try {
 				maximizedPartition = CEBaseOperations.optimalCEP(decision, partitions);
-			} catch (CostEffectivenessException e) {
+			} catch (CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions | CostEffectivenessException.WrongNumberOfThresholds e) {
 				throw new PotentialOperationException(e.getMessage());
 			}
 			resultPotential.elementTable.add(maximizedPartition);

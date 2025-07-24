@@ -29,7 +29,6 @@ public class DANConditionalSymmetricInference extends DANInference {
 		TablePotential utility = null;
 		boolean callInference = true;
 		try {
-
 			ver = (!isCEAnalysis? new VEEvaluation(dan):new VECEAnalysis(dan));
 			ver.setPreResolutionEvidence(DANOperations.translateEvidenceTo(dan, evidenceCase));
 			ver.setConditioningVariables(conditioningVariables);
@@ -37,13 +36,9 @@ public class DANConditionalSymmetricInference extends DANInference {
 			probability = DiscretePotentialOperations.createZeroProbabilityPotential();
 			utility = DiscretePotentialOperations.createZeroUtilityPotential(dan);
 			callInference = false;
-		} catch (NotEvaluableNetworkException e) {
-			throw e;
-		} catch (Exception e) {
-			e.printStackTrace();
 		}
-
-		if (callInference) {
+		
+        if (callInference) {
 			try {
 				if (!isCEAnalysis) {
 					VEEvaluation auxVer = (VEEvaluation)ver;
