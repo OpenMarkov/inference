@@ -78,8 +78,7 @@ import java.util.List;
 	 * @param pNESupport <code>PNESupport</code>
 	 * @return A <code>HuginForest</code> */ protected ClusterForest createForest(ProbNet markovNet,
 			EliminationHeuristic heuristic, List<Node> queryNodes) // [Iago] maybe name queryNodes as variablesOfInterest
-			throws
-			DoEditException {
+            throws DoEditException.ConstraintViolated {
 		return new HuginForest(markovNet, heuristic, queryNodes);
 	}
 
@@ -91,7 +90,7 @@ import java.util.List;
 	 *   destroyed.
 	 * @param heuristic <code>EliminationHeuristic</code> */ protected ClusterForest createForest(ProbNet markovNet,
 			EliminationHeuristic heuristic)
-			throws DoEditException {
+            throws DoEditException.ConstraintViolated {
 		return new HuginForest(markovNet, heuristic);
 	}
 
@@ -104,7 +103,7 @@ import java.util.List;
 	 * @throws DoEditException DoEditException
 	 */
 	protected ClusterForest createForest(ProbNet markovNet)
-			throws DoEditException {
+            throws DoEditException.ConstraintViolated {
 		return new HuginForest(markovNet, heuristic);
 	}
 

@@ -12,7 +12,6 @@
 
 package org.openmarkov.inference.algorithm.huginPropagation;
 
-import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
@@ -74,8 +73,7 @@ public class HuginForest extends ClusterForest {
 	 */
 	/// TODO: Why this constructor have not PNEsupport?
 	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic, List<Node> queryNodes)
-			throws
-			DoEditException {
+            throws DoEditException.ConstraintViolated {
 		super();
 		this.markovNet = markovNet;
 		markovNet.marry(queryNodes);
@@ -102,7 +100,7 @@ public class HuginForest extends ClusterForest {
 	 * @throws DoEditException DoEditException
 	 */
 	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic)
-			throws DoEditException {
+            throws DoEditException.ConstraintViolated {
 		super();
 		this.markovNet = markovNet;
 		orphanCliques = new HashMap<Variable, List<HuginClique>>();
@@ -190,7 +188,7 @@ public class HuginForest extends ClusterForest {
 	 * @throws Exception Exception
 	 */
 	@SuppressWarnings("unused") private ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
-			ArrayList<Node> queryNodes) throws DoEditException {
+			ArrayList<Node> queryNodes) throws DoEditException.ConstraintViolated {
 		return new HuginForest(markovNet, heuristic, queryNodes);
 	}
 
@@ -248,7 +246,7 @@ public class HuginForest extends ClusterForest {
 	 * @param variable <code>Variable</code>
 	 */
 	protected void removeMarkovNetNode(Variable variable)
-			throws DoEditException {
+            throws DoEditException.ConstraintViolated {
 		Node markovNetNode = markovNet.getNode(variable);
 		List<Node> neighborNodes = markovNetNode.getNeighbors();
 		// cliqueNodes = node + neighborNodes
@@ -303,12 +301,8 @@ public class HuginForest extends ClusterForest {
 				clique.addPriorPotential(potential);
 			}
 			RemoveMarkovNetNodeEdit deleteMarkovNetNodeEdit = new RemoveMarkovNetNodeEdit(markovNet, nodeToDelete);
-			try {
-				markovNet.doEdit(deleteMarkovNetNodeEdit);
-			} catch (ConstraintViolationException e) {
-				throw new DoEditException(e.getToken());
-			}
-		}
+            deleteMarkovNetNodeEdit.doEdit(markovNet);
+        }
 		relocateOrphanCliques(clique, cliqueVariables);
 		if (separatorVariables.isEmpty()) {
 			setClusterAsRoot(clique);

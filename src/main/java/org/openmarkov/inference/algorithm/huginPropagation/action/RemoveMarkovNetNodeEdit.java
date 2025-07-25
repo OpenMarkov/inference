@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.algorithm.huginPropagation.action;
 
+import org.openmarkov.core.action.PNEdit;
 import org.openmarkov.core.action.SimplePNEdit;
 import org.openmarkov.core.action.UsesVariable;
 import org.openmarkov.core.exception.DoEditException;
@@ -38,5 +39,11 @@ import java.util.List;
 		probNet.removeNode(probNet.getNode(variableToDelete));
 		// marry siblings
 		probNet.marry(new ArrayList<Node>(siblings));
+	}
+	
+	@Override public void doEdit(ProbNet probNet) throws DoEditException.ConstraintViolated {
+		PNEdit.startEdit(this, probNet);
+		this.doEdit();
+		PNEdit.endEdit(this);
 	}
 }

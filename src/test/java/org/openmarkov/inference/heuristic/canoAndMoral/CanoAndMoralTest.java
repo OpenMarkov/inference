@@ -122,4 +122,5 @@ public class CanoAndMoralTest {
 		heuristic.undoableEditHappened(new PNUndoableEditEvent(this, removeEdit, probNet));
 		return variable;
 	}
+	
 }
