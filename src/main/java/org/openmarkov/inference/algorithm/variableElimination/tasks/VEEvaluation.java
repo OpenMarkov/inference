@@ -9,6 +9,7 @@ package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.apache.logging.log4j.LogManager;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
@@ -52,7 +53,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	private VariableEliminationCore variableEliminationCore = null;
 	private Variable decisionVariable;
 
-	public VEEvaluation(ProbNet network) throws NotEvaluableNetworkException {
+	public VEEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		super(network);
 	}
 
@@ -60,10 +61,9 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	 * Preprocess the network and run the algorithm
 	 *
 	 * @throws IncompatibleEvidenceException Incompatible evidence exception
-	 * @throws UnexpectedInferenceException  Unexpected inference execption
-	 */
+     */
 	private void resolve()
-			throws IncompatibleEvidenceException, UnexpectedInferenceException {
+			throws NonProjectablePotentialException {
 		LogManager.getLogger(getClass()).trace("Resolving VEEvaluation");
 
 		generalPreprocessing();
@@ -89,7 +89,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public TablePotential getProbability()
-			throws IncompatibleEvidenceException, UnexpectedInferenceException {
+			throws NonProjectablePotentialException {
 		if (variableEliminationCore == null) {
 			resolve();
 		}
@@ -97,7 +97,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public TablePotential getUtility()
-			throws UnexpectedInferenceException, IncompatibleEvidenceException {
+			throws NonProjectablePotentialException {
 		if (variableEliminationCore == null) {
 			resolve();
 		}
@@ -105,7 +105,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public StrategyTree getOptimalStrategyTree()
-			throws UnexpectedInferenceException, IncompatibleEvidenceException {
+			throws NonProjectablePotentialException {
 		if (variableEliminationCore == null) {
 			resolve();
 		}
@@ -113,7 +113,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public HashMap<Variable, Potential> getOptimalPolicies()
-			throws UnexpectedInferenceException, IncompatibleEvidenceException {
+			throws NonProjectablePotentialException {
 		if (variableEliminationCore == null) {
 			resolve();
 		}
@@ -133,7 +133,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public Potential getOptimalPolicy(Variable decision)
-			throws UnexpectedInferenceException, IncompatibleEvidenceException {
+			throws NonProjectablePotentialException {
 		getOptimalPolicies();
 		return variableEliminationCore.getOptimalPolicy(decision);
 	}

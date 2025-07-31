@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.operation;
 
+import net.sourceforge.jeval.EvaluationException;
 import org.openmarkov.core.exception.CostEffectivenessException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.PotentialOperationException;
@@ -686,7 +687,7 @@ public class CEPotentialOperation {
 	 * <code>PartitionLCE</code> can be divided in several intervals.
 	 */
 	@SuppressWarnings("unchecked") public static GTablePotential ceMaximize(GTablePotential potential,
-			Variable decision) throws PotentialOperationException {
+			Variable decision) throws CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions, CostEffectivenessException.WrongNumberOfThresholds {
 		// Generate result potential
 		// Get variables
 		ArrayList<Variable> resultPotentialVariables = new ArrayList<Variable>(potential.getVariables());
@@ -722,12 +723,8 @@ public class CEPotentialOperation {
 				}
 			}
 			// maximize
-			CEP maximizedPartition;
-			try {
-				maximizedPartition = CEBaseOperations.optimalCEP(decision, partitions);
-			} catch (CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions | CostEffectivenessException.WrongNumberOfThresholds e) {
-				throw new PotentialOperationException(e.getMessage());
-			}
+			CEP maximizedPartition = CEBaseOperations.optimalCEP(decision, partitions);
+
 			resultPotential.elementTable.add(maximizedPartition);
 			// next coordinate
 			incrementedVariable = 1;

@@ -114,7 +114,7 @@ import java.util.Stack;
 						try {
 							childEvaluationDecisionTree(dan_x, DANOperations.extendEvidenceCase(evidenceCase, x, state),
 														maximumTreeDepth, childTreeDepth, x, state);
-						} catch (IncompatibleEvidenceException e) {
+						} catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
 							e.printStackTrace();
 						}
 					}

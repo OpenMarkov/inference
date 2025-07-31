@@ -13,7 +13,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.inference.algorithm.adaptiveImportanceSampling.AdaptiveImportanceSampling;
 
 public class AdaptiveImportanceSamplingTests {
-	public InferenceAlgorithm buildInferenceAlgorithm(ProbNet probNet) throws NotEvaluableNetworkException {
+	public InferenceAlgorithm buildInferenceAlgorithm(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		return new AdaptiveImportanceSampling(probNet);
 	}
 }

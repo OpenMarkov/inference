@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.algorithm.huginPropagation;
 
+import org.openmarkov.core.exception.CannotNormalizeNullVectorException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -43,15 +44,17 @@ import java.util.List;
 	 * @param probNet <code>ProbNet</code>
 	 * @throws NotEvaluableNetworkException NotEvaluableNetworkException
 	 */
-	public HuginPropagation(ProbNet probNet) throws NotEvaluableNetworkException {
+	public HuginPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		super(probNet);
 	}
 
 	/// Is it deprecated?
+	/*
 	public static void checkEvaluability(ProbNet probNet) throws NotEvaluableNetworkException {
 		if (!probNet.getNetworkType().equals(BayesianNetworkType.getUniqueInstance()))
 			throw new NotEvaluableNetworkException("Hugin propagation can currently only evaluate Bayesian networks.");
 	}
+	*/
 
 	/// Why doesn't HuginPropagation needs to implement setPostResolutionEvidence from Propagation
 
@@ -115,7 +118,7 @@ import java.util.List;
 	}
 
 	@Override
-	public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException {
+	public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, CannotNormalizeNullVectorException {
 		return super.getPosteriorValues();
 	}
 

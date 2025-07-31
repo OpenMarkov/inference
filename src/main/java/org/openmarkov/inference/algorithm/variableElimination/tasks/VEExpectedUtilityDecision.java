@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.ExpectedUtilityDecision;
@@ -46,13 +47,13 @@ public class VEExpectedUtilityDecision extends VariableElimination implements Ex
 	 * @param network  Probabilistic network to be resolved
 	 * @param decision The variable for which the expected utility is required
 	 */
-	public VEExpectedUtilityDecision(ProbNet network, Variable decision) throws NotEvaluableNetworkException {
+	public VEExpectedUtilityDecision(ProbNet network, Variable decision) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		super(network);
 		this.decision = decision;
 	}
 
 	private void resolve()
-			throws NotEvaluableNetworkException, UnexpectedInferenceException, IncompatibleEvidenceException {
+			throws NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		List<Variable> informationalPredecesors = ProbNetOperations.getInformationalPredecessors(probNet, decision);
 		List<Variable> orderedVariables = new ArrayList<>(informationalPredecesors);
 		orderedVariables.remove(decision);
@@ -65,7 +66,7 @@ public class VEExpectedUtilityDecision extends VariableElimination implements Ex
 	}
 
 	@Override public TablePotential getExpectedUtility()
-			throws UnexpectedInferenceException, NotEvaluableNetworkException, IncompatibleEvidenceException {
+			throws NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		if (result == null) {
 			resolve();
 		}

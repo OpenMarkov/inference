@@ -60,7 +60,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * @param probNet <code>ProbNet</code>.
      * @throws NotEvaluableNetworkException notEvaluableNetworkException
      */
-    public ClusterPropagation(ProbNet probNet) throws NotEvaluableNetworkException {
+    public ClusterPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
         super(probNet);
         this.probNet = probNet.copy();
         PNESupport pNESupport = probNet.getPNESupport();
@@ -76,18 +76,11 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * @param network  network
      * @param evidence evidence
      * @return markovNetworkInference
-     * @throws IncompatibleEvidenceException incompatibleEvidenceException
      */
     public static ProbNet projectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence)
-            throws IncompatibleEvidenceException {
+            throws NonProjectablePotentialException {
         ProbNet markovNetworkInference = null;
-        List<TablePotential> returnedProjectedPotentials;
-        
-        try {
-            returnedProjectedPotentials = network.tableProjectPotentials(evidence);
-        } catch (NonProjectablePotentialException e1) {
-            throw new IncompatibleEvidenceException("Unexpected inference exception :" + e1.getMessage());
-        }
+        List<TablePotential> returnedProjectedPotentials = network.tableProjectPotentials(evidence);
         List<TablePotential> projectedPotentials = new ArrayList<>();
         
         for (TablePotential potential : returnedProjectedPotentials) {
@@ -125,7 +118,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         this.postResolutionEvidence = postResolutionEvidence;
         try {
             updateEvidence();
-        } catch (IncompatibleEvidenceException e) {
+        } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
             e.printStackTrace();
         }
     }
@@ -163,7 +156,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         return null;
     }
     
-    @Override public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException {
+    @Override public HashMap<Variable, TablePotential> getPosteriorValues() throws CannotNormalizeNullVectorException, IncompatibleEvidenceException {
         return getPosteriorValues(probNet.getVariables());
     }
     
@@ -176,7 +169,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * identified by the variable name
      */
     public HashMap<Variable, TablePotential> getPosteriorValues(List<Variable> variablesOfInterest)
-            throws IncompatibleEvidenceException {
+            throws CannotNormalizeNullVectorException {
         // to be returned
         HashMap<Variable, TablePotential> individualProbabilities = new HashMap<>();
         
@@ -199,12 +192,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         }
         // Normalize potentials in individualProbabilities
         for (Variable variable : variablesNoEvidence) {
-            try {
                 individualProbabilities
                         .put(variable, DiscretePotentialOperations.normalize(individualProbabilities.get(variable)));
-            } catch (CannotNormalizeNullVectorException e) {
-                throw new IncompatibleEvidenceException("Incompatible evidence");
-            }
         }
         return EvidencePotentials.addEvidencePotentials(individualProbabilities, variablesOfInterest, evidence);
     }
@@ -264,7 +253,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         return null;
     }
     
-    private void updateEvidence() throws IncompatibleEvidenceException {
+    private void updateEvidence() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         evidence = joinPreAndPostResolutionEvidence();
         
         if (!netCompiled) {
@@ -285,7 +274,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         isEvidencePropagated = true;
     }
     
-    private EvidenceCase joinPreAndPostResolutionEvidence() throws IncompatibleEvidenceException {
+    private EvidenceCase joinPreAndPostResolutionEvidence() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         EvidenceCase evidence = new EvidenceCase(getPreResolutionEvidence());
         evidence.addFindings(getPostResolutionEvidence().getFindings());
         
@@ -352,9 +341,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
                 rootCluster.compilePriorPotentials();
             }
             netCompiled = true;
-        } catch (DoEditException e) {
-            e.printStackTrace();
-        } catch (IncompatibleEvidenceException e) {
+        } catch (DoEditException|NonProjectablePotentialException e) {
             e.printStackTrace();
         }
     }

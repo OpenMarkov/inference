@@ -7,7 +7,9 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
+import org.openmarkov.core.exception.CannotNormalizeNullVectorException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.tasks.TaskUtilities;
 import org.openmarkov.core.inference.tasks.TemporalEvolution;
@@ -34,12 +36,12 @@ public class VETemporalEvolution extends VariableElimination implements Temporal
 	/**
 	 * @param network The network used in the inference
 	 */
-	public VETemporalEvolution(ProbNet network, Variable temporalVariable) throws NotEvaluableNetworkException {
+	public VETemporalEvolution(ProbNet network, Variable temporalVariable) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		super(network);
 		this.temporalVariable = temporalVariable;
 	}
 
-	private void resolve() throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+	private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizeNullVectorException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 
 		this.probNet = TaskUtilities.expandNetwork(this.probNet, true);
 
@@ -69,7 +71,7 @@ public class VETemporalEvolution extends VariableElimination implements Temporal
 	}
 
 	@Override public HashMap<Variable, TablePotential> getTemporalEvolution()
-			throws IncompatibleEvidenceException, NotEvaluableNetworkException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizeNullVectorException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		if (temporalEvolution == null) {
 			resolve();
 		}

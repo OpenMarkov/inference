@@ -14,13 +14,13 @@ import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core.DA
 
 public class DANDecompositionIntoSymmetricDANsEvaluation extends DANEvaluation {
 
-	public DANDecompositionIntoSymmetricDANsEvaluation(ProbNet network) throws NotEvaluableNetworkException {
+	public DANDecompositionIntoSymmetricDANsEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 
 		inferenceProcess = new DANDecompositionIntoSymmetricDANsInference(network, false);
 	}
 
 	public DANDecompositionIntoSymmetricDANsEvaluation(ProbNet probNet, EvidenceCase evidenceCase)
-			throws NotEvaluableNetworkException {
+            throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		inferenceProcess = new DANDecompositionIntoSymmetricDANsInference(probNet, evidenceCase, false);
 
 	}

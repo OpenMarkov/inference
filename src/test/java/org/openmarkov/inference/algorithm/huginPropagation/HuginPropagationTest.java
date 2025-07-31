@@ -9,6 +9,7 @@ package org.openmarkov.inference.algorithm.huginPropagation;
 
 import org.junit.jupiter.api.*;
 
+import org.openmarkov.core.exception.CannotNormalizeNullVectorException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
@@ -44,7 +45,7 @@ public class HuginPropagationTest {
     }
 
 
-	public InferenceAlgorithm buildInferenceAlgorithm(ProbNet probNet) throws NotEvaluableNetworkException {
+	public InferenceAlgorithm buildInferenceAlgorithm(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		HuginPropagation algorithm = null;
 		algorithm = new HuginPropagation(probNet);
 		return algorithm;
@@ -100,7 +101,7 @@ public class HuginPropagationTest {
         return testNet;
     }
 
-	@Test public void testHuginBigNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+	@Test public void testHuginBigNet() throws CannotNormalizeNullVectorException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
         ProbNet probNet;
         HashMap<Variable, TablePotential> posteriorProbabilities;
 
@@ -155,7 +156,7 @@ public class HuginPropagationTest {
 
     }
 
-    @Test public void testHuginNoEvidence () throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+    @Test public void testHuginNoEvidence () throws IncompatibleEvidenceException, CannotNormalizeNullVectorException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
             ProbNet probNet;
             HashMap<Variable, TablePotential> posteriorProbabilities;
 
@@ -218,7 +219,7 @@ public class HuginPropagationTest {
             }
         }
 
-        @Test public void testHuginWithEvidence () throws IncompatibleEvidenceException, NotEvaluableNetworkException {
+        @Test public void testHuginWithEvidence () throws IncompatibleEvidenceException, CannotNormalizeNullVectorException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
             ProbNet probNet;
             HashMap<Variable, TablePotential> posteriorProbabilities;
             for (StorageLevel storage : StorageLevel.values()) {

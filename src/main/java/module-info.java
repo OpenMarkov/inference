@@ -4,6 +4,7 @@ open module org.openmarkov.inference {
 	
 	requires java.desktop;
     requires org.jetbrains.annotations;
+    requires jeval;
     
     exports org.openmarkov.inference.heuristic.canoAndMoral;
 	

@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.algorithm.variableElimination;
 
+import org.openmarkov.core.exception.CostEffectivenessException;
 import org.openmarkov.core.exception.PotentialOperationException;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.GTablePotential;
@@ -27,7 +28,7 @@ public class DecisionVariableElimination {
 	TablePotential optimalPolicy;
 
 	public DecisionVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials,
-			List<TablePotential> inputUtilityPotentials) throws PotentialOperationException {
+			List<TablePotential> inputUtilityPotentials) throws CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions, CostEffectivenessException.WrongNumberOfThresholds {
 		// all the potentials have the same criterion
 		TablePotential totalUtility = DiscretePotentialOperations.sum(inputUtilityPotentials);
 		TablePotential jointProbability = null;
@@ -43,7 +44,6 @@ public class DecisionVariableElimination {
 		// maximize the utility potentials
 		if (totalUtility instanceof GTablePotential) {
 			utility = CEPotentialOperation.ceMaximize((GTablePotential) totalUtility, variableToDelete);
-
 		} else {
 			MaxOutVariable max = new MaxOutVariable(variableToDelete,
 					DiscretePotentialOperations.createUnityProbabilityPotential(), totalUtility);

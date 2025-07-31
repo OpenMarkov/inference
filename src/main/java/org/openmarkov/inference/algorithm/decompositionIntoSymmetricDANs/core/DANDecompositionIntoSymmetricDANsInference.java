@@ -20,17 +20,17 @@ import java.util.List;
 
 public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
 
-	public DANDecompositionIntoSymmetricDANsInference(ProbNet probNet, boolean isCEA) throws NotEvaluableNetworkException {
+	public DANDecompositionIntoSymmetricDANsInference(ProbNet probNet, boolean isCEA) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		this(probNet, null, isCEA);
 	}
 
 	public DANDecompositionIntoSymmetricDANsInference(ProbNet probNet, EvidenceCase evidence, boolean isCEA)
-			throws NotEvaluableNetworkException {
+            throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		this(probNet, null, evidence, isCEA);
 	}
 
 	public DANDecompositionIntoSymmetricDANsInference(ProbNet dan, List<Variable> conditioningVariablesList,
-			EvidenceCase evidenceCase, boolean isCEA) throws NotEvaluableNetworkException {
+			EvidenceCase evidenceCase, boolean isCEA) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		super(dan,isCEA);
 		List<Variable> alwaysObservedVariables = getAlwaysObservedVariables(dan, conditioningVariablesList, evidenceCase);
 
@@ -53,7 +53,7 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
 					try {
 						childEvaluationDecompositionIntoSymmetricDANs(dan_x, newConditioningVariablesList,
 																	  DANOperations.extendEvidenceCase(evidenceCase, x, state));
-					} catch (IncompatibleEvidenceException e) {
+					} catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
 						e.printStackTrace();
 					}
                 }
@@ -107,7 +107,7 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
 		DANDecompositionIntoSymmetricDANsInference auxEval = null;
 		try {
 			auxEval = new DANDecompositionIntoSymmetricDANsInference(dan, conditioningVariables, evidenceCase,isCEAnalysis);
-		} catch (NotEvaluableNetworkException e) {
+		} catch (NotEvaluableNetworkException.NotApplicableNetwork|NotEvaluableNetworkException.UnsatisfiedContraints e) {
 			e.printStackTrace();
 		}
 		addResultsOfChildEvaluation(auxEval);

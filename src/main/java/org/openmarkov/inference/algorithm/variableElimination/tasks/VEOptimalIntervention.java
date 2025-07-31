@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.BasicOperations;
@@ -42,7 +43,7 @@ public class VEOptimalIntervention implements OptimalIntervention {
 	 * @param probNet a network (usually containing decisions and utility nodes)
 	 * @throws NotEvaluableNetworkException
 	 */
-	public VEOptimalIntervention(ProbNet probNet) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+	public VEOptimalIntervention(ProbNet probNet) throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		this(probNet, new EvidenceCase());
 	}
 
@@ -52,7 +53,7 @@ public class VEOptimalIntervention implements OptimalIntervention {
 	 * @throws NotEvaluableNetworkException
 	 */
 	public VEOptimalIntervention(ProbNet network, EvidenceCase preResolutionEvidence)
-			throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+			throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		probNet = network.copy();
 
 		veEvaluation = new VEEvaluation(network);
@@ -60,7 +61,7 @@ public class VEOptimalIntervention implements OptimalIntervention {
 	}
 
 	@Override public StrategyTree getOptimalIntervention()
-			throws IncompatibleEvidenceException, UnexpectedInferenceException {
+			throws NonProjectablePotentialException {
 		TablePotential utility = veEvaluation.getUtility();
 		StrategyTree[] strategyTrees = utility.strategyTrees;
 		// Create strategy tree if it is empty

@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.algorithm.temporalevaluation.tasks;
 
+import net.sourceforge.jeval.EvaluationException;
 import org.apache.logging.log4j.LogManager;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -50,7 +51,7 @@ public class TemporalEvaluation extends VariableElimination {
 	 * @param network Probabilistic network to be resolved
 	 * @throws NotEvaluableNetworkException  Constructor
 	 */
-	public TemporalEvaluation(ProbNet network) throws NotEvaluableNetworkException {
+	public TemporalEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		super(network);
 		int numberOfSlices = probNet.getInferenceOptions().getTemporalOptions().getHorizon();
 
@@ -75,7 +76,7 @@ public class TemporalEvaluation extends VariableElimination {
 
 	}
 
-	public void resolve() throws UnexpectedInferenceException {
+	public void resolve() {
 		LogManager.getLogger().debug("Expanding");
 		// Expand network
 		probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
@@ -166,9 +167,8 @@ public class TemporalEvaluation extends VariableElimination {
 	 * This method evaluates the network
 	 *
 	 * @param probNet Network
-	 * @throws UnexpectedInferenceException UnexpectedInferenceException
-	 */
-	public void evaluateNetwork(ProbNet probNet) throws UnexpectedInferenceException {
+     */
+	public void evaluateNetwork(ProbNet probNet) {
 		utilityPotentialsPerSlice = new ArrayList<>();
 		int numberOfSlices = probNet.getInferenceOptions().getTemporalOptions().getHorizon();
 
@@ -254,15 +254,14 @@ public class TemporalEvaluation extends VariableElimination {
 	}
 
 	// ------- GETTERS (TO OBTAIN THE RESULTS OF THE ANALYSIS) -----
-	public List<TablePotential> getUtilityPotentialsPerSlice()
-			throws UnexpectedInferenceException {
+	public List<TablePotential> getUtilityPotentialsPerSlice() {
 		if (utilityPotentialsPerSlice == null || utilityPotentialsPerSlice.isEmpty()) {
 			resolve();
 		}
 		return utilityPotentialsPerSlice;
 	}
 
-	public TablePotential getAtemporalUtility() throws UnexpectedInferenceException {
+	public TablePotential getAtemporalUtility() {
 		if (atemporalUtility == null) {
 			resolve();
 		}

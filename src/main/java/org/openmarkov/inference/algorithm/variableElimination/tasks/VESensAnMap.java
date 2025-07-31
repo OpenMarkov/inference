@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.SensAnMap;
@@ -32,7 +33,7 @@ public class VESensAnMap implements SensAnMap {
 
 	public VESensAnMap(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter hUncertainParameter,
 			AxisVariation hAxisVariation, UncertainParameter vUncertainParameter, AxisVariation vAxisVariation,
-			int numberOfIntervals) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+			int numberOfIntervals) throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		this(probNet, preResolutionEvidence, hUncertainParameter, hAxisVariation, vUncertainParameter, vAxisVariation,
 				numberOfIntervals, null);
 	}
@@ -40,7 +41,7 @@ public class VESensAnMap implements SensAnMap {
 	public VESensAnMap(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter hUncertainParameter,
 			AxisVariation hAxisVariation, UncertainParameter vUncertainParameter, AxisVariation vAxisVariation,
 			int numberOfIntervals, Variable decisionVariable)
-			throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+			throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 
 		this.probNet = probNet.copy();
 		uncertainParametersPotentials = new HashMap<>();
@@ -81,7 +82,7 @@ public class VESensAnMap implements SensAnMap {
 			if (decisionVariable != null && globalUtility != null) {
 				globalUtility = (TablePotential) globalUtility.reorder(variablesConditioning);
 			}
-		} catch (UnexpectedInferenceException e) {
+		} catch (NonProjectablePotentialException e) {
 			e.printStackTrace();
 		}
 

@@ -51,7 +51,7 @@ public class StochasticPropagationTest {
 
     // Tests if topological sorting is working.
     @Test
-    public void testTopologicalSorting() throws NotEvaluableNetworkException {
+    public void testTopologicalSorting() throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
         for (int i = 0; i < 2; i++) {
 
             // Algorithm to use
@@ -83,7 +83,7 @@ public class StochasticPropagationTest {
 	 *
 	 * @throws NotEvaluableNetworkException when the algorithm is incompatible with the net.
 	 */
-    public StochasticPropagation returnChosenAlgorithm(ProbNet net, AlgorithmName name) throws NotEvaluableNetworkException {
+    public StochasticPropagation returnChosenAlgorithm(ProbNet net, AlgorithmName name) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 	    switch (name) {
             case LIKELIHOOD_WEIGHTING:
                 return new LikelihoodWeighting(net);
@@ -103,7 +103,7 @@ public class StochasticPropagationTest {
 	 * @throws IncompatibleEvidenceException when evidence can't be propagated by the algorithm.
 	 */
 	@Test
-	public void testOneNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+	public void testOneNet() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeigthIsZero, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 
 	    for (int i = 0; i < 2; i++) {
 
@@ -145,7 +145,7 @@ public class StochasticPropagationTest {
 	 * @throws InvalidStateException when the state from the evidence is wrong.
 	 */
 	@Test
-	public void testTwoNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+	public void testTwoNet() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeigthIsZero, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 
 	    for (int i = 0; i < 2; i++) {
 
@@ -226,7 +226,7 @@ public class StochasticPropagationTest {
 	 */
     @Tag(TestSpeed.MEDIUM)
 	@Test
-	public void testBigNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+	public void testBigNet() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeigthIsZero, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 
         for (int i = 0; i < 2; i++) {
 
@@ -355,7 +355,7 @@ public class StochasticPropagationTest {
 	 */
     @Tag(TestSpeed.MEDIUM)
 	@Test
-	public void testAsiaNet() throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+	public void testAsiaNet() throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 
         for (int i = 0; i < 2; i++) {
 

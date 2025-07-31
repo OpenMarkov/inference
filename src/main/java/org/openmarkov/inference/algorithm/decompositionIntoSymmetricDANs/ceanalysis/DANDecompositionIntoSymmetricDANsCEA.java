@@ -14,7 +14,7 @@ public class DANDecompositionIntoSymmetricDANsCEA extends DANCEAnalysis {
 	public DANDecompositionIntoSymmetricDANsCEA(ProbNet probNet, EvidenceCase evidenceCase) {
 		try {
 			inferenceProcess = new DANDecompositionIntoSymmetricDANsInference(probNet,true);
-		} catch (NotEvaluableNetworkException e) {
+		} catch (NotEvaluableNetworkException.NotApplicableNetwork|NotEvaluableNetworkException.UnsatisfiedContraints e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}

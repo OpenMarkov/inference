@@ -9,10 +9,7 @@ package org.openmarkov.inference.algorithm.variableElimination;
 
 import org.openmarkov.core.action.PNESupport;
 import org.openmarkov.core.action.RemoveNodeEdit;
-import org.openmarkov.core.exception.CostEffectivenessException;
-import org.openmarkov.core.exception.DoEditException;
-import org.openmarkov.core.exception.PotentialOperationException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
+import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.NodeType;
@@ -86,13 +83,16 @@ public class VariableEliminationCore {
      * @param markovDecisionNetwork <code>ProbNet</code>
      * @param heuristic             <code>EliminationHeuristic</code>
      * @param isUnicriterion        <code>boolean</code>
-     * @throws UnexpectedInferenceException
      */
     public VariableEliminationCore(ProbNet markovDecisionNetwork, EliminationHeuristic heuristic,
-                                   boolean isUnicriterion) throws UnexpectedInferenceException {
-        
+                                   boolean isUnicriterion) {
         initialize(markovDecisionNetwork, heuristic, isUnicriterion);
-        performVariableElimination();
+        try {
+            performVariableElimination();
+        } catch (CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions | DoEditException |
+                 CostEffectivenessException.WrongNumberOfThresholds e) {
+            throw new UnreacheableException(e);
+        }
     }
     
     /**
@@ -104,43 +104,41 @@ public class VariableEliminationCore {
      * @param isUnicriterion        <code>boolean</code>
      * @param lambdaMin             <code>double</code>
      * @param lambdaMax             <code>double</code>
-     * @throws UnexpectedInferenceException
      */
     public VariableEliminationCore(ProbNet markovDecisionNetwork, EliminationHeuristic heuristic,
-                                   boolean isUnicriterion, double lambdaMin, double lambdaMax) throws UnexpectedInferenceException {
+                                   boolean isUnicriterion, double lambdaMin, double lambdaMax) {
         
         this.lambdaMin = lambdaMin;
         this.lambdaMax = lambdaMax;
         initialize(markovDecisionNetwork, heuristic, isUnicriterion);
-        performVariableElimination();
+        try {
+            performVariableElimination();
+        } catch (CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions | DoEditException |
+                 CostEffectivenessException.WrongNumberOfThresholds e) {
+            throw new UnreacheableException(e);
+        }
     }
     
     // Methods
     
     /**
-     * @throws UnexpectedInferenceException
+     *
      */
-    private void performVariableElimination() throws UnexpectedInferenceException {
+    private void performVariableElimination() throws CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions, DoEditException, CostEffectivenessException.WrongNumberOfThresholds {
         Variable variableToDelete;
         while ((variableToDelete = heuristic.getVariableToDelete()) != null) {
-            try {
-                eliminateVariable(variableToDelete);
-            } catch (UnexpectedInferenceException | PotentialOperationException | CostEffectivenessException |
-                     DoEditException e) {
-                throw new UnexpectedInferenceException(e.getMessage());
-            }
+            eliminateVariable(variableToDelete);
         }
     }
     
     /**
      * @param variableToDelete
-     * @throws UnexpectedInferenceException
      * @throws PotentialOperationException
      * @throws CostEffectivenessException
      * @throws DoEditException
      */
     @SuppressWarnings("rawtypes") private void eliminateVariable(Variable variableToDelete)
-            throws UnexpectedInferenceException, PotentialOperationException, DoEditException,
+            throws DoEditException,
             CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
         NodeType nodeType = markovDecisionNetwork.getNode(variableToDelete).getNodeType();
         
@@ -193,7 +191,8 @@ public class VariableEliminationCore {
      *
      * @return a <code>GTablePotential</code> of <code>CEP</code>s
      */
-    @SuppressWarnings("rawtypes") public GTablePotential createCEPPotential() throws UnexpectedInferenceException {
+    @SuppressWarnings("rawtypes")
+    public GTablePotential createCEPPotential() {
         // Join all the utility potentials into a GTablePotential of CEPs
         ArrayList<TablePotential> costPotentials = new ArrayList<TablePotential>();
         ArrayList<TablePotential> effectivenessPotentials = new ArrayList<TablePotential>();
@@ -214,11 +213,13 @@ public class VariableEliminationCore {
         try {
             cepUtilityPotential = CreatePotentialUtility
                     .createCEPotential(costPotential, effectivenessPotential, lambdaMin, lambdaMax);
-            cepUtilityPotential.setCriterion(new Criterion("#{COST-EFFECTIVENESS}#")); // Set as utility potential
-            markovDecisionNetwork.addPotential(cepUtilityPotential);
-        } catch (CostEffectivenessException e) {
-            throw new UnexpectedInferenceException(e.getMessage());
+        } catch (CostEffectivenessException.WrongNumberOfThresholds |
+                 CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions e) {
+            throw new UnreacheableException(e);
         }
+        cepUtilityPotential.setCriterion(new Criterion("#{COST-EFFECTIVENESS}#")); // Set as utility potential
+        markovDecisionNetwork.addPotential(cepUtilityPotential);
+        
         thereIsCEPPotential = true;
         return cepUtilityPotential;
     }
@@ -241,45 +242,38 @@ public class VariableEliminationCore {
     
     /**
      * @return TablePotential
-     * @throws UnexpectedInferenceException
      */
-    public TablePotential getUtility() throws UnexpectedInferenceException {
-        
+    public TablePotential getUtility() {
         List<Potential> utilityPotentials = markovDecisionNetwork.getAdditivePotentials();
-        TablePotential utility = null;
         int numUtilityPotentials = utilityPotentials.size();
-        
-        if (isUnicriterion) {
-            if (numUtilityPotentials == 0) {
-                utility = new TablePotential(null, PotentialRole.UNSPECIFIED);
-                utility.setCriterion(new Criterion()); // Set this potential as additive with the "Default" criterion type.
-            } else if (numUtilityPotentials == 1) {
-                utility = (TablePotential) utilityPotentials.get(0);
-            } else {
-                List<TablePotential> utilityTablePotentials = new ArrayList<>();
-                for (Potential potential : utilityPotentials) {
-                    utilityTablePotentials.add((TablePotential) potential);
-                }
-                utility = DiscretePotentialOperations.sum(utilityTablePotentials);
-            }
-        } else {
+        if (!isUnicriterion) {
             if (numUtilityPotentials == 1) {
                 TablePotential firstPotential = (TablePotential) utilityPotentials.get(0);
-                utility = firstPotential instanceof GTablePotential ? firstPotential : createCEPPotential();
-            } else { // No potentials or several
-                utility = createCEPPotential();
+                return firstPotential instanceof GTablePotential ? firstPotential : createCEPPotential();
             }
+            return createCEPPotential();
         }
+        if (numUtilityPotentials == 0) {
+            TablePotential utility = new TablePotential(null, PotentialRole.UNSPECIFIED);
+            utility.setCriterion(new Criterion()); // Set this potential as additive with the "Default" criterion type.
+            return utility;
+        }
+        if (numUtilityPotentials == 1) {
+            return (TablePotential) utilityPotentials.get(0);
+        }
+        List<TablePotential> utilityTablePotentials = new ArrayList<>();
+        for (Potential potential : utilityPotentials) {
+            utilityTablePotentials.add((TablePotential) potential);
+        }
+        return DiscretePotentialOperations.sum(utilityTablePotentials);
         
-        return utility;
     }
     
     
     /**
      * @return <code>TablePotential</code>
-     * @throws UnexpectedInferenceException
      */
-    public TablePotential getUtilityOld() throws UnexpectedInferenceException {
+    public TablePotential getUtilityOld() {
         List<Potential> utilityPotentials = markovDecisionNetwork.getAdditivePotentials();
         
         TablePotential utility;

@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
@@ -39,11 +40,11 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 	/**
 	 * @param network a symmetric network having at least two criteria (and usually decisions and utility nodes)
 	 */
-	public VECEAnalysis(ProbNet network) throws NotEvaluableNetworkException {
+	public VECEAnalysis(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		super(network);
 	}
 
-	private void resolve() throws IncompatibleEvidenceException, UnexpectedInferenceException {
+	private void resolve() throws NonProjectablePotentialException {
 
 		generalPreprocessing();
 		bicriteriaPreprocess();
@@ -67,14 +68,7 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 				false);
 
 		utility = (GTablePotential) variableEliminationCore.getUtility();
-		if (utility == null) {
-			throw new UnexpectedInferenceException("No utility found");
-		}
-
 		probability = variableEliminationCore.getProbability();
-		if (probability == null) {
-			throw new UnexpectedInferenceException("No probability found");
-		}
 
 		// The following lines are a kludge for the exceptional case in which utility does not depend on the decision
 		if (decision != null && utility.elementTable.size() != decision.getNumStates()) {
@@ -87,8 +81,7 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 		solved = true;
 	}
 
-	@Override public GTablePotential getUtility() throws UnexpectedInferenceException, IncompatibleEvidenceException {
-
+	@Override public GTablePotential getUtility() throws NonProjectablePotentialException {
 		if (!solved) {
 			resolve();
 		}
@@ -96,7 +89,7 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 	}
 
 	@Override public TablePotential getProbability()
-			throws UnexpectedInferenceException, IncompatibleEvidenceException {
+			throws NonProjectablePotentialException {
 
 		if (!solved) {
 			resolve();
@@ -108,8 +101,7 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 		this.decision = decisionVariable;
 	}
 
-	@Override public CEP getCEP() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-
+	@Override public CEP getCEP() throws NonProjectablePotentialException {
 		if (!solved) {
 			resolve();
 		}

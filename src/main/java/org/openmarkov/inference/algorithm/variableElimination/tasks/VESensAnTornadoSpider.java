@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.SensAnTornadoSpider;
@@ -41,13 +42,13 @@ public class VESensAnTornadoSpider implements SensAnTornadoSpider {
 
 	public VESensAnTornadoSpider(ProbNet network, EvidenceCase preResolutionEvidence,
 			List<UncertainParameter> uncertainParameters, AxisVariation axisVariation, int numberOfIntervals)
-			throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+			throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		this(network, preResolutionEvidence, uncertainParameters, axisVariation, numberOfIntervals, null);
 	}
 
 	public VESensAnTornadoSpider(ProbNet network, EvidenceCase preResolutionEvidence,
 			List<UncertainParameter> uncertainParameters, AxisVariation axisVariation, int numberOfIntervals,
-			Variable decisionVariable) throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+			Variable decisionVariable) throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		this.probNet = network.copy();
 		uncertainParametersPotentials = new HashMap<>();
 		
@@ -78,20 +79,16 @@ public class VESensAnTornadoSpider implements SensAnTornadoSpider {
 
 			// Collect the conditional potential
 			TablePotential globalUtility = null;
-
-			try {
-				if (veEvaluation != null) {
-					globalUtility = veEvaluation.getUtility();
-				}
-
-				if (decisionVariable != null && globalUtility != null) {
-					globalUtility = (TablePotential) globalUtility.reorder(conditioningVariables);
-				}
-			} catch (UnexpectedInferenceException e) {
-				e.printStackTrace();
-			}
-
-			uncertainParametersPotentials.put(uncertainParameter, globalUtility);
+            
+            if (veEvaluation != null) {
+                globalUtility = veEvaluation.getUtility();
+            }
+            
+            if (decisionVariable != null && globalUtility != null) {
+                globalUtility = (TablePotential) globalUtility.reorder(conditioningVariables);
+            }
+            
+            uncertainParametersPotentials.put(uncertainParameter, globalUtility);
 		}
 	}
 

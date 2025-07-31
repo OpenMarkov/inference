@@ -32,7 +32,7 @@ import org.openmarkov.core.model.network.potential.Potential;
 @InferenceAnnotation(name = "LikelihoodWeighting")
 public class LikelihoodWeighting extends StochasticPropagation {
 
-    public LikelihoodWeighting(ProbNet probNet) throws NotEvaluableNetworkException {
+    public LikelihoodWeighting(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
         super(probNet);
     }
 

@@ -32,7 +32,6 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.List;
@@ -63,7 +62,7 @@ public class DANOperations {
         if (originalNode != null /*&& originalNode.getNodeType().equals(NodeType.DECISION)*/) {
             try {
                 projectPotentials(instantiatedNet, variable, state);
-            } catch (IncompatibleEvidenceException | NonProjectablePotentialException e) {
+            } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther | NonProjectablePotentialException e) {
                 e.printStackTrace();
             }
         }
@@ -170,7 +169,7 @@ public class DANOperations {
             EvidenceCase auxEvi = new EvidenceCase();
             try {
                 auxEvi.addFinding(new Finding(oldVariable, auxState));
-            } catch (IncompatibleEvidenceException e) {
+            } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
                 e.printStackTrace();
             }
             evidence.put(auxState, auxEvi);
@@ -337,7 +336,7 @@ public class DANOperations {
      * @throws NonProjectablePotentialException
      */
     private static void projectPotentials(ProbNet probNet, Variable variable, State state)
-            throws IncompatibleEvidenceException, NonProjectablePotentialException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         
         EvidenceCase decisionEvidence = new EvidenceCase();
         decisionEvidence.addFinding(new Finding(variable, state));
@@ -482,7 +481,7 @@ public class DANOperations {
     }
     
     static EvidenceCase extendEvidenceCase(EvidenceCase evidenceCase, Variable x, State state)
-            throws IncompatibleEvidenceException {
+            throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         EvidenceCase newEvi;
         newEvi = new EvidenceCase(evidenceCase);
         newEvi.addFinding(new Finding(x, state));
@@ -598,7 +597,7 @@ public class DANOperations {
      * of 'evidenceCase' has variables whose names appear in 'network', but in different Variable objects.
      * @throws IncompatibleEvidenceException
      */
-    static EvidenceCase translateEvidenceTo(ProbNet network, EvidenceCase evidenceCase) throws IncompatibleEvidenceException {
+    static EvidenceCase translateEvidenceTo(ProbNet network, EvidenceCase evidenceCase) throws IncompatibleEvidenceException.FindingVariableIsMissingAState, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         if (evidenceCase == null) return null;
         EvidenceCase newEvidenceCase = new EvidenceCase();
         for (Finding finding : evidenceCase.getFindings()) {
@@ -607,7 +606,7 @@ public class DANOperations {
             if (newVariable != null) {
                 State state = newVariable.getState(finding.getState());
                 if (state == null) {
-                    throw new IncompatibleEvidenceException(null);
+                    throw new IncompatibleEvidenceException.FindingVariableIsMissingAState(finding, newVariable, finding.getState());
                 }
                 Finding newFinding = new Finding(newVariable, state);
                 newEvidenceCase.addFinding(newFinding);

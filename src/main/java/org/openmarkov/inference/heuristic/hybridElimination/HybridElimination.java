@@ -85,18 +85,12 @@ public class HybridElimination extends EliminationHeuristic {
      * @param network  network
      * @param evidence evidence
      * @return markovNetworkInference
-     * @throws IncompatibleEvidenceException IncompatibleEvidenceException
+     * @throws NonProjectablePotentialException IncompatibleEvidenceException
      */
     public static ProbNet projectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence)
-            throws IncompatibleEvidenceException {
+            throws NonProjectablePotentialException {
         ProbNet markovNetworkInference = null;
-        List<TablePotential> returnedProjectedPotentials;
-        
-        try {
-            returnedProjectedPotentials = network.tableProjectPotentials(evidence);
-        } catch (NonProjectablePotentialException e1) {
-            throw new IncompatibleEvidenceException("Unexpected inference exception :" + e1.getMessage());
-        }
+        List<TablePotential> returnedProjectedPotentials = network.tableProjectPotentials(evidence);
         List<TablePotential> projectedPotentials = new ArrayList<>();
         
         for (TablePotential potential : returnedProjectedPotentials) {
@@ -344,7 +338,7 @@ public class HybridElimination extends EliminationHeuristic {
         }
         try {
             triangulatedNet = projectTablesAndBuildMarkovDecisionNetwork(probNet, null);
-        } catch (IncompatibleEvidenceException e) {
+        } catch (NonProjectablePotentialException e) {
             e.printStackTrace();
         }
         

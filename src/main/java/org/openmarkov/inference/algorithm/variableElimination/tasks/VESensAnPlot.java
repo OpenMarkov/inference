@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.SensAnPlot;
@@ -37,13 +38,13 @@ public class VESensAnPlot implements SensAnPlot {
 	 */
 	public VESensAnPlot(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter uncertainParameter,
 			AxisVariation axisVariation, int numberOfIntervals)
-			throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+			throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		this(probNet, preResolutionEvidence, uncertainParameter, axisVariation, numberOfIntervals, null);
 	}
 
 	public VESensAnPlot(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter uncertainParameter,
 			AxisVariation axisVariation, int numberOfIntervals, Variable decisionVariable)
-			throws NotEvaluableNetworkException, IncompatibleEvidenceException {
+			throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		this.probNet = probNet.copy();
 		uncertainParametersPotentials = new HashMap<>();
 
@@ -69,21 +70,17 @@ public class VESensAnPlot implements SensAnPlot {
 
 		// Collect the conditional potential
 		TablePotential globalUtility = null;
+        
+        if (veEvaluation != null) {
+            globalUtility = veEvaluation.getUtility();
+        }
+        
+        if (decisionVariable != null && globalUtility != null) {
+            globalUtility = (TablePotential) globalUtility.reorder(variablesConditioning);
 
-		try {
-			if (veEvaluation != null) {
-				globalUtility = veEvaluation.getUtility();
-			}
-
-			if (decisionVariable != null && globalUtility != null) {
-				globalUtility = (TablePotential) globalUtility.reorder(variablesConditioning);
-
-			}
-		} catch (UnexpectedInferenceException e) {
-			e.printStackTrace();
-		}
-
-		uncertainParametersPotentials.put(uncertainParameter, globalUtility);
+        }
+        
+        uncertainParametersPotentials.put(uncertainParameter, globalUtility);
 
 	}
 
