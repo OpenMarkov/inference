@@ -18,7 +18,6 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 
 
-
 /**
  * Likelihood Weighting algorithm for bayesian networks.
  *
@@ -31,32 +30,32 @@ import org.openmarkov.core.model.network.potential.Potential;
 
 @InferenceAnnotation(name = "LikelihoodWeighting")
 public class LikelihoodWeighting extends StochasticPropagation {
-
+    
     public LikelihoodWeighting(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
         super(probNet);
     }
-
-	@Override
-	protected double[] getValuesSampledAndWeight() {
-
+    
+    @Override
+    protected double[] getValuesSampledAndWeight() {
+        
         // The configuration of the net, the states of all the variables
         HashMap<Variable, Integer> configuration = new HashMap<>();
         // The states of only the sampled variables
         double[] valuesSampledAndWeight = new double[variablesToSample.size() + 1];
-
+        
         int indexOfVariableToSample = 0;
         for (Variable variable : sortedVariables) {
-
+            
             // Set in the configuration the findings
             if (fusedEvidence.contains(variable)) {
                 int finding = fusedEvidence.getFinding(variable).getStateIndex();
                 configuration.put(variable, finding);
-
-            // Set in the configuration the sampled states
+                
+                // Set in the configuration the sampled states
             } else {
                 // Extract potential
                 Potential potential = probNet.getNode(variable).getPotentials().get(0);
-
+                
                 // Sample
                 int stateSampled = potential.sampleConditionedVariable(randomGenerator, configuration);
                 configuration.put(variable, stateSampled);
@@ -64,43 +63,37 @@ public class LikelihoodWeighting extends StochasticPropagation {
                 indexOfVariableToSample++;
             }
         }
-
-		/// Extract potentials to compute weight
-		List<Potential> potentialsOfEvidence = new ArrayList<>();
+        
+        /// Extract potentials to compute weight
+        List<Potential> potentialsOfEvidence = new ArrayList<>();
         List<Variable> variablesOfEvidence = fusedEvidence.getVariables();
-
-		for (Variable variable : variablesOfEvidence) {
-			try {
-				potentialsOfEvidence.add(probNet.getNode(variable).getPotentials().get(0));
-			} catch (NullPointerException e) {
-			    logger.error("Variable " + variable.getName() + " has no Potential");
-			    // TODO: Send the name of the variable without potential to GUI
-				throw e;
-			}
-		}
-
-		// Weight by conditional probabilities of evidence findings
-		double weight = 1.0;
-		for (Potential potential : potentialsOfEvidence) {
-			// [Iñigo] Ignore potentials that belong to parentless nodes as they are constant across samples
-
-			// [Iago] It means: don't enter if parentless evidence node with P(sample) != 0. It is rebasing
+        
+        for (Variable variable : variablesOfEvidence) {
+            potentialsOfEvidence.add(probNet.getNode(variable).getPotential());
+        }
+        
+        // Weight by conditional probabilities of evidence findings
+        double weight = 1.0;
+        for (Potential potential : potentialsOfEvidence) {
+            // [Iñigo] Ignore potentials that belong to parentless nodes as they are constant across samples
+            
+            // [Iago] It means: don't enter if parentless evidence node with P(sample) != 0. It is rebasing
             // the maximum weight to 1 in the case of a common factor reducing every sample
             // (parentless evidence node case).
-			if (potential.getVariables().size() > 1 || potential.getProbability(configuration) == 0) {
-				weight *= potential.getProbability(configuration);
-			}
-		}
+            if (potential.getVariables().size() > 1 || potential.getProbability(configuration) == 0) {
+                weight *= potential.getProbability(configuration);
+            }
+        }
         valuesSampledAndWeight[variablesToSample.size()] = weight;
-
-		return valuesSampledAndWeight;
-	}
-
-	@Override
+        
+        return valuesSampledAndWeight;
+    }
+    
+    @Override
     public List<Variable> getVariablesToSample() {
-		List<Variable> variablesToSample = new ArrayList<>(sortedVariables);
-		variablesToSample.removeAll(fusedEvidence.getVariables());
-		return variablesToSample;
-	}
-
+        List<Variable> variablesToSample = new ArrayList<>(sortedVariables);
+        variablesToSample.removeAll(fusedEvidence.getVariables());
+        return variablesToSample;
+    }
+    
 }
