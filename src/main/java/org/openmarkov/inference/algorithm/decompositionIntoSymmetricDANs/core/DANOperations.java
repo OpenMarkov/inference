@@ -9,6 +9,8 @@ package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.UnrecoverableException;
+import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.CEP;
@@ -62,7 +64,8 @@ public class DANOperations {
         if (originalNode != null /*&& originalNode.getNodeType().equals(NodeType.DECISION)*/) {
             try {
                 projectPotentials(instantiatedNet, variable, state);
-            } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther | NonProjectablePotentialException e) {
+            } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther | NonProjectablePotentialException |
+                     NotSupportedOperationException e) {
                 e.printStackTrace();
             }
         }
@@ -137,7 +140,12 @@ public class DANOperations {
                         State[] unrestrictedStates = nonRestrictedStates.toArray(new State[0]);
                         Variable restrictedVariable = new Variable(destinationVariable.getName(), unrestrictedStates);
                         restrictedVariable.setVariableType(destinationVariable.getVariableType());
-                        updatePotentialsWithNewVariable(instantiatedNet, destinationVariable, restrictedVariable);
+                        try {
+                            updatePotentialsWithNewVariable(instantiatedNet, destinationVariable, restrictedVariable);
+                        } catch (NonProjectablePotentialException | NotSupportedOperationException |
+                                 IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
+                            throw new UnrecoverableException(e);
+                        }
                         destinationNode.setVariable(restrictedVariable);
                         //}
                     }
@@ -163,15 +171,11 @@ public class DANOperations {
     
     
     private static void updatePotentialsWithNewVariable(ProbNet instantiatedNet, Variable oldVariable,
-                                                        Variable newVariable) {
+                                                        Variable newVariable) throws NonProjectablePotentialException, NotSupportedOperationException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         Hashtable<State, EvidenceCase> evidence = new Hashtable<>();
         for (State auxState : newVariable.getStates()) {
             EvidenceCase auxEvi = new EvidenceCase();
-            try {
-                auxEvi.addFinding(new Finding(oldVariable, auxState));
-            } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
-                e.printStackTrace();
-            }
+            auxEvi.addFinding(new Finding(oldVariable, auxState));
             evidence.put(auxState, auxEvi);
         }
         List<Potential> oldPotentials = instantiatedNet.getPotentials(oldVariable);
@@ -188,13 +192,9 @@ public class DANOperations {
                 for (State auxState : newVariable.getStates()) {
                     Potential auxPotBranch = null;
                     EvidenceCase auxEvidence = evidence.get(auxState);
-                    try {
-                        auxPotBranch = (
-                                auxPotential instanceof TablePotential || auxPotential instanceof ExactDistrPotential
-                        ) ? auxPotential.project(auxEvidence) : auxPotential.tableProject(auxEvidence, null).get(0);
-                    } catch (NonProjectablePotentialException e) {
-                        e.printStackTrace();
-                    }
+                    auxPotBranch = (
+                            auxPotential instanceof TablePotential || auxPotential instanceof ExactDistrPotential
+                    ) ? auxPotential.project(auxEvidence) : auxPotential.tableProject(auxEvidence, null).get(0);
                     branches.add(new TreeADDBranch(Arrays.asList(auxState), newVariable, auxPotBranch, newVars));
                 }
                 newPot.setBranches(branches);
@@ -336,7 +336,7 @@ public class DANOperations {
      * @throws NonProjectablePotentialException
      */
     private static void projectPotentials(ProbNet probNet, Variable variable, State state)
-            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NotSupportedOperationException {
         
         EvidenceCase decisionEvidence = new EvidenceCase();
         decisionEvidence.addFinding(new Finding(variable, state));

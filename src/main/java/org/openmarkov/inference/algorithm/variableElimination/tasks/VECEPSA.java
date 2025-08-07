@@ -7,10 +7,7 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
+import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.tasks.CEAnalysis;
 import org.openmarkov.core.inference.tasks.CE_PSA;
 import org.openmarkov.core.model.network.Node;
@@ -52,7 +49,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
     }
     
     private void resolve()
-            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotSupportedOperationException {
         List<GTablePotential> results = new ArrayList<>();
         progress = 0;
         if (useMultithreading) {
@@ -106,7 +103,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
         this.numSimulations = numSimulations;
     }
     
-    private void sampleNetworkPotentials(ProbNet probNet) {
+    private void sampleNetworkPotentials(ProbNet probNet) throws NotSupportedOperationException {
         for (Node node : probNet.getNodes()) {
             List<Potential> sampledPotentials = new ArrayList<>();
             for (Potential potential : node.getPotentials()) {
@@ -118,7 +115,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
     }
     
     @Override public Collection<GTablePotential> getCEPPotentials()
-            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotSupportedOperationException {
         if (ceaResults == null) {
             resolve();
         }
@@ -139,20 +136,19 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
         }
         
         @Override public GTablePotential call() {
-            sampleNetworkPotentials(probNet);
-            GTablePotential result = null;
-            CEAnalysis veEvaluation;
             try {
+                sampleNetworkPotentials(probNet);
+                CEAnalysis veEvaluation;
                 veEvaluation = new VECEAnalysis(probNet);
                 veEvaluation.setPreResolutionEvidence(getPreResolutionEvidence());
                 veEvaluation.setDecisionVariable(decisionVariable);
-                result = veEvaluation.getUtility();
+                return veEvaluation.getUtility();
             } catch (NonProjectablePotentialException | IncompatibleEvidenceException |
                      NotEvaluableNetworkException.NotApplicableNetwork |
-                     NotEvaluableNetworkException.UnsatisfiedContraints e) {
+                     NotEvaluableNetworkException.UnsatisfiedContraints | NotSupportedOperationException e) {
                 e.printStackTrace();
             }
-            return result;
+            return null;
         }
     }
     
