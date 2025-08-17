@@ -26,14 +26,9 @@ public class VariableEliminationOperations {
 	 */
 	public static List<TablePotential> orderPotentialsByPartialOrder(List<TablePotential> utilityPotentialsVariable,
 			List<Variable> decisionsUntilEnd) {
-
 		List<TablePotential> orderedPotentials = new ArrayList<>();
 		Set<TablePotential> setOfInputPotentials = new HashSet<>();
-
-		for (Potential utilityPotentialVariable : utilityPotentialsVariable) {
-			setOfInputPotentials.add((TablePotential) utilityPotentialVariable);
-		}
-
+        setOfInputPotentials.addAll(utilityPotentialsVariable);
 		Set<TablePotential> potentialsWithoutIntervention = new HashSet<>();
 		//Remove from inputPotentials the potentials without Interventions
 		for (TablePotential inputPotential : setOfInputPotentials) {

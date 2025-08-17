@@ -149,9 +149,7 @@ public abstract class ClusterOfVariables {
 		collectEvidenceInvocations++;
 		// adds the prior potentials and evidence potentials
 		List<TablePotential> potentials = new ArrayList<>(priorPotentials);
-		for (Potential pot : evidencePotentials) {
-			potentials.add((TablePotential) pot);
-		}
+        potentials.addAll(this.evidencePotentials);
 		// recursively invokes collectEvidence on its children
 		// and add the collected potentials
 		for (ClusterOfVariables child : getChildren()) {

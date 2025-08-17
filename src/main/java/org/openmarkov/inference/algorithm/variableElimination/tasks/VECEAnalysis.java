@@ -90,7 +90,6 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 
 	@Override public TablePotential getProbability()
 			throws NonProjectablePotentialException {
-
 		if (!solved) {
 			resolve();
 		}

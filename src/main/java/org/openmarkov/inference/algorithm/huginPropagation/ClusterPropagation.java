@@ -187,7 +187,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
             ClusterOfVariables cluster = clusterForest.getCluster(variable);
             List<Variable> variablesToKeep = new ArrayList<Variable>(1);
             variablesToKeep.add(variable);
-            individualProbabilities.put(variable, (TablePotential) DiscretePotentialOperations
+            individualProbabilities.put(variable, DiscretePotentialOperations
                     .marginalize(cluster.getPosteriorPotential(storageLevel), variablesToKeep));
         }
         // Normalize potentials in individualProbabilities
@@ -222,7 +222,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
             propagateProbabilities();
         }
         ClusterOfVariables queryCluster = getQueryCluster(clusterForest, variables);
-        TablePotential jointProbability = (TablePotential) DiscretePotentialOperations
+        TablePotential jointProbability = DiscretePotentialOperations
                 .marginalize(queryCluster.getPosteriorPotential(storageLevel), variables);
         // TODO Investigate why at this point the potential's role is CONDITIONAL PROBABILITY
         jointProbability.setPotentialRole(PotentialRole.JOINT_PROBABILITY);
@@ -277,7 +277,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     private EvidenceCase joinPreAndPostResolutionEvidence() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         EvidenceCase evidence = new EvidenceCase(getPreResolutionEvidence());
         evidence.addFindings(getPostResolutionEvidence().getFindings());
-        
         return evidence;
     }
     

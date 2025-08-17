@@ -190,7 +190,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         
         List<String> aggregatedUtilitiesNames = aggregatedUtilities.stream()
                                                                    .map(Node::getName)
-                                                                   .collect(Collectors.toList());
+                                                                   .toList();
         this.aggregatedUtilities = this.probNet.getNodes(NodeType.UTILITY);
         this.aggregatedUtilities.removeIf(node -> !aggregatedUtilitiesNames.contains(node.getName()));
         this.isUtility = true;

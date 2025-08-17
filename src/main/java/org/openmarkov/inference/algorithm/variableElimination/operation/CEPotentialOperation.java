@@ -546,7 +546,7 @@ public class CEPotentialOperation {
 
 		// create a fictitious potential with variables: decision + remainder
 		ArrayList<Variable> fictitiousVariables = new ArrayList<Variable>();
-		fictitiousVariables.add((Variable) variableToDelete);
+        fictitiousVariables.add(variableToDelete);
 		fictitiousVariables.addAll(potentialVariables);
 		// restore variablesPotential
 		potentialVariables = new ArrayList<Variable>(cepsPotential.getVariables());

@@ -260,7 +260,7 @@ public class HybridElimination extends EliminationHeuristic {
                 aux = createdCliqueSize / sumCliqueSizes;
                 if (aux < H6) {
                     H6 = aux;
-                    toDeleteNode = (Node) node;
+                    toDeleteNode = node;
                 }
             }
         }
