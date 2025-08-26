@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Represent a tree of <code>ClustersOfVariable</code>.
+ * Represent a tree of {@code ClustersOfVariable}.
  *
  * @author Manuel Arias
  * @author Francisco Javier Diez
@@ -30,7 +30,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	protected int numClusters;
 	protected List<ClusterOfVariables> rootClusters;
 	/**
-	 * this <code>Map</code> stores the smallest cluster containing each
+     * this {@code Map} stores the smallest cluster containing each
 	 * variable.
 	 */
 	protected Map<Variable, ClusterOfVariables> variables2Clusters;
@@ -46,7 +46,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	}
 
 	/**
-	 * @param rootCluster <code>ClusterOfVariables</code>
+     * @param rootCluster {@code ClusterOfVariables}
 	 */
 	public ClusterForest(ClusterOfVariables rootCluster) {
 		this();
@@ -56,35 +56,33 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	// Methods
 
 	/**
-	 * @return <code>ArrayList</code> of <code>ClusterOfVariables</code>
+     * @return {@code ArrayList} of {@code ClusterOfVariables}
 	 */
 	@Override public List<ClusterOfVariables> getNodes() {
 		List<ClusterOfVariables> rootCliques = new ArrayList<>(getRootClusters());
 		List<ClusterOfVariables> cliques = new ArrayList<ClusterOfVariables>();
-		while (rootCliques.size() != 0) {
+        while (!rootCliques.isEmpty()) {
 			int lastCliqueIndex = rootCliques.size() - 1;
 			ClusterOfVariables cliqueToExpand = rootCliques.get(lastCliqueIndex);
 			rootCliques.remove(lastCliqueIndex);
 			List<ClusterOfVariables> children = cliqueToExpand.getChildren();
-			if (children.size() >= 0) {
-				rootCliques.addAll(children);
-			}
-			cliques.add(cliqueToExpand);
+            rootCliques.addAll(children);
+            cliques.add(cliqueToExpand);
 		}
 		return cliques;
 	}
 
 	/**
-	 * @param cluster <code>ClusterOfVariables</code>.
+     * @param cluster {@code ClusterOfVariables}.
 	 */
 	public void addCluster(ClusterOfVariables cluster) {
 		rootClusters.add(cluster);
 	}
 
 	/**
-	 * @param variable <code>Variable</code>.
+     * @param variable {@code Variable}.
 	 * @return One of the clusters containing the variable; more precisely, the
-	 * cluster associated to that variable in the <code>hashMap</code>
+     * cluster associated to that variable in the {@code hashMap}
 	 * variables2Clusters.
 	 */
 	public ClusterOfVariables getCluster(Variable variable) {
@@ -92,16 +90,16 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	}
 
 	/**
-	 * @return The collection stored in this class: <code>ArrayList</code> of
-	 * <code>ClusterOfVariables</code>
+     * @return The collection stored in this class: {@code ArrayList} of
+     * {@code ClusterOfVariables}
 	 */
 	public List<ClusterOfVariables> getRootClusters() {
 		return rootClusters;
 	}
 
 	/**
-	 * @param variable  <code>Variable</code>.
-	 * @param potential <code>Potential</code>.
+     * @param variable  {@code Variable}.
+     * @param potential {@code Potential}.
 	 */
 	public void introduceFindingPotential(Variable variable, Potential potential) {
 	}
@@ -111,14 +109,14 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	}
 
 	/**
-	 * @param cluster <code>ClusterOfVariables</code>.
+     * @param cluster {@code ClusterOfVariables}.
 	 */
 	public void setClusterAsRoot(ClusterOfVariables cluster) {
 		rootClusters.add(cluster);
 	}
 
 	/**
-	 * @return numClusters <code>int</code>
+     * @return numClusters {@code int}
 	 */
 	@Override public int getNumNodes() {
 		return numClusters;
@@ -128,10 +126,10 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	 * Generates a string with root clusters (more than one in construction
 	 * time) and non root clusters.
 	 *
-	 * @return <code>String</code>
+     * @return {@code String}
 	 */
 	public String toString() {
-		StringBuffer out = new StringBuffer();
+        StringBuilder out = new StringBuilder();
 		out.append("Root cluster");
 		if (rootClusters.size() > 1) {
 			out.append("s");

@@ -7,7 +7,6 @@
 
 package org.openmarkov.inference.algorithm.temporalevaluation.tasks;
 
-import net.sourceforge.jeval.EvaluationException;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.InferenceOptions;
 import org.openmarkov.core.inference.MulticriteriaOptions;
@@ -25,7 +24,6 @@ import org.openmarkov.inference.algorithm.variableElimination.VariableEliminatio
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VariableElimination;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Performs MID temporal evolution with Jorge Pérez algorithm. Based on TemporalEvaluation.
@@ -185,8 +183,9 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         //ProbNet is copied in class InferenceAlgorithm
         //All decision nodes are added to conditioning variables
         this(originalProbNet);
-        this.isUnicriterion = probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType()
-                                     .equals(MulticriteriaOptions.Type.UNICRITERION);
+        this.isUnicriterion = probNet.getInferenceOptions()
+                                     .getMultiCriteriaOptions()
+                                     .getMulticriteriaType() == MulticriteriaOptions.Type.UNICRITERION;
         
         List<String> aggregatedUtilitiesNames = aggregatedUtilities.stream()
                                                                    .map(Node::getName)
@@ -363,10 +362,10 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
             // Get the main variable of the potential to know if it is of utility or probability
             Variable potentialVariable = potential.getVariable(0);
             
-            if (probNet.getNode(potentialVariable).getNodeType().equals(NodeType.UTILITY)) {
+            if (probNet.getNode(potentialVariable).getNodeType() == NodeType.UTILITY) {
                 for (TablePotential projectedPotential : potentials) {
                     // If the utility potential is a constant potential and it's value it is equals to zero we don't needs it
-                    if (projectedPotential.getVariables().size() != 0 || projectedPotential.values[0] != 0) {
+                    if (!projectedPotential.getVariables().isEmpty() || projectedPotential.values[0] != 0) {
                         // We need to distinguish between atemporal and temporal potentials
                         if (potentialVariable.isTemporal()) {
                             // Add the potential to the potentials by slice array
@@ -380,7 +379,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
             } else {
                 for (TablePotential projectedPotential : potentials) {
                     // If the probability potential is a constant potential and it's value it is equals to one we don't needs it
-                    if (projectedPotential.getVariables().size() != 0 || projectedPotential.values[0] != 1) {
+                    if (!projectedPotential.getVariables().isEmpty() || projectedPotential.values[0] != 1) {
                         // Same logic as for utility potentials
                         if (potentialVariable.isTemporal()) {
                             probabilityPotentialBySlice.get(potentialVariable.getTimeSlice()).add(projectedPotential);
@@ -481,7 +480,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     
     
     /**
-     * Eliminates the variables corresponding to <code>previousSlice</code>  from <code>markovToEvaluate</code>
+     * Eliminates the variables corresponding to {@code previousSlice}  from {@code markovToEvaluate}
      *
      * @param markovToEvaluate Markov ProbNet whose variables are to be eliminated
      * @param previousSlice    slice whose probability variables are eliminated
@@ -558,7 +557,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * @param temporalVariable @link{Variable} whose first slice whe want to know
      * @return the first slice for which this variable exists
      */
-    private int getFirstSlice(Variable temporalVariable, ProbNet probNet) {
+    private static int getFirstSlice(Variable temporalVariable, ProbNet probNet) {
         int timeSlice = 0;
         probNet.getVariable(temporalVariable.getBaseName(), timeSlice);
         return timeSlice;
@@ -574,14 +573,12 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     private TablePotential createDeterministicPotential(Variable variableOfInterest) throws
             NonProjectablePotentialException {
         // We have to create a potential for each variable of interest that belongs to the evidence
-        TablePotential probPotential;
         
-        DeltaPotential deltaPotential;
-        deltaPotential = new DeltaPotential(Collections.singletonList(variableOfInterest),
-                                            PotentialRole.CONDITIONAL_PROBABILITY, new State(getPreResolutionEvidence().getFinding(variableOfInterest)
-                                                                                                                       .getState()));
+        DeltaPotential deltaPotential = new DeltaPotential(Collections.singletonList(variableOfInterest),
+                                                           PotentialRole.CONDITIONAL_PROBABILITY, new State(getPreResolutionEvidence().getFinding(variableOfInterest)
+                                                                                                                                      .getState()));
         //It can be induced evidence from parents
-        probPotential = (deltaPotential.tableProject(new EvidenceCase(), null).get(0));
+        TablePotential probPotential = (deltaPotential.tableProject(new EvidenceCase(), null).get(0));
         if (conditioningDecision != null) {
             probPotential = (TablePotential) (probPotential).addVariable(conditioningDecision);
         }
@@ -619,7 +616,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     
     
     /**
-     * Computes discounting to the values of <code>utilityPotential</code> according to the @link{Criterion} of <code>temporalUtility</code>.
+     * Computes discounting to the values of {@code utilityPotential} according to the @link{Criterion} of {@code temporalUtility}.
      *
      * @param temporalUtility  Variable whose Criterion determines the discount rate
      * @param utilityPotential TablePotential with the values to be discounted

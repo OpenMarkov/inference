@@ -30,9 +30,9 @@ public class HuginClique extends ClusterOfVariables {
 	// Constructor
 
 	/**
-	 * @param huginForest        <code>HuginForest</code>
-	 * @param cliqueVariables    <code>ArrayList</code> of <code>Variable</code>
-	 * @param separatorVariables <code>ArrayList</code> of <code>Variable</code>
+     * @param huginForest        {@code HuginForest}
+     * @param cliqueVariables    {@code ArrayList} of {@code Variable}
+     * @param separatorVariables {@code ArrayList} of {@code Variable}
 	 */
 	public HuginClique(HuginForest huginForest, List<Variable> cliqueVariables, List<Variable> separatorVariables) {
 		super(huginForest, cliqueVariables);
@@ -43,7 +43,7 @@ public class HuginClique extends ClusterOfVariables {
 	// Methods
 
 	/**
-	 * @param storageLevel <code>int</code>
+     * @param storageLevel {@code int}
 	 */
 	@Override public void distributeEvidence(StorageLevel storageLevel) {
 		for (ClusterOfVariables childClique : getChildren()) {
@@ -60,14 +60,11 @@ public class HuginClique extends ClusterOfVariables {
 	}
 
 	/**
-	 * @param variablesList <code>ArrayList</code> of <code>Variable</code>
-	 * @return <code>true</code> if all the variables in
-	 * <code>variablesList</code> are included in the clique variables
+     * @param variablesList {@code ArrayList} of {@code Variable}
+     * @return {@code true} if all the variables in
+     * {@code variablesList} are included in the clique variables
 	 */
 	public boolean containsAll(List<Variable> variablesList) {
-		if (variables.containsAll(variablesList)) {
-			return true;
-		}
-		return false;
-	}
+        return variables.containsAll(variablesList);
+    }
 }

@@ -7,10 +7,8 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
-import net.sourceforge.jeval.EvaluationException;
 import org.apache.logging.log4j.LogManager;
 import org.openmarkov.core.exception.*;
-import org.openmarkov.core.exception.CannotNormalizeNullVectorException;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.tasks.Propagation;
@@ -182,7 +180,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
         
         variableEliminationCore = new VariableEliminationCore(network, heuristic, true);
         
-        TablePotential posteriorValue = null;
+        TablePotential posteriorValue;
         if (probNet.getNode(variableOfInterest).getNodeType() == NodeType.UTILITY) {
             posteriorValue = variableEliminationCore.getUtility();
             if (posteriorValue == null) {
@@ -193,8 +191,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
             if (posteriorValue != null) {
                 if (posteriorValue.getVariables().get(0) != variableOfInterest) {
                     // TODO - Comprobar este código
-                    List<Variable> oldOrderVariables = new ArrayList<>();
-                    oldOrderVariables.addAll(posteriorValue.getVariables());
+                    List<Variable> oldOrderVariables = new ArrayList<>(posteriorValue.getVariables());
                     oldOrderVariables.remove(variableOfInterest);
                     
                     List<Variable> orderedVariables = new ArrayList<>();

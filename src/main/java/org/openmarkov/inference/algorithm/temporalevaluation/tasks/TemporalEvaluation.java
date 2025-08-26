@@ -7,11 +7,9 @@
 
 package org.openmarkov.inference.algorithm.temporalevaluation.tasks;
 
-import net.sourceforge.jeval.EvaluationException;
 import org.apache.logging.log4j.LogManager;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.InferenceOptions;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
@@ -71,8 +69,9 @@ public class TemporalEvaluation extends VariableElimination {
 
 		// pre-process steps
 		this.isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
-		this.isUnicriterion = probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType()
-				.equals(MulticriteriaOptions.Type.UNICRITERION);
+        this.isUnicriterion = probNet.getInferenceOptions()
+                                     .getMultiCriteriaOptions()
+                                     .getMulticriteriaType() == MulticriteriaOptions.Type.UNICRITERION;
 
 	}
 
@@ -131,11 +130,11 @@ public class TemporalEvaluation extends VariableElimination {
 
 			// Get the main variable of the potential to know if it is of utility or probability
 			Variable potentialVariable = potential.getVariable(0);
-
-			if (probNet.getNode(potentialVariable).getNodeType().equals(NodeType.UTILITY)) {
+            
+            if (probNet.getNode(potentialVariable).getNodeType() == NodeType.UTILITY) {
 				for (TablePotential projectedPotential : potentials) {
 					// If the utility potential is a constant potential and it's value it is equals to zero we don't needs it
-					if (projectedPotential.getVariables().size() != 0 || projectedPotential.values[0] != 0) {
+                    if (!projectedPotential.getVariables().isEmpty() || projectedPotential.values[0] != 0) {
 						// We need to distinguish between atemporal and temporal potentials
 						if (potentialVariable.isTemporal()) {
 							// Add the potential to the potentials by slice array
@@ -149,7 +148,7 @@ public class TemporalEvaluation extends VariableElimination {
 			} else {
 				for (TablePotential projectedPotential : potentials) {
 					// If the probability potential is a constant potential and it's value it is equals to one we don't needs it
-					if (projectedPotential.getVariables().size() != 0 || projectedPotential.values[0] != 1) {
+                    if (!projectedPotential.getVariables().isEmpty() || projectedPotential.values[0] != 1) {
 						// Same logic as for utility potentials
 						if (potentialVariable.isTemporal()) {
 							probabilityPotentialBySlice.get(potentialVariable.getTimeSlice()).add(projectedPotential);
@@ -208,9 +207,8 @@ public class TemporalEvaluation extends VariableElimination {
 
 		utilityPotentialsPerSlice.add(variableEliminationCore.getUtility());
 		variableEliminationCore = null;
-		markovWithUtility = null;
-
-		for (int i = 1; i <= numberOfSlices; i++) {
+        
+        for (int i = 1; i <= numberOfSlices; i++) {
 			Runtime r = Runtime.getRuntime();
 			r.gc();
 			System.out.println("Cycle" + i);
@@ -235,9 +233,8 @@ public class TemporalEvaluation extends VariableElimination {
 			utilityPotentialsPerSlice.add(variableEliminationCore.getUtility());
 			// Delete the network
 			variableEliminationCore = null;
-			markovWithUtility = null;
-
-			// Remove the probability variables of the previous slice (keeping always atemporal probabilities)
+            
+            // Remove the probability variables of the previous slice (keeping always atemporal probabilities)
 			List<Variable> variablesToEliminate = new ArrayList<>();
 			for (TablePotential potentialToDelete : probabilityPotentialBySlice.get(i - 1)) {
 				variablesToEliminate.add(potentialToDelete.getVariable(0));

@@ -105,8 +105,8 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
 
     /**
      * Propagates the evidence through the net using a stochastic propagation algorithm.
-     * It returns the posterior values and, if <code>storingSamples</code> is true,
-     * stores the samples in the variable <code>samples</code> .
+     * It returns the posterior values and, if {@code storingSamples} is true,
+     * stores the samples in the variable {@code samples} .
      *
      * @return the approximate posterior value(s) for each variable of interest.
      * @throws IncompatibleEvidenceException When postResolutionEvidence contradicts preResolutionEvidence, or

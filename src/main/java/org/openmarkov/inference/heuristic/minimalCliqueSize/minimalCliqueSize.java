@@ -25,12 +25,12 @@ public class minimalCliqueSize extends EliminationHeuristic {
 
 	// Attributes
 	/**
-	 * Stores a copy of the <code>Node</code> <code>Graph</code>
+     * Stores a copy of the {@code Node} {@code Graph}
 	 */
 	private ProbNet graph;
 
 	/**
-	 * Localize each <code>Node</code> in the <code>Graph</code> given a <code>Variable</code>
+     * Localize each {@code Node} in the {@code Graph} given a {@code Variable}
 	 */
 	private HashMap<Variable, Node> variablesNodes;
 
@@ -55,8 +55,8 @@ public class minimalCliqueSize extends EliminationHeuristic {
 	@Override public Variable getVariableToDelete() {
 		Variable variable = null;
 		int variableListIndex = variablesToEliminate.size() - 1;
-
-		while (variableListIndex >= 0 && variablesToEliminate.get(variableListIndex).size() == 0) {
+        
+        while (variableListIndex >= 0 && variablesToEliminate.get(variableListIndex).isEmpty()) {
 			--variableListIndex;
 		}
 		if (variableListIndex >= 0) {
@@ -100,7 +100,7 @@ public class minimalCliqueSize extends EliminationHeuristic {
 	}
 
 	/**
-	 * @param node <code>Node</code>
+     * @param node {@code Node}
 	 * @return Size of the clique where the node would be included
 	 * Variant one: choose a node with the least number of neighbours to be eliminated next
 	 * (the original proposal , U. Kjærulff.
@@ -112,12 +112,12 @@ public class minimalCliqueSize extends EliminationHeuristic {
 	 * Variant two: multiplying the states of all the nodes that will be part of the clique
 	 * (http://projekter.aau.dk/projekter/files/61072889/1212572184.pdf)
 	 */
-	private int getCliqueSize(Node node) {
+    private static int getCliqueSize(Node node) {
 		// The nodes that will belong to the clique are the neighbours of the clique plus the node itself
 		return node.getNeighbors().size() + 1;
 	}
-
-	private int getCliquePotentialSize(Node node) {
+    
+    private static int getCliquePotentialSize(Node node) {
 		// The nodes that will belong to the clique are the neighbours of the clique plus the node itself
 		List<Node> cliqueNodes = new ArrayList<>(node.getNeighbors());
 		cliqueNodes.add(node);

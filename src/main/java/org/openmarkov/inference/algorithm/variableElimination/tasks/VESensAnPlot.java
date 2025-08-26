@@ -10,7 +10,6 @@ package org.openmarkov.inference.algorithm.variableElimination.tasks;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.SensAnPlot;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
@@ -49,31 +48,26 @@ public class VESensAnPlot implements SensAnPlot {
 		uncertainParametersPotentials = new HashMap<>();
 
 		String iterationVariableName = "***Iteration***";
-		VEEvaluation veEvaluation = null;
-		double hMin = axisVariation.getMinValue(uncertainParameter);
+        double hMin = axisVariation.getMinValue(uncertainParameter);
 		double hMax = axisVariation.getMaxValue(uncertainParameter);
 		ProbNet sampledProbNet = SystematicSampling
 				.sampleNetwork(this.probNet, uncertainParameter, hMin, hMax, numberOfIntervals, iterationVariableName);
 
 		List<Variable> variablesConditioning = new ArrayList<>();
-		Variable conditionedVariable;
-        conditionedVariable = sampledProbNet.getVariable(iterationVariableName);
+        Variable conditionedVariable = sampledProbNet.getVariable(iterationVariableName);
         variablesConditioning.add(conditionedVariable);
         
         if (decisionVariable != null) {
 			variablesConditioning.add(decisionVariable);
 		}
-
-		veEvaluation = new VEEvaluation(sampledProbNet);
+        
+        VEEvaluation veEvaluation = new VEEvaluation(sampledProbNet);
 		veEvaluation.setPreResolutionEvidence(preResolutionEvidence);
 		veEvaluation.setConditioningVariables(variablesConditioning);
 
 		// Collect the conditional potential
-		TablePotential globalUtility = null;
         
-        if (veEvaluation != null) {
-            globalUtility = veEvaluation.getUtility();
-        }
+        TablePotential globalUtility = veEvaluation.getUtility();
         
         if (decisionVariable != null && globalUtility != null) {
             globalUtility = (TablePotential) globalUtility.reorder(variablesConditioning);

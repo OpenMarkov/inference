@@ -56,7 +56,7 @@ public class ChanceVariableElimination {
 					orderedVariables.add(variable);
 				}
 			}
-			if (conditionalProbability.getVariables().size() > 0) {
+            if (!conditionalProbability.getVariables().isEmpty()) {
 				conditionalProbability = (TablePotential) conditionalProbability.reorder(orderedVariables);
 			}
 

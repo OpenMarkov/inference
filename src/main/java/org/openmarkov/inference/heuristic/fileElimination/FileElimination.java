@@ -14,7 +14,6 @@ import org.openmarkov.core.model.network.Variable;
 
 import javax.swing.event.UndoableEditEvent;
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -36,24 +35,24 @@ public class FileElimination extends EliminationHeuristic {
 	// Constructor
 
 	/**
-	 * @param probNet                    <code>ProbNet</code>
-	 * @param setsOfVariablesToEliminate <code>ArrayList</code> of
-	 *                                   <code>Variable</code>
-	 * @param fileName                   = path + file name. <code>String</code>
+     * @param probNet                    {@code ProbNet}
+     * @param setsOfVariablesToEliminate {@code ArrayList} of
+     *                                   {@code Variable}
+     * @param fileName                   = path + file name. {@code String}
 	 */
 	public FileElimination(ProbNet probNet, List<List<Variable>> setsOfVariablesToEliminate, String fileName) {
 		super(probNet, setsOfVariablesToEliminate);
-		fileVariables = setsOfVariablesToEliminate = readEliminationOrder(fileName, setsOfVariablesToEliminate);
+        fileVariables = readEliminationOrder(fileName, setsOfVariablesToEliminate);
 	}
 
 	/**
 	 * Reads from a file a set of variables names
 	 *
-	 * @param fileName            <code>String</code>
-	 * @param setsOfSetsVariables <code>ArrayList</code> of
-	 *                            <code>? extends Variable</code>
-	 * @return An ordered <code>ArrayList</code> of variables taken from
-	 * <code>variables</code> corresponding to the given names
+     * @param fileName            {@code String}
+     * @param setsOfSetsVariables {@code ArrayList} of
+     *                            {@code ? extends Variable}
+     * @return An ordered {@code ArrayList} of variables taken from
+     * {@code variables} corresponding to the given names
 	 */
 	public static List<List<Variable>> readEliminationOrder(String fileName, List<List<Variable>> setsOfSetsVariables) {
 
@@ -63,7 +62,7 @@ public class FileElimination extends EliminationHeuristic {
 		String line;
 		// Reads the file
 		try {
-			BufferedReader in = new BufferedReader(new FileReader(new File(fullFileName)));
+            BufferedReader in = new BufferedReader(new FileReader(fullFileName));
 
 			while ((line = in.readLine()) != null) {
 				names.add(line);
@@ -105,12 +104,12 @@ public class FileElimination extends EliminationHeuristic {
 
 	// Methods
 	@Override
-	/** @return The <code>Variable</code> that the heuristic suggest to
+    /** @return The {@code Variable} that the heuristic suggest to
 	 *   eliminate */ public Variable getVariableToDelete() {
 		Variable variable = null;
 		List<Variable> variables = null;
 		int i = fileVariables.size();
-		while (--i >= 0 && (variables = fileVariables.get(i)).size() == 0)
+        while (--i >= 0 && (variables = fileVariables.get(i)).isEmpty())
 			;
 		if (i >= 0) {
 			variable = variables.get(variables.size() - 1);

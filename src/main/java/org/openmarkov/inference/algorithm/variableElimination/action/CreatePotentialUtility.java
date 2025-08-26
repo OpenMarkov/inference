@@ -31,16 +31,16 @@ public class CreatePotentialUtility {
 	public final static String defaultCEVariableName = "CostEffectiveness";
 
 	/**
-	 * Creates a <code>GeneralizedTablePotential</code> of
-	 * <code>CEPartition</code> using the cost and effectiveness potentials.
+     * Creates a {@code GeneralizedTablePotential} of
+     * {@code CEPartition} using the cost and effectiveness potentials.
 	 *
-	 * @param costPotential          <code>TablePotential</code>.
-	 * @param effectivenessPotential <code>TablePotential</code>.
-	 * @param lambdaMin              used in <code>PartitionLCE</code>.
-	 * @param lambdaMax              used in <code>PartitionLCE</code>.
+     * @param costPotential          {@code TablePotential}.
+     * @param effectivenessPotential {@code TablePotential}.
+     * @param lambdaMin              used in {@code PartitionLCE}.
+     * @param lambdaMax              used in {@code PartitionLCE}.
 	 * @throws CostEffectivenessException CostEffectivenessException
-	 * <code>fsVariables</code> must be equal to <code>effectiveness.getVariables()</code> union
-	 * <code>cost.getVariables()</code>.
+     * {@code fsVariables} must be equal to {@code effectiveness.getVariables()} union
+     * {@code cost.getVariables()}.
 	 */
 	@SuppressWarnings({ "unchecked", "rawtypes" }) public static GTablePotential createCEPotential(
 			TablePotential costPotential, TablePotential effectivenessPotential, double lambdaMin, double lambdaMax)
@@ -59,8 +59,8 @@ public class CreatePotentialUtility {
 		// Get cost and effectiveness potential
 		GTablePotential gPotential = new GTablePotential(new ArrayList<>(ceVariables));
 		gPotential.setCriterion(new Criterion());
-
-		if (ceVariables.size() == 0) {
+        
+        if (ceVariables.isEmpty()) {
 			// Cost and effectiveness potentials are constants, so also the cost-effectiveness potential
 			StrategyTree[] strategyTrees = new StrategyTree[1];
 			CEP partition = new CEP(strategyTrees, costPotential.values, effectivenessPotential.values, null, lambdaMin,

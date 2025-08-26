@@ -10,7 +10,6 @@ package org.openmarkov.inference.algorithm.variableElimination.tasks;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.inference.tasks.OptimalIntervention;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -35,8 +34,8 @@ import java.util.List;
  * @author jperez-martin
  */
 public class VEOptimalIntervention implements OptimalIntervention {
-
-	private VEEvaluation veEvaluation = null;
+    
+    private VEEvaluation veEvaluation;
 	private ProbNet probNet;
 
 	/**
@@ -67,7 +66,7 @@ public class VEOptimalIntervention implements OptimalIntervention {
 		// Create strategy tree if it is empty
 		if ((strategyTrees==null)||(strategyTrees.length==0)) {
 			List<Variable> decisions = BasicOperations.getAnAdmissibleOrderOfDecisions(probNet);
-			if (decisions.size()>0) {
+            if (!decisions.isEmpty()) {
 			Variable lastVar = decisions.get(decisions.size()-1);
 			StrategyTree auxST = new StrategyTree(lastVar,lastVar.getStates());			
 				for (int i=decisions.size()-2;i>=0;i--) {
@@ -82,9 +81,9 @@ public class VEOptimalIntervention implements OptimalIntervention {
 	}
 
 	/**
-	 * @return A new <code>ArrayList</code> of <code>PNConstraint</code>.
+     * @return A new {@code ArrayList} of {@code PNConstraint}.
 	 */
-	public List<PNConstraint> initializeAdditionalConstraints() {
+    public static List<PNConstraint> initializeAdditionalConstraints() {
 		List<PNConstraint> constraints = new ArrayList<>();
 		constraints.add(new NoMixedParents());
 		//constraints.add(new NoSuperValueNode());
@@ -92,7 +91,7 @@ public class VEOptimalIntervention implements OptimalIntervention {
 	}
 
 	/**
-	 * @return An <code>ArrayList</code> of <code>NetworkType</code> where the
+     * @return An {@code ArrayList} of {@code NetworkType} where the
 	 * algorithm can be applied: Bayesian networks and influence
 	 * diagrams.
 	 */

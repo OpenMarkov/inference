@@ -35,8 +35,7 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
 		List<Variable> alwaysObservedVariables = getAlwaysObservedVariables(dan, conditioningVariablesList, evidenceCase);
 
 		List<Variable> asymmetricObservedVariables = DANOperations.getAsymmetricObservableVariables(dan);
-		List<Variable> symmetricObservedVariables = new ArrayList<>();
-		symmetricObservedVariables.addAll(alwaysObservedVariables);
+        List<Variable> symmetricObservedVariables = new ArrayList<>(alwaysObservedVariables);
 		symmetricObservedVariables.removeAll(asymmetricObservedVariables);
 		List<Variable> newConditioningVariablesList = DANOperations
 				.join(conditioningVariablesList, symmetricObservedVariables);
@@ -91,7 +90,7 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
 	}
 
 	public static boolean isEmpty(List<Variable> list) {
-		return ((list == null) || (list.size() == 0));
+        return ((list == null) || (list.isEmpty()));
 	}
 
 	/**

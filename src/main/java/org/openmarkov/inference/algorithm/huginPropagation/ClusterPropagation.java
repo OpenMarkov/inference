@@ -31,7 +31,7 @@ import java.util.List;
 
 /**
  * This abstract class defines the basic operations to create a
- * <code>ClusterForest</code> given a <code>ProbNet</code> and to obtain the
+ * {@code ClusterForest} given a {@code ProbNet} and to obtain the
  * individual and join probabilities of a set of variables.
  *
  * @author marias
@@ -57,7 +57,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     private EvidenceCase postResolutionEvidence = new EvidenceCase();
     
     /**
-     * @param probNet <code>ProbNet</code>.
+     * @param probNet {@code ProbNet}.
      * @throws NotEvaluableNetworkException notEvaluableNetworkException
      */
     public ClusterPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
@@ -79,13 +79,12 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      */
     public static ProbNet projectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence)
             throws NonProjectablePotentialException {
-        ProbNet markovNetworkInference = null;
         List<TablePotential> returnedProjectedPotentials = network.tableProjectPotentials(evidence);
         List<TablePotential> projectedPotentials = new ArrayList<>();
         
         for (TablePotential potential : returnedProjectedPotentials) {
             
-            if (potential.getVariables().size() != 0) {
+            if (!potential.getVariables().isEmpty()) {
                 projectedPotentials.add(potential);
             } else if (potential.isAdditive()) {
                 // It is a utility potential
@@ -101,7 +100,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
             
         }
         
-        markovNetworkInference = network.buildMarkovDecisionNetwork(projectedPotentials);
+        ProbNet markovNetworkInference = network.buildMarkovDecisionNetwork(projectedPotentials);
         
         return markovNetworkInference;
     }
@@ -128,8 +127,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * Creates a ClusterForest given a MarkovNetwork and a query (a set of
      * variables of interest).
      *
-     * @param markovNet <code>ProbNet</code>.
-     * @param heuristic <code>EliminationHeuristic</code>.
+     * @param markovNet {@code ProbNet}.
+     * @param heuristic {@code EliminationHeuristic}.
      * @throws DoEditException DoEditException
      */
     protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
@@ -138,20 +137,20 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
             DoEditException;
     
     /**
-     * Creates a <code>ClusterForest</code> given a <code>MarkovNet</code>.
+     * Creates a {@code ClusterForest} given a {@code MarkovNet}.
      *
-     * @param markovNet <code>ProbNet</code>.
-     * @param heuristic <code>EliminationHeuristic</code>.
+     * @param markovNet {@code ProbNet}.
+     * @param heuristic {@code EliminationHeuristic}.
      * @throws DoEditException DoEditException
      */
     protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic)
             throws DoEditException;
     
-    public boolean isEvaluable(ProbNet probNet) {
+    public static boolean isEvaluable(ProbNet probNet) {
         return probNet.getNetworkType().equals(BayesianNetworkType.getUniqueInstance());
     }
     
-    public TablePotential getGlobalUtility() {
+    public static TablePotential getGlobalUtility() {
         // TODO Auto-generated method stub
         return null;
     }
@@ -161,11 +160,11 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     /**
-     * Creates a <code>ClusterForest</code>, introduce the evidence and for each
+     * Creates a {@code ClusterForest}, introduce the evidence and for each
      * root cluster collects the evidence and distribute the evidence.
      *
      * @param variablesOfInterest variablesOfInterest
-     * @return A <code>HashMap</code> with a potential for each variable
+     * @return A {@code HashMap} with a potential for each variable
      * identified by the variable name
      */
     public HashMap<Variable, TablePotential> getPosteriorValues(List<Variable> variablesOfInterest)
@@ -206,13 +205,13 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     
     /**
      * /**
-     * Creates the <code>clusterForest</code>, introduces evidence and calls
-     * <code>collectEvidence</code> in all the root clusters
+     * Creates the {@code clusterForest}, introduces evidence and calls
+     * {@code collectEvidence} in all the root clusters
      *
-     * @param variables <code>ArrayList</code> of <code>Variable</code>
+     * @param variables {@code ArrayList} of {@code Variable}
      * @return One marginalized potential with the
-     * <code>variablesOfInterest</code> join probability table.
-     * <code>Potential</code>
+     * {@code variablesOfInterest} join probability table.
+     * {@code Potential}
      */
     public TablePotential getJointProbability(List<Variable> variables) {
         if (!netCompiled) {
@@ -235,13 +234,13 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     /**
-     * Looks for the cluster that contains all the <code>queryVariables</code>
+     * Looks for the cluster that contains all the {@code queryVariables}
      *
-     * @param clusterForest  <code>ClusterForest</code>
-     * @param queryVariables <code>ArrayList</code> of <code>Variable</code>
-     * @return A <code>ClusterOfVariables</code>
+     * @param clusterForest  {@code ClusterForest}
+     * @param queryVariables {@code ArrayList} of {@code Variable}
+     * @return A {@code ClusterOfVariables}
      */
-    protected ClusterOfVariables getQueryCluster(ClusterForest clusterForest, List<Variable> queryVariables) {
+    protected static ClusterOfVariables getQueryCluster(ClusterForest clusterForest, List<Variable> queryVariables) {
         // Brute force algorithm
         int numQueryVariables = queryVariables.size();
         for (ClusterOfVariables cluster : clusterForest.getNodes()) {
@@ -281,11 +280,11 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     /**
-     * For each <code>Finding</code> in the <code>EvidenceCase</code> gets the
-     * <code>Potential</code> associated to the probability and insert this in
-     * the <code>ClusterOfVariables</code> associated to the finding variable
+     * For each {@code Finding} in the {@code EvidenceCase} gets the
+     * {@code Potential} associated to the probability and insert this in
+     * the {@code ClusterOfVariables} associated to the finding variable
      *
-     * @param evidenceCase <code>EvidenceCase</code>.
+     * @param evidenceCase {@code EvidenceCase}.
      */
     private void introduceEvidence(EvidenceCase evidenceCase) {
         // gets the evidence in an ArrayList<Potential>
@@ -293,7 +292,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         if (evidenceCase != null) {
             findings = evidenceCase.getFindings();
         }
-        if ((findings != null) && (findings.size() > 0)) {
+        if ((findings != null) && (!findings.isEmpty())) {
             ArrayList<TablePotential> evidencePotentials = new ArrayList<TablePotential>();
             for (Finding finding : findings) {
                 // Role = JOIN_PROBABILITY only for Bayesian Networks
@@ -311,22 +310,22 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     /**
-     * @return storageLevel <code>StorageLevel</code>.
+     * @return storageLevel {@code StorageLevel}.
      */
     public StorageLevel getStorageLevel() {
         return storageLevel;
     }
     
     /**
-     * @param storageLevel <code>StorageLevel</code>.
+     * @param storageLevel {@code StorageLevel}.
      */
     public void setStorageLevel(StorageLevel storageLevel) {
         this.storageLevel = storageLevel;
     }
     
     /**
-     * Creates a <code>ClusterForest</code> given the potentials stored in the
-     * <code>probNet</code>
+     * Creates a {@code ClusterForest} given the potentials stored in the
+     * {@code probNet}
      */
     public void compilePriorPotentials() {
         try {
@@ -346,22 +345,20 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     /**
-     * Creates an heuristic associated to <code>network</code>
+     * Creates an heuristic associated to {@code network}
      *
-     * @param markovNetwork <code>MarkovDecisionNetwork</code>
-     * @return <code>EliminationHeuristic</code>
+     * @param markovNetwork {@code MarkovDecisionNetwork}
+     * @return {@code EliminationHeuristic}
      */
-    private EliminationHeuristic heuristicFactory(ProbNet markovNetwork) {
-        List<List<Variable>> variables;
-        variables = new ArrayList<>();
+    private static EliminationHeuristic heuristicFactory(ProbNet markovNetwork) {
+        List<List<Variable>> variables = new ArrayList<>();
         variables.add(markovNetwork.getChanceAndDecisionVariables());
-        EliminationHeuristic heuristic = null;
-        heuristic = new MinimalFillIn(markovNetwork, variables);
+        EliminationHeuristic heuristic = new MinimalFillIn(markovNetwork, variables);
         return heuristic;
     }
     
     public String toString() {
-        StringBuffer buffer = new StringBuffer(this.getClass().getSimpleName() + "\n");
+        StringBuilder buffer = new StringBuilder(this.getClass().getSimpleName() + "\n");
         buffer.append("Storage level: " + storageLevel + "\n");
         /*
          * if (heuristic != null) { buffer.append("Elimination heuristic: " +
@@ -376,12 +373,12 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         return buffer.toString();
     }
     
-    public Potential getOptimizedPolicy(Variable decisionVariable) {
+    public static Potential getOptimizedPolicy(Variable decisionVariable) {
         // TODO Auto-generated method stub
         return null;
     }
     
-    public Potential getExpectedUtilities(Variable decisionVariable) {
+    public static Potential getExpectedUtilities(Variable decisionVariable) {
         // TODO Auto-generated method stub
         return null;
     }

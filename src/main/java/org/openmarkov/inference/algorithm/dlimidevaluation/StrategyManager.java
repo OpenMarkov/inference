@@ -23,41 +23,42 @@ import java.util.List;
 
 /**
  * This class acts as a manager to generate the possible startegies given a net and a horizon
+ *
  * @author IagoParis - 28/11/2018
  **/
 public class StrategyManager {
-
+    
     private List<List<Node>> orderedNodesBySlice;
-
+    
     // The next three lists has the same length.
     private List<Node> decisionNodes; // This holds the node
     private int[] nStates;            // This its number of states
     private int[] nParentConfigs;    // This its number of parent configurations
-
+    
     private int horizon; // The further slice index
-
+    
     /**
      * This variable holds the current strategy of the strategy manager.
-     *
+     * <p>
      * The strategy is coded as this integer vector of options chosen where each element refers to a parent
      * configuration of a decision of a slice. The decisions are concatenated so after every parent configuration
      * of the first decision comes the parent configurations of the second one, and so on.
      **/
     private int[] options;
     private int[] maximumOptions;     // Maximum option for each element
-
+    
     private Logger logger;
-
-
+    
+    
     /** Constructs the startegy manager and initializes a random strategy **/
     public StrategyManager(ProbNet probNet, int horizon) {
-
+        
         this.logger = LogManager.getLogger(StrategyManager.class.getName());
-
-
+        
+        
         this.horizon = horizon;
         orderedNodesBySlice = orderNodesBySlice(probNet);
-
+        
         // Separate the decision nodes
         decisionNodes = new ArrayList<>();
         for (List<Node> slice : orderedNodesBySlice) {
@@ -67,12 +68,12 @@ public class StrategyManager {
                 }
             }
         }
-
+        
         // As parallel arrays, get the number of parent configs and number of states for each decision node
         nStates = new int[decisionNodes.size()];
         nParentConfigs = new int[decisionNodes.size()];
         for (int d = 0; d < decisionNodes.size(); d++) {
-
+            
             int nParentConfigs = 1;
             for (Node parent : decisionNodes.get(d).getParents()) {
                 nParentConfigs *= parent.getVariable().getNumStates();
@@ -80,17 +81,17 @@ public class StrategyManager {
             this.nParentConfigs[d] = nParentConfigs;
             nStates[d] = decisionNodes.get(d).getVariable().getNumStates();
         }
-
+        
         // Compute the size of the strategy: one element for each decision parent configuration
         int valuesSize = 0;
         for (int d = 0; d < decisionNodes.size(); d++) {
             valuesSize += nParentConfigs[d];
         }
-
+        
         // Initialize a random strategy and the maximum options for each element in the strategy
         this.options = new int[valuesSize];
         maximumOptions = new int[valuesSize];
-
+        
         int v = 0;
         for (int d = 0; d < decisionNodes.size(); d++) {
             for (int parentConfig = 0; parentConfig < nParentConfigs[d]; parentConfig++) {
@@ -99,18 +100,18 @@ public class StrategyManager {
                 v++;
             }
         }
-
+        
     }
-
+    
     /*"********************
      * Constructor helper *
      **********************/
-
+    
     // Orders nodes by slice using that the name of a node is nodeName[nSlice]. This is a fragile (not-robust) approach
     // and better alternatives may exist in other places of OpenMarkov.
     private List<List<Node>> orderNodesBySlice(ProbNet probNet) {
         orderedNodesBySlice = new ArrayList<>();
-
+        
         // Get a blueprint of the nodes of each slice for a correct ordering (higher slices doesn't get ordered
         // so well. This only works for first-order temporal nets.
         ArrayList<Node> sliceNodes = new ArrayList<>();
@@ -126,71 +127,75 @@ public class StrategyManager {
             for (Node reference : orderedNodesBySlice.get(0)) {
                 // Use of the blueprint here
                 String name = reference.getName().replaceFirst(" \\[\\d+]",
-                        " [" + slice + "]");
+                                                               " [" + slice + "]");
                 sliceNodes.add(probNet.getNode(name));
             }
             orderedNodesBySlice.add(sliceNodes);
         }
         return orderedNodesBySlice;
     }
-
+    
     /*"*****************
      * Strategy output *
      *******************/
-
+    
     /**
      * Returns a strategy in a format that OpenMarkov can show and understand
+     *
      * @return a strategy as a list of decisionPotentials
      */
     public List<Potential> getPotentialForm() {
         List<Potential> strategy = new ArrayList<>();
-
+        
         for (int d = 0; d < decisionNodes.size(); d++) {
-
+            
             int nCells = nParentConfigs[d] * nStates[d];
             double[] tablePotentialValues = new double[nCells];
             for (int parentConfig = 0; parentConfig < nParentConfigs[d]; parentConfig++) {
                 tablePotentialValues[(nStates[d] * parentConfig) + /* Which column */
-                        + (options[d* nParentConfigs[d] + parentConfig]) /* Which row */] = 1;
+                        +(options[d * nParentConfigs[d] + parentConfig]) /* Which row */] = 1;
             }
-
+            
             // Create a potential that says: "I took those random options"
             List<Variable> oldVariables = new ArrayList<>();
             oldVariables.add(decisionNodes.get(d).getVariable());
             for (Node parent : decisionNodes.get(d).getParents()) {
                 oldVariables.add(parent.getVariable());
             }
-
+            
             Potential decisionPotential = new TablePotential(oldVariables, PotentialRole.POLICY, tablePotentialValues);
             strategy.add(decisionPotential);
         }
-
+        
         return strategy;
     }
-
-
+    
+    
     /**
      * Returns a strategy is a easy to use format. It the equivalent of a evolutionary computation genotype
+     *
      * @return a strategy as a vector of options chosen for each parent configuration of decisions in a slice.
      * See {@link #options}.
      */
     public int[] getCompressedForm() {
         return options;
     }
-
-
+    
+    
     /*"********************
      * Brute force method *
      **********************/
-
+    
     /**
      * Evaluates all the strategies of a expanded temporal net. The best strategy is saved in compressed form
      * and returned in potential form.
+     *
      * @param limit A computational limit. No more strategies than the limit will be evaluated.
+     *
      * @return The strategy in its potential form
      */
     public List<Potential> bruteForce(int limit) {
-
+        
         logger.info("");
         logger.info("[Beginning brute force]");
         long startTime = System.currentTimeMillis();
@@ -198,11 +203,11 @@ public class StrategyManager {
         double bestUtility = this.evaluate();
         int nStrategies = 1;
         List<Potential> bestStrategy = null;
-
+        
         double utility;
         int[] bestOptions = this.options;
         try { // An IndexOutOfBoundsException will break this loop
-
+            
             for (int i = 0; i < limit + 1; i++) { // This limits the evaluation to maximumEvaluated strategies
                 this.next();
                 utility = this.evaluate();
@@ -213,7 +218,7 @@ public class StrategyManager {
                     logger.info("A new best utility was found: " + bestUtility);
                 }
                 nStrategies++;
-
+                
                 if (nStrategies % (limit / 20) == 0) {
                     logger.info((nStrategies) + " strategies evaluated");
                 }
@@ -221,7 +226,7 @@ public class StrategyManager {
         } catch (IndexOutOfBoundsException e) {
             // End of while. Last strategy reached.
         }
-
+        
         long timeElapsed = System.currentTimeMillis() - startTime;
         logger.info("Best utility of the " + nStrategies + " strategies evaluated: " + bestUtility);
         for (Potential policy : bestStrategy) {
@@ -231,7 +236,7 @@ public class StrategyManager {
         options = bestOptions; // Reset de best options found to the strategy manager
         return bestStrategy;
     }
-
+    
     /**
      * Set the current strategy of the manager as the one with the first option (index 0)
      * for every parent configuration of every decision.
@@ -239,7 +244,7 @@ public class StrategyManager {
     private void createBaseStrategy() {
         Arrays.fill(this.options, 0);
     }
-
+    
     /*
      * Converts this strategy into the next (changing from the first to the last). You can use this to run through
      * every possible strategy. When trying to go beyond the last one (maximum option index for every decision)
@@ -248,7 +253,7 @@ public class StrategyManager {
     private void next() throws IndexOutOfBoundsException {
         tick(0);
     }
-
+    
     /* Is like a clock tick. Changes a set of options to the next so that:
      * "01110" turns to "11110"
      * If then 1 were the maximum option of the first parent configuration of the first decision, the tick will
@@ -256,29 +261,29 @@ public class StrategyManager {
      * "11110" turns to "02110"
      */
     private void tick(int decision) throws IndexOutOfBoundsException {
-
-            options[decision]++;
+        options[decision]++;
         // Test if option is out of bounds
         if (options[decision] == maximumOptions[decision]) {
             options[decision] = 0;
             tick(decision + 1);
         }
-
     }
-
+    
     /*"*************
      * Random walk *
      ***************/
-
+    
     /**
      * Evaluates strategiesEvaluated random strategies of a expanded temporal net. The best strategy is saved in compressed form
      * and returned in potential form. Note that it will repeat evaluations if the total number of strategies is lower
      * than {@code strategiesEvaluated}
+     *
      * @param strategiesEvaluated The number of strategies it evaluates.
+     *
      * @return The strategy in its potential form
      */
     public List<Potential> randomWalk(int strategiesEvaluated) {
-
+        
         // Evaluate strategiesEvaluated random strategies ()
         logger.info("");
         logger.info("[Random walk]");
@@ -286,7 +291,7 @@ public class StrategyManager {
         double bestUtility = Double.NEGATIVE_INFINITY;
         int nStrategies = 0;
         List<Potential> bestStrategy = null;
-
+        
         double utility;
         int[] bestOptions = this.options;
         for (int i = 0; i < strategiesEvaluated; i++) {
@@ -303,7 +308,7 @@ public class StrategyManager {
                 logger.info((nStrategies) + " strategies evaluated");
             }
         }
-
+        
         long timeElapsed = System.currentTimeMillis() - startTime;
         logger.info("Best utility of the " + nStrategies + " strategies evaluated: " + bestUtility);
         for (Potential policy : bestStrategy) {
@@ -312,9 +317,9 @@ public class StrategyManager {
         logger.info("Time elapsed: " + timeElapsed + " ms");
         options = bestOptions; // Reset de best options found to the strategy manager
         return bestStrategy;
-
+        
     }
-
+    
     /**
      * Sets the current strategy of the strategy manager to a new random strategy
      **/
@@ -327,25 +332,27 @@ public class StrategyManager {
             }
         }
     }
-
+    
     //------------------------------ End evaluation methods -----------------------------------
-
+    
     /* Evaluation */
+    
     /**
      * Evaluates the current strategy of the strategy manager, using backwards evaluation [Dlimid paper]
+     *
      * @return the utility for said strategy
      */
     public double evaluate() {
-
+        
         TablePotential result = null;
-
+        
         for (int slice = horizon - 1; slice >= 0; slice--) {
-
+            
             List<Variable> variablesToRemove = new ArrayList<>(); // Variables of the current slice
             List<TablePotential> slicePotentials = new ArrayList<>();
             try {
                 for (Node sliceNode : orderedNodesBySlice.get(slice)) {
-
+                    
                     // Add its potential
                     if (sliceNode.getNodeType() == NodeType.CHANCE) {
                         variablesToRemove.add(sliceNode.getVariable());
@@ -361,17 +368,17 @@ public class StrategyManager {
                             slicePotential = sliceNode.getPotentials().get(0).getCPT();
                         } else {
                             slicePotential = DiscretePotentialOperations.sum(sliceNode.getPotentials().get(0).getCPT(),
-                                    result);
+                                                                             result);
                         }
                         slicePotentials.add(slicePotential);
-
+                        
                     }
                 }
-
+                
             } catch (NonProjectablePotentialException e) {
                 logger.error("The potential can't be converted to table", e);
             }
-
+            
             // Fill variablesToKeep for marginalization
             List<Variable> variablesToKeep = AuxiliaryOperations.getUnionVariables(slicePotentials);
             for (Variable variable : AuxiliaryOperations.getUnionVariables(slicePotentials)) {
@@ -379,21 +386,20 @@ public class StrategyManager {
                     variablesToKeep.remove(variable);
                 }
             }
-
+            
             // Multiply the potentials and marginalize the variables of this slice
             result = DiscretePotentialOperations.multiplyAndMarginalize(slicePotentials, variablesToKeep,
-                    variablesToRemove);
+                                                                        variablesToRemove);
             result.setPotentialRole(PotentialRole.JOINT_PROBABILITY);
-
+            
         }
         return result.getValues()[0];
-
+        
     }
-
-
-
+    
+    
     public List<List<Node>> getOrderedNodesBySlice() {
         return orderedNodesBySlice;
     }
-
+    
 }

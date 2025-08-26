@@ -3,7 +3,6 @@ package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs;
 import java.util.List;
 
 import org.openmarkov.core.dt.DecisionTreeNode;
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.tasks.GenerateDecisionTree;
@@ -50,9 +49,10 @@ public class DecompositionGenerateDecisionTree implements GenerateDecisionTree {
 	public DecompositionGenerateDecisionTree(ProbNet probNet, int depth)  {
 		 this.probNet = probNet.copy();
 		 this.depth = depth;
-		 
-		this.isUnicriterion = probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType()
-					.equals(MulticriteriaOptions.Type.UNICRITERION);
+        
+        this.isUnicriterion = probNet.getInferenceOptions()
+                                     .getMultiCriteriaOptions()
+                                     .getMulticriteriaType() == MulticriteriaOptions.Type.UNICRITERION;
 	}
 
 	

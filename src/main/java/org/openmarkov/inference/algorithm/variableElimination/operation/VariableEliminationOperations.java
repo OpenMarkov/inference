@@ -8,7 +8,6 @@
 package org.openmarkov.inference.algorithm.variableElimination.operation;
 
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
 import java.util.ArrayList;
@@ -27,8 +26,7 @@ public class VariableEliminationOperations {
 	public static List<TablePotential> orderPotentialsByPartialOrder(List<TablePotential> utilityPotentialsVariable,
 			List<Variable> decisionsUntilEnd) {
 		List<TablePotential> orderedPotentials = new ArrayList<>();
-		Set<TablePotential> setOfInputPotentials = new HashSet<>();
-        setOfInputPotentials.addAll(utilityPotentialsVariable);
+        Set<TablePotential> setOfInputPotentials = new HashSet<>(utilityPotentialsVariable);
 		Set<TablePotential> potentialsWithoutIntervention = new HashSet<>();
 		//Remove from inputPotentials the potentials without Interventions
 		for (TablePotential inputPotential : setOfInputPotentials) {
@@ -39,9 +37,8 @@ public class VariableEliminationOperations {
 
 		if (decisionsUntilEnd != null) {
 			for (Variable decision : decisionsUntilEnd) {
-				Set<TablePotential> potentialsWithDecisionInIntervention;
-				potentialsWithDecisionInIntervention = VariableEliminationOperations.
-						getPotentialsWithDecisionInIntervention(decision, setOfInputPotentials);
+                Set<TablePotential> potentialsWithDecisionInIntervention = VariableEliminationOperations.
+                        getPotentialsWithDecisionInIntervention(decision, setOfInputPotentials);
 				setOfInputPotentials.removeAll(potentialsWithDecisionInIntervention);
 				orderedPotentials.addAll(potentialsWithDecisionInIntervention);
 			}

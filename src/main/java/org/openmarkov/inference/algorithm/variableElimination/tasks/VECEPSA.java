@@ -56,14 +56,13 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
             int numThreads = Runtime.getRuntime().availableProcessors();
             boolean success = false;
             while (!success && numThreads > 0) {
-                ExecutorService executor = Executors.newFixedThreadPool(numThreads);
-                List<Future<GTablePotential>> list = new ArrayList<>();
-                for (int i = 0; i < numSimulations; ++i) {
-                    Simulation simulation = new Simulation(probNet);
-                    list.add(executor.submit(simulation));
-                }
-                int simulationIndex = 0;
-                try {
+                try (ExecutorService executor = Executors.newFixedThreadPool(numThreads)) {
+                    List<Future<GTablePotential>> list = new ArrayList<>();
+                    for (int i = 0; i < numSimulations; ++i) {
+                        Simulation simulation = new Simulation(probNet);
+                        list.add(executor.submit(simulation));
+                    }
+                    int simulationIndex = 0;
                     for (Future<GTablePotential> result : list) {
                         results.add(result.get());
                         progress = simulationIndex * 100 / numSimulations;
@@ -83,8 +82,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
         } else {
             for (int i = 0; i < numSimulations; ++i) {
                 sampleNetworkPotentials(probNet);
-                CEAnalysis veEvaluation;
-                veEvaluation = new VECEAnalysis(probNet);
+                CEAnalysis veEvaluation = new VECEAnalysis(probNet);
                 veEvaluation.setPreResolutionEvidence(getPreResolutionEvidence());
                 veEvaluation.setDecisionVariable(this.decisionVariable);
                 results.add(veEvaluation.getUtility());
@@ -103,7 +101,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
         this.numSimulations = numSimulations;
     }
     
-    private void sampleNetworkPotentials(ProbNet probNet) throws NotSupportedOperationException {
+    private static void sampleNetworkPotentials(ProbNet probNet) throws NotSupportedOperationException {
         for (Node node : probNet.getNodes()) {
             List<Potential> sampledPotentials = new ArrayList<>();
             for (Potential potential : node.getPotentials()) {
@@ -138,8 +136,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
         @Override public GTablePotential call() {
             try {
                 sampleNetworkPotentials(probNet);
-                CEAnalysis veEvaluation;
-                veEvaluation = new VECEAnalysis(probNet);
+                CEAnalysis veEvaluation = new VECEAnalysis(probNet);
                 veEvaluation.setPreResolutionEvidence(getPreResolutionEvidence());
                 veEvaluation.setDecisionVariable(decisionVariable);
                 return veEvaluation.getUtility();

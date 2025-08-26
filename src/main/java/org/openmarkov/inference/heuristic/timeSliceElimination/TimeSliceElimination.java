@@ -52,8 +52,8 @@ public class TimeSliceElimination extends EliminationHeuristic {
 
 		currentIndex = numSlices + 1;
 	}
-
-	private int getNumSlices(List<List<Variable>> variables) {
+    
+    private static int getNumSlices(List<List<Variable>> variables) {
 
 		int numSlices = -1;
 		for (List<Variable> variableList : variables) {

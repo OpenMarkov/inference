@@ -10,7 +10,6 @@ package org.openmarkov.inference.algorithm.variableElimination.tasks;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.SensAnTornadoSpider;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
@@ -31,7 +30,7 @@ import java.util.List;
 public class VESensAnTornadoSpider implements SensAnTornadoSpider {
 
 	/**
-	 * Potentials of each <code> UncertainParameter </code> conditioned on a dummy
+     * Potentials of each {@code UncertainParameter } conditioned on a dummy
 	 * variable
 	 */
 	private HashMap<UncertainParameter, TablePotential> uncertainParametersPotentials;
@@ -56,8 +55,7 @@ public class VESensAnTornadoSpider implements SensAnTornadoSpider {
 
 		String iterationVariableName = "***Iteration***";
 		for (UncertainParameter uncertainParameter : uncertainParameters) {
-			VEEvaluation veEvaluation = null;
-			double hMin = axisVariation.getMinValue(uncertainParameter);
+            double hMin = axisVariation.getMinValue(uncertainParameter);
 			double hMax = axisVariation.getMaxValue(uncertainParameter);
 			sampledInterval.put(uncertainParameter, new DomainInterval(hMin,hMax));
 			 
@@ -65,24 +63,20 @@ public class VESensAnTornadoSpider implements SensAnTornadoSpider {
 					numberOfIntervals, iterationVariableName);
 
 			List<Variable> conditioningVariables = new ArrayList<>();
-			Variable conditionedVariable;
-            conditionedVariable = sampledProbNet.getVariable(iterationVariableName);
+            Variable conditionedVariable = sampledProbNet.getVariable(iterationVariableName);
             conditioningVariables.add(conditionedVariable);
             
             if (decisionVariable != null) {
 				conditioningVariables.add(decisionVariable);
 			}
-
-			veEvaluation = new VEEvaluation(sampledProbNet);
+            
+            VEEvaluation veEvaluation = new VEEvaluation(sampledProbNet);
 			veEvaluation.setPreResolutionEvidence(preResolutionEvidence);
 			veEvaluation.setConditioningVariables(conditioningVariables);
 
 			// Collect the conditional potential
-			TablePotential globalUtility = null;
             
-            if (veEvaluation != null) {
-                globalUtility = veEvaluation.getUtility();
-            }
+            TablePotential globalUtility = veEvaluation.getUtility();
             
             if (decisionVariable != null && globalUtility != null) {
                 globalUtility = (TablePotential) globalUtility.reorder(conditioningVariables);

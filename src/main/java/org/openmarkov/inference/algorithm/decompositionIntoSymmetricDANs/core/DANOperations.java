@@ -57,8 +57,7 @@ public class DANOperations {
     public static ProbNet instantiate(ProbNet originalDAN, Variable variable, State state) {
         ProbNet instantiatedNet = originalDAN.copy();
         
-        Node originalNode = null;
-        originalNode = originalDAN.getNode(variable.getName());
+        Node originalNode = originalDAN.getNode(variable.getName());
         
         // If we are instantiating a decision variable we must project potentials for the selected state of the decision
         if (originalNode != null /*&& originalNode.getNodeType().equals(NodeType.DECISION)*/) {
@@ -161,9 +160,8 @@ public class DANOperations {
     
     public static void replaceUtilityPotentialWithZero(ProbNet dan, Node node) {
         dan.removePotentials(node);
-        TablePotential newUtilityPotential;
-        newUtilityPotential = new TablePotential(Arrays.asList(node.getVariable()), PotentialRole.UNSPECIFIED);
-        double values[] = new double[1];
+        TablePotential newUtilityPotential = new TablePotential(Arrays.asList(node.getVariable()), PotentialRole.UNSPECIFIED);
+        double[] values = new double[1];
         values[0] = 0.0;
         newUtilityPotential.setValues(values);
         dan.addPotential(newUtilityPotential);
@@ -179,7 +177,7 @@ public class DANOperations {
             evidence.put(auxState, auxEvi);
         }
         List<Potential> oldPotentials = instantiatedNet.getPotentials(oldVariable);
-        if (oldPotentials != null && oldPotentials.size() > 0) {
+        if (oldPotentials != null && !oldPotentials.isEmpty()) {
             for (Potential auxPotential : instantiatedNet.getPotentials(oldVariable)) {
                 List<Variable> newVars = new ArrayList<>();
                 for (Variable auxVar : auxPotential.getVariables()) {
@@ -190,9 +188,8 @@ public class DANOperations {
                 newPot.setRootVariable(newVariable);
                 List<TreeADDBranch> branches = new ArrayList<>();
                 for (State auxState : newVariable.getStates()) {
-                    Potential auxPotBranch = null;
                     EvidenceCase auxEvidence = evidence.get(auxState);
-                    auxPotBranch = (
+                    Potential auxPotBranch = (
                             auxPotential instanceof TablePotential || auxPotential instanceof ExactDistrPotential
                     ) ? auxPotential.project(auxEvidence) : auxPotential.tableProject(auxEvidence, null).get(0);
                     branches.add(new TreeADDBranch(Arrays.asList(auxState), newVariable, auxPotBranch, newVars));
@@ -343,7 +340,7 @@ public class DANOperations {
         List<Potential> nodePotentials = probNet.getNode(variable).getPotentials();
         Potential nodePotential;
         
-        if (nodePotentials != null && nodePotentials.size() > 0) {
+        if (nodePotentials != null && !nodePotentials.isEmpty()) {
             nodePotential = nodePotentials.get(0);
         } else {
             nodePotential = null;
@@ -361,7 +358,7 @@ public class DANOperations {
                     //We ensure here that the first variable of a utility potential is the variable of the utility node.
                     //This condition is necessary to correctly evaluate the network with VariableEliminationCore
                     List<TablePotential> projectedPotentials = potential.tableProject(decisionEvidence, null);
-                    if (projectedPotentials.size() > 0) {
+                    if (!projectedPotentials.isEmpty()) {
                         TablePotential potentialProjectedFromTreeADD = projectedPotentials.get(0);
                         Potential newPotential;
                         Node newConditionedVariable = probNet
@@ -433,8 +430,7 @@ public class DANOperations {
      * @return Join two list of variables, without duplicates
      */
     public static List<Variable> join(List<Variable> list1, List<Variable> list2) {
-        List<Variable> result;
-        result = new ArrayList<>();
+        List<Variable> result = new ArrayList<>();
         if (!isEmpty(list1)) {
             result.addAll(list1);
         }
@@ -449,7 +445,7 @@ public class DANOperations {
     }
     
     private static boolean isEmpty(List<Variable> list) {
-        return ((list == null) || (list.size() == 0));
+        return ((list == null) || (list.isEmpty()));
     }
     
     /**
@@ -482,8 +478,7 @@ public class DANOperations {
     
     static EvidenceCase extendEvidenceCase(EvidenceCase evidenceCase, Variable x, State state)
             throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
-        EvidenceCase newEvi;
-        newEvi = new EvidenceCase(evidenceCase);
+        EvidenceCase newEvi = new EvidenceCase(evidenceCase);
         newEvi.addFinding(new Finding(x, state));
         return newEvi;
     }
@@ -521,7 +516,7 @@ public class DANOperations {
     public static Variable createDummyVariableOfOrder(List<Node> nodes) {
         Variable dummyVariable = new Variable("OD");
         dummyVariable.setVariableType(VariableType.FINITE_STATES);
-        State statesDummyVariable[] = new State[nodes.size()];
+        State[] statesDummyVariable = new State[nodes.size()];
         for (int i = 0; i < nodes.size(); i++) {
             statesDummyVariable[i] = new State(nodes.get(i).getName());
         }

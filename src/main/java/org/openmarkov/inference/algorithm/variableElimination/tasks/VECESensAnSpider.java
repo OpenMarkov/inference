@@ -10,7 +10,6 @@ package org.openmarkov.inference.algorithm.variableElimination.tasks;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.CEAnalysis;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
@@ -63,10 +62,9 @@ public class VECESensAnSpider extends VariableElimination  {
 			
 			for (int i = 0; i <= (iterations+1); ++i) {
 				ProbNet net = SystematicSampling.networkSample(probnet, uncertainParameter, hMin, hMax,
-					iterations, iterationVariableName, i);	
-				System.out.println(net.getPotentials());				
-				CEAnalysis veEvaluation;
-				veEvaluation = new VECEAnalysis(net);
+					iterations, iterationVariableName, i);
+                System.out.println(net.getPotentials());
+                CEAnalysis veEvaluation = new VECEAnalysis(net);
 				veEvaluation.setPreResolutionEvidence(getPreResolutionEvidence());
 				veEvaluation.setDecisionVariable(this.decisionVariable);
 				if(i<=iterations) {

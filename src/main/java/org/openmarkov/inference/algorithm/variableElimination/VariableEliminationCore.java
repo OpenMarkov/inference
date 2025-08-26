@@ -68,7 +68,7 @@ public class VariableEliminationCore {
     
     /**
      * Whether the utility potentials have been joined into a single CEP potential,
-     * which will be of type <code>GTablePotential</code>. This operation is performed
+     * which will be of type {@code GTablePotential}. This operation is performed
      * in the case of cost-effectiveness analysis, just before eliminating the first decision.
      */
     private boolean thereIsCEPPotential;
@@ -80,9 +80,9 @@ public class VariableEliminationCore {
     /**
      * Initialize data structures and executes the algorithm.
      *
-     * @param markovDecisionNetwork <code>ProbNet</code>
-     * @param heuristic             <code>EliminationHeuristic</code>
-     * @param isUnicriterion        <code>boolean</code>
+     * @param markovDecisionNetwork {@code ProbNet}
+     * @param heuristic             {@code EliminationHeuristic}
+     * @param isUnicriterion        {@code boolean}
      */
     public VariableEliminationCore(ProbNet markovDecisionNetwork, EliminationHeuristic heuristic,
                                    boolean isUnicriterion) {
@@ -99,11 +99,11 @@ public class VariableEliminationCore {
      * Initialize data structures and executes the algorithm.
      * This constructor must be used only in bi-criteria analysis.
      *
-     * @param markovDecisionNetwork <code>ProbNet</code>
-     * @param heuristic             <code>EliminationHeuristic</code>
-     * @param isUnicriterion        <code>boolean</code>
-     * @param lambdaMin             <code>double</code>
-     * @param lambdaMax             <code>double</code>
+     * @param markovDecisionNetwork {@code ProbNet}
+     * @param heuristic             {@code EliminationHeuristic}
+     * @param isUnicriterion        {@code boolean}
+     * @param lambdaMin             {@code double}
+     * @param lambdaMax             {@code double}
      */
     public VariableEliminationCore(ProbNet markovDecisionNetwork, EliminationHeuristic heuristic,
                                    boolean isUnicriterion, double lambdaMin, double lambdaMax) {
@@ -187,9 +187,9 @@ public class VariableEliminationCore {
     
     /**
      * Collects all the utility potentials, removes them from the network, and joins them
-     * into a GTablePotential of <code>CEP</code>s, which is added to the network and returned.
+     * into a GTablePotential of {@code CEP}s, which is added to the network and returned.
      *
-     * @return a <code>GTablePotential</code> of <code>CEP</code>s
+     * @return a {@code GTablePotential} of {@code CEP}s
      */
     @SuppressWarnings("rawtypes")
     public GTablePotential createCEPPotential() {
@@ -199,7 +199,7 @@ public class VariableEliminationCore {
         
         for (Potential potential : markovDecisionNetwork.getAdditivePotentials()) {
             markovDecisionNetwork.removePotential(potential);
-            if (potential.getCriterion().getCECriterion().equals(Criterion.CECriterion.Cost)) {
+            if (potential.getCriterion().getCECriterion() == Criterion.CECriterion.Cost) {
                 costPotentials.add((TablePotential) potential);
             } else {
                 effectivenessPotentials.add((TablePotential) potential);
@@ -225,7 +225,7 @@ public class VariableEliminationCore {
     }
     
     /**
-     * @return <code>Map</code> with key = <code>Variable</code> and value = <code>Potential</code>
+     * @return {@code Map} with key = {@code Variable} and value = {@code Potential}
      */
     public Map<? extends Variable, ? extends Potential> getOptimalPolicies() {
         return optimalPolicies;
@@ -233,7 +233,7 @@ public class VariableEliminationCore {
     
     /**
      * @param decisionVariable
-     * @return The policy of <code>decisionVariable</code>. <code>Potential</code>
+     * @return The policy of {@code decisionVariable}. {@code Potential}
      */
     public Potential getOptimalPolicy(Variable decisionVariable) {
         return optimalPolicies.get(decisionVariable);
@@ -271,7 +271,7 @@ public class VariableEliminationCore {
     
     
     /**
-     * @return <code>TablePotential</code>
+     * @return {@code TablePotential}
      */
     public TablePotential getUtilityOld() {
         List<Potential> utilityPotentials = markovDecisionNetwork.getAdditivePotentials();
@@ -296,7 +296,7 @@ public class VariableEliminationCore {
     }
     
     /**
-     * @return A <code>TablePotential</code> that is the result of the multiplication
+     * @return A {@code TablePotential} that is the result of the multiplication
      * of all the probability potentials.
      */
     public TablePotential getProbability() {
@@ -317,8 +317,8 @@ public class VariableEliminationCore {
     /**
      * Common code of the two constructors.
      *
-     * @param markovDecisionNetwork <code>ProbNet</code>
-     * @param heuristic             <code>EliminationHeuristic</code>
+     * @param markovDecisionNetwork {@code ProbNet}
+     * @param heuristic             {@code EliminationHeuristic}
      * @param isUnicriterion
      */
     private void initialize(ProbNet markovDecisionNetwork, EliminationHeuristic heuristic, boolean isUnicriterion) {

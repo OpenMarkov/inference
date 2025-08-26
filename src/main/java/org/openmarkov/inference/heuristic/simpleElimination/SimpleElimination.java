@@ -16,7 +16,7 @@ import javax.swing.event.UndoableEditEvent;
 import java.util.List;
 
 /**
- * This heuristic chooses a <code>Node</code> to eliminate. The rule is:
+ * This heuristic chooses a {@code Node} to eliminate. The rule is:
  * Choose the node with fewer neighbors.
  *
  * @author manuel
@@ -33,7 +33,7 @@ public class SimpleElimination extends EliminationHeuristic {
 	}
 
 	@Override
-	/** This method returns the <code>Node</code> that fulfils the rule
+    /** This method returns the {@code Node} that fulfils the rule
 	 * defined in the heuristic: It chooses the node with less neighbours
 	 * @see openmarkov.inference.CanoMoralElimination#getNextNodeToDelete()
 	 * @see openmarkov.inference.EliminationHeuristic#getNodeToDelete() */ public Variable getVariableToDelete() {

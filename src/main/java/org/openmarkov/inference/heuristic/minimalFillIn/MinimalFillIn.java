@@ -26,12 +26,12 @@ public class MinimalFillIn extends EliminationHeuristic {
 
 	// Attributes
 	/**
-	 * Stores a copy of the <code>Node</code> <code>Graph</code>
+     * Stores a copy of the {@code Node} {@code Graph}
 	 */
 	private ProbNet probNetCopy;
 
 	/**
-	 * Localize each <code>Node</code> in the <code>Graph</code> given a <code>Variable</code>
+     * Localize each {@code Node} in the {@code Graph} given a {@code Variable}
 	 */
 	private HashMap<Variable, Node> variablesNodes;
 
@@ -56,8 +56,8 @@ public class MinimalFillIn extends EliminationHeuristic {
 	@Override public Variable getVariableToDelete() {
 		Variable variable = null;
 		int variableListIndex = variablesToEliminate.size() - 1;
-
-		while (variableListIndex >= 0 && variablesToEliminate.get(variableListIndex).size() == 0) {
+        
+        while (variableListIndex >= 0 && variablesToEliminate.get(variableListIndex).isEmpty()) {
 			--variableListIndex;
 		}
 		if (variableListIndex >= 0) {
@@ -86,11 +86,11 @@ public class MinimalFillIn extends EliminationHeuristic {
 	}
 
 	/**
-	 * @param node <code>Node</code>
+     * @param node {@code Node}
 	 * @return Fill-in of node = number of links that need to be added to the
 	 * graph due to its elimination.
 	 */
-	private int getFillIn(Node node) {
+    private static int getFillIn(Node node) {
 		List<Node> neighbors = node.getNeighbors();
 		int fillIn = 0;
 		int numNeighbors = neighbors.size();

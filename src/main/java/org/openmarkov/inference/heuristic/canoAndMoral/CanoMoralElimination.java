@@ -32,12 +32,12 @@ public class CanoMoralElimination extends EliminationHeuristic {
 
 	// Attributes
 	/**
-	 * Stores a copy of the <code>Node</code> <code>Graph</code>
+     * Stores a copy of the {@code Node} {@code Graph}
 	 */
 	private ProbNet graph;
 
 	/**
-	 * Localize each <code>Node</code> in the <code>Graph</code> given a <code>Variable</code>
+     * Localize each {@code Node} in the {@code Graph} given a {@code Variable}
 	 */
 	private List<Set<Node>> listOfSetsOfNodes;
 
@@ -69,7 +69,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	}
 
 	@Override
-	/** @return Next <code>Variable</code> to delete. */ public Variable getVariableToDelete() {
+    /** @return Next {@code Variable} to delete. */ public Variable getVariableToDelete() {
 		Set<Node> setOfNodes = getLastNonEmptySetOfNodes();
 		Node toDeleteNode = null;
 		// Heuristic algorithm from Andres Cano and Serafin Moral
@@ -94,8 +94,8 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	 * Calculates the heuristic metric <i>S(i)</i>: size of the clique created
 	 * by deleting the <i>i</i> node
 	 *
-	 * @param toDeleteNode <code>Node</code>
-	 * @return The heuristic metric <i>S(i)</i>. <code>long</code>.
+     * @param toDeleteNode {@code Node}
+     * @return The heuristic metric <i>S(i)</i>. {@code long}.
 	 */
 	private long createdCliqueSize(Node toDeleteNode) {
 		Set<Node> neighbors = new HashSet<Node>(toDeleteNode.getNeighbors());
@@ -106,11 +106,11 @@ public class CanoMoralElimination extends EliminationHeuristic {
 
 	/**
 	 * @param seed     Set of nodes that must be expanded to find the maximum clique
-	 *                 that contains the seed. <code>Set</code> of <code>Node</code>
-	 * @param allNodes Set of nodes among which maximum clique will be searched. <code>Set</code> of <code>Node</code>
-	 * @return Maximum clique that contains <code>seed</code>. <code>Set</code> of <code>Node</code>
+     *                 that contains the seed. {@code Set} of {@code Node}
+     * @param allNodes Set of nodes among which maximum clique will be searched. {@code Set} of {@code Node}
+     * @return Maximum clique that contains {@code seed}. {@code Set} of {@code Node}
 	 */
-	private Set<Node> getMaxClique(Set<Node> seed, Set<Node> allNodes) {
+    private static Set<Node> getMaxClique(Set<Node> seed, Set<Node> allNodes) {
 		// 1. Get seed neighbors 
 		Set<Node> neighbors = new HashSet<Node>();
 		for (Node node : seed) {
@@ -154,10 +154,10 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	}
 
 	/**
-	 * @param clique <code>Collection</code> of <code>Node</code>
-	 * @return clique size = product of the number of states of each variable. <code>long</code>
+     * @param clique {@code Collection} of {@code Node}
+     * @return clique size = product of the number of states of each variable. {@code long}
 	 */
-	public long getCliqueSize(Collection<Node> clique) {
+    public static long getCliqueSize(Collection<Node> clique) {
 		long cliqueSize;
 		if (clique == null) {
 			cliqueSize = 0;
@@ -174,9 +174,9 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	 * Calculates the heuristic metric <i>C(i)</i>: sum of clique sizes in the
 	 * subgraph of <i>X<sub>i</sub></i> and its adjacent nodes.
 	 *
-	 * @param centerNode <code>Node</code>
+     * @param centerNode {@code Node}
 	 */
-	private long sumCliqueSizes(Node centerNode) {
+    private static long sumCliqueSizes(Node centerNode) {
 
 		// 1. Initialize. Create a candidate to clique per each neighbor to the received node
 		List<Node> neighbors = centerNode.getNeighbors();
@@ -192,7 +192,10 @@ public class CanoMoralElimination extends EliminationHeuristic {
 		// Set in which the maximal clique will be searched:
 		Set<Node> allNodes = new HashSet<Node>(neighbors);
 		allNodes.add(centerNode);
-
+        
+        //TODO: The following code sets maximalCliques to a new empty ArrayList, meaning most of the following code
+        // is unreachable.
+        
 		// Set of maximal cliques
 		List<Set<Node>> maximalCliques = new ArrayList<Set<Node>>();
 
@@ -200,8 +203,9 @@ public class CanoMoralElimination extends EliminationHeuristic {
 			Set<Node> maximalClique = getMaxClique(candidateCliques.get(numCandidate), allNodes);
 			// Check if this maximal clique is already included in the maximal cliques collection
 			int numMaximalCliques = maximalCliques.size(), i = 0;
-			for (; i < numMaximalCliques && !maximalCliques.get(i).containsAll(maximalClique); i++)
-				;
+            for (; i < numMaximalCliques && !maximalCliques.get(i).containsAll(maximalClique); i++) {
+            
+            }
 			if (i < numMaximalCliques) {
 				maximalCliques.add(maximalClique);
 			}
@@ -220,8 +224,8 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	}
 
 	/**
-	 * @param event (<code>UndoableEditEvent</code>) that contains the edit
-	 *              with the <code>variableToDelete</code>.
+     * @param event ({@code UndoableEditEvent}) that contains the edit
+     *              with the {@code variableToDelete}.
 	 */
 	@Override public void undoableEditHappened(UndoableEditEvent event) {
 		super.undoableEditHappened(event);
@@ -234,17 +238,15 @@ public class CanoMoralElimination extends EliminationHeuristic {
 
 			graph.removeNode(nodeToDelete); // Eliminate the node and its links
 			for (Set<Node> set : listOfSetsOfNodes) {
-				if (set.contains(nodeToDelete)) {
-					set.remove(nodeToDelete);
-				}
+                set.remove(nodeToDelete);
 			}
 		}
 	}
 
 	/**
-	 * @param nodes <code>ArrayList</code> of <code>Node</code>
+     * @param nodes {@code ArrayList} of {@code Node}
 	 */
-	private void createClique(List<Node> nodes) {
+    private static void createClique(List<Node> nodes) {
 		int numSiblings = nodes.size();
 		for (int i = 0; i < numSiblings - 1; i++) {
 			Node node1 = nodes.get(i);
@@ -263,7 +265,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
 	/**
 	 * It does nothing.
 	 *
-	 * @param event <code>UndoableEditEvent</code>.
+     * @param event {@code UndoableEditEvent}.
 	 */
 	@Override public void undoableEditWillHappen(UndoableEditEvent event) {
 	}

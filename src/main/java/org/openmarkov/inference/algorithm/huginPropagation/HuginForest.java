@@ -46,15 +46,15 @@ public class HuginForest extends ClusterForest {
 	// Attributes
 	/**
 	 * It is a variable that exists during the construction of the
-	 * <code>HuginForest</code>. It is the collection of the cliques waiting to
-	 * be assigned a parent in the <code>HuginForest</code>. Each clique comes
+     * {@code HuginForest}. It is the collection of the cliques waiting to
+     * be assigned a parent in the {@code HuginForest}. Each clique comes
 	 * with its separator to the variables remaining in the MarkovNet. It is
-	 * implemented as a <code>HashMap</code> using the first separator variable
+     * implemented as a {@code HashMap} using the first separator variable
 	 * as a key.
 	 */
 	protected Map<Variable, List<HuginClique>> orphanCliques;
 	/**
-	 * Used to build the <code>ClusterForest</code>.
+     * Used to build the {@code ClusterForest}.
 	 */
 	protected ProbNet markovNet;
 
@@ -62,12 +62,12 @@ public class HuginForest extends ClusterForest {
 	// Constructors
 
 	/**
-	 * Create a <code>HuginForest</code> from a Markov network and an heuristic.
+     * Create a {@code HuginForest} from a Markov network and an heuristic.
 	 * The Markov network received will be destroyed.
 	 *
-	 * @param markovNet  <code>MarkovNet</code>.
-	 * @param heuristic  <code>EliminationHeuristic</code>.
-	 * @param queryNodes <code>ArrayList</code> of <code>Node</code>. <code>queryNodes</code>
+     * @param markovNet  {@code MarkovNet}.
+     * @param heuristic  {@code EliminationHeuristic}.
+     * @param queryNodes {@code ArrayList} of {@code Node}. {@code queryNodes}
 	 *                      must contain at least one element.
 	 * @throws DoEditException DoEditException
 	 */
@@ -93,10 +93,10 @@ public class HuginForest extends ClusterForest {
 	}
 	/**
 	 * Creates a HuginForest for a Markov network
-	 * The <code>MarkovNet</code> received will be destroyed.
+     * The {@code MarkovNet} received will be destroyed.
 	 *
-	 * @param markovNet <code>MarkovNet</code>.
-	 * @param heuristic <code>EliminationHeuristic</code>.
+     * @param markovNet {@code MarkovNet}.
+     * @param heuristic {@code EliminationHeuristic}.
 	 * @throws DoEditException DoEditException
 	 */
 	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic)
@@ -120,7 +120,7 @@ public class HuginForest extends ClusterForest {
 
 	/**
 	 * @return The set of cliques = rootCliques + its children (recursively) +
-	 * orphan cliques (<code>ArrayList</code> of <code>Node</code>s).
+     * orphan cliques ({@code ArrayList} of {@code Node}s).
 	 */
 	@Override public List<ClusterOfVariables> getNodes() {
 		// rootCliques + its children (recursively)
@@ -136,10 +136,10 @@ public class HuginForest extends ClusterForest {
 	}
 
 	/**
-	 * Change the <code>ClusterForest</code> structure to convert the given
-	 * <code>HuginClique</code> in rootCluster
+     * Change the {@code ClusterForest} structure to convert the given
+     * {@code HuginClique} in rootCluster
 	 *
-	 * @param newRoot <code>HuginClique</code>.
+     * @param newRoot {@code HuginClique}.
 	 */
 	public void convertToRoot(ClusterOfVariables newRoot) {
 		Stack<ClusterOfVariables> cliquesStack = new Stack<>();
@@ -168,7 +168,7 @@ public class HuginForest extends ClusterForest {
 	}
 
 	/**
-	 * @param huginClique <code>HuginClique</code>.
+     * @param huginClique {@code HuginClique}.
 	 */
 	private void addOrphanClique(HuginClique huginClique) {
 		// use the first separator variable as a key
@@ -182,21 +182,22 @@ public class HuginForest extends ClusterForest {
 	}
 
 	/**
-	 * @param markovNet  This <code>markovNet</code> will be destroyed.
-	 * @param heuristic  <code>EliminationHeuristic</code>.
-	 * @param queryNodes <code>ArrayList</code> of <code>Node</code>s.
+     * @param markovNet  This {@code markovNet} will be destroyed.
+     * @param heuristic  {@code EliminationHeuristic}.
+     * @param queryNodes {@code ArrayList} of {@code Node}s.
 	 * @throws Exception Exception
 	 */
-	@SuppressWarnings("unused") private ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
-			ArrayList<Node> queryNodes) throws DoEditException.ConstraintViolated {
+    @SuppressWarnings("unused")
+    private static ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
+                                              ArrayList<Node> queryNodes) throws DoEditException.ConstraintViolated {
 		return new HuginForest(markovNet, heuristic, queryNodes);
 	}
 
 	/**
-	 * When adding a clique to the <code>HuginForest</code> looks for the orphan
+     * When adding a clique to the {@code HuginForest} looks for the orphan
 	 * cliques than can be connected as children of that clique
 	 *
-	 * @param clique          A Hugin clique to be added to the <code>HuginForest</code>
+     * @param clique          A Hugin clique to be added to the {@code HuginForest}
 	 * @param cliqueVariables cliqueVariables.
 	 */
 	private void relocateOrphanCliques(HuginClique clique, List<Variable> cliqueVariables) {
@@ -221,7 +222,7 @@ public class HuginForest extends ClusterForest {
 	}
 
 	/**
-	 * <code>variables2Cluster</code> associates a variable with a clique that is
+     * {@code variables2Cluster} associates a variable with a clique that is
 	 * the root clique or that contains that variable in its separator.
 	 *
 	 * @param clique clique
@@ -243,7 +244,7 @@ public class HuginForest extends ClusterForest {
 	}
 
 	/**
-	 * @param variable <code>Variable</code>
+     * @param variable {@code Variable}
 	 */
 	protected void removeMarkovNetNode(Variable variable)
             throws DoEditException.ConstraintViolated {

@@ -10,7 +10,6 @@ package org.openmarkov.inference.algorithm.variableElimination.tasks;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.inference.tasks.SensAnMap;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
@@ -48,8 +47,7 @@ public class VESensAnMap implements SensAnMap {
 
 		String iterationFirstVariableName = "***Iteration***";
 		String iterationSecondVariableName = "***Iteration2***";
-		VEEvaluation veEvaluation = null;
-		double hMin = hAxisVariation.getMinValue(hUncertainParameter);
+        double hMin = hAxisVariation.getMinValue(hUncertainParameter);
 		double hMax = hAxisVariation.getMaxValue(hUncertainParameter);
 		double vMin = vAxisVariation.getMinValue(vUncertainParameter);
 		double vMax = vAxisVariation.getMaxValue(vUncertainParameter);
@@ -65,8 +63,8 @@ public class VESensAnMap implements SensAnMap {
         if (decisionVariable != null) {
 			variablesConditioning.add(decisionVariable);
 		}
-
-		veEvaluation = new VEEvaluation(sampledProbNet);
+        
+        VEEvaluation veEvaluation = new VEEvaluation(sampledProbNet);
 		veEvaluation.setPreResolutionEvidence(preResolutionEvidence);
 		veEvaluation.setConditioningVariables(variablesConditioning);
 
@@ -74,12 +72,8 @@ public class VESensAnMap implements SensAnMap {
 		TablePotential globalUtility = null;
 
 		try {
-			if (veEvaluation != null) {
-				globalUtility = veEvaluation.getUtility();
-
-			}
-
-			if (decisionVariable != null && globalUtility != null) {
+            globalUtility = veEvaluation.getUtility();
+            if (decisionVariable != null && globalUtility != null) {
 				globalUtility = (TablePotential) globalUtility.reorder(variablesConditioning);
 			}
 		} catch (NonProjectablePotentialException e) {

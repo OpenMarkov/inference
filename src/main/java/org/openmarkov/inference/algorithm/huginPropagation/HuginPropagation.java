@@ -13,7 +13,6 @@ import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.annotation.InferenceAnnotation;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
-import org.openmarkov.core.inference.tasks.Propagation;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
@@ -29,8 +28,8 @@ import java.util.List;
 
 /**
  * Create objects for Hugin algorithm inference. This class is nearly empty
- * because the algorithm is implemented in <code>HuginForest</code> construction
- * and in <code>openmarkov.inference.ClusterPropagation</code>.
+ * because the algorithm is implemented in {@code HuginForest} construction
+ * and in {@code openmarkov.inference.ClusterPropagation}.
  *
  * @author marias
  * @author fjdiez
@@ -41,7 +40,7 @@ import java.util.List;
 	// Constructor
 
 	/**
-	 * @param probNet <code>ProbNet</code>
+     * @param probNet {@code ProbNet}
 	 * @throws NotEvaluableNetworkException NotEvaluableNetworkException
 	 */
 	public HuginPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
@@ -73,13 +72,13 @@ import java.util.List;
 	// Methods from clusterPropagation
 	@Override
 	/** Creates a HuginForest for a Markov network having a root clique
-	 *   containing all the<code>queryNodes</code>.
-	 * @param markovNet <code>ProbNet</code> This Markov network will be
+     *   containing all the{@code queryNodes}.
+     * @param markovNet {@code ProbNet} This Markov network will be
 	 *   destroyed.
-	 * @param heuristic <code>EliminationHeuristic</code>
-	 * @param queryNodes <code>ArrayList</code> of <code>Node</code>
-	 * @param pNESupport <code>PNESupport</code>
-	 * @return A <code>HuginForest</code> */ protected ClusterForest createForest(ProbNet markovNet,
+     * @param heuristic {@code EliminationHeuristic}
+     * @param queryNodes {@code ArrayList} of {@code Node}
+     * @param pNESupport {@code PNESupport}
+     * @return A {@code HuginForest} */ protected ClusterForest createForest(ProbNet markovNet,
 			EliminationHeuristic heuristic, List<Node> queryNodes) // [Iago] maybe name queryNodes as variablesOfInterest
             throws DoEditException.ConstraintViolated {
 		return new HuginForest(markovNet, heuristic, queryNodes);
@@ -87,11 +86,11 @@ import java.util.List;
 
 	@Override
 	/** Creates a HuginForest from a MarkovNet having a rootClique containing
-	 * all the<code>queryNodes</code>.
-	 * @return A <code>HuginForest</code>
-	 * @param markovNet <code>ProbNet</code> This Markov network will be
+     * all the{@code queryNodes}.
+     * @return A {@code HuginForest}
+     * @param markovNet {@code ProbNet} This Markov network will be
 	 *   destroyed.
-	 * @param heuristic <code>EliminationHeuristic</code> */ protected ClusterForest createForest(ProbNet markovNet,
+     * @param heuristic {@code EliminationHeuristic} */ protected ClusterForest createForest(ProbNet markovNet,
 			EliminationHeuristic heuristic)
             throws DoEditException.ConstraintViolated {
 		return new HuginForest(markovNet, heuristic);
@@ -100,9 +99,9 @@ import java.util.List;
 	/**
 	 * Creates a HuginForest for a MarkovNet.
 	 *
-	 * @param markovNet <code>ProbNet</code> This Markov network will be
+     * @param markovNet {@code ProbNet} This Markov network will be
 	 *                  destroyed.
-	 * @return A <code>HuginForest</code>
+     * @return A {@code HuginForest}
 	 * @throws DoEditException DoEditException
 	 */
 	protected ClusterForest createForest(ProbNet markovNet)
@@ -111,7 +110,7 @@ import java.util.List;
 	}
 
 	/// No optimal strategy for an algorithm that only works in BayesianNets. There is no specific Exception
-	public StrategyTree getOptimalStrategy() {
+    public static StrategyTree getOptimalStrategy() {
 		// TODO Auto-generated method stub. Delete?
 		// throw new NotImplementedException();
 		return null;

@@ -250,7 +250,7 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
         return FactoryDecisionTree.createInstanceDecisionTreeNode(isCEAnalysis, rootDecision, dan);
     }
     
-    private void setDANNameFromEvidence(ProbNet dan, EvidenceCase evidence) {
+    private static void setDANNameFromEvidence(ProbNet dan, EvidenceCase evidence) {
         if (evidence != null) {
             List<Finding> findings = evidence.getFindings();
             int size = findings.size();
@@ -264,7 +264,7 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
         }
     }
     
-    private String replaceWhiteSpaces(String name) {
+    private static String replaceWhiteSpaces(String name) {
         return name.replaceAll("\\s", "_");
     }
     
@@ -291,8 +291,7 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
      */
     private void childEvaluationDecisionTree(ProbNet dan, EvidenceCase evidenceCase, int maximumTreeDepth,
                                              int childTreeDepth, Variable x, State state) throws NotEvaluableNetworkException {
-        DANDecisionTreeInference auxEval = null;
-        auxEval = constructDecisionTreeInference(dan, evidenceCase, maximumTreeDepth, childTreeDepth);
+        DANDecisionTreeInference auxEval = constructDecisionTreeInference(dan, evidenceCase, maximumTreeDepth, childTreeDepth);
         addChildEvaluationResultsAndUpdateDecisionTree(auxEval, dan, x, state);
     }
     
@@ -330,7 +329,7 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
     }
     
     
-    public StrategyTree getOptimalStrategyTree() {
+    public static StrategyTree getOptimalStrategyTree() {
         return null;
     }
     
