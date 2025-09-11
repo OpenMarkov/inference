@@ -58,6 +58,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     
     /**
      * @param probNet {@code ProbNet}.
+     *
      * @throws NotEvaluableNetworkException notEvaluableNetworkException
      */
     public ClusterPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
@@ -75,6 +76,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     /**
      * @param network  network
      * @param evidence evidence
+     *
      * @return markovNetworkInference
      */
     public static ProbNet projectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence)
@@ -129,6 +131,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      *
      * @param markovNet {@code ProbNet}.
      * @param heuristic {@code EliminationHeuristic}.
+     *
      * @throws DoEditException DoEditException
      */
     protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
@@ -141,6 +144,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      *
      * @param markovNet {@code ProbNet}.
      * @param heuristic {@code EliminationHeuristic}.
+     *
      * @throws DoEditException DoEditException
      */
     protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic)
@@ -155,7 +159,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         return null;
     }
     
-    @Override public HashMap<Variable, TablePotential> getPosteriorValues() throws CannotNormalizeNullVectorException, IncompatibleEvidenceException {
+    @Override
+    public HashMap<Variable, TablePotential> getPosteriorValues() throws CannotNormalizePotentialException, IncompatibleEvidenceException {
         return getPosteriorValues(probNet.getVariables());
     }
     
@@ -164,11 +169,12 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * root cluster collects the evidence and distribute the evidence.
      *
      * @param variablesOfInterest variablesOfInterest
+     *
      * @return A {@code HashMap} with a potential for each variable
      * identified by the variable name
      */
     public HashMap<Variable, TablePotential> getPosteriorValues(List<Variable> variablesOfInterest)
-            throws CannotNormalizeNullVectorException {
+            throws CannotNormalizePotentialException {
         // to be returned
         HashMap<Variable, TablePotential> individualProbabilities = new HashMap<>();
         
@@ -191,8 +197,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         }
         // Normalize potentials in individualProbabilities
         for (Variable variable : variablesNoEvidence) {
-                individualProbabilities
-                        .put(variable, DiscretePotentialOperations.normalize(individualProbabilities.get(variable)));
+            individualProbabilities
+                    .put(variable, DiscretePotentialOperations.normalize(individualProbabilities.get(variable)));
         }
         return EvidencePotentials.addEvidencePotentials(individualProbabilities, variablesOfInterest, evidence);
     }
@@ -209,11 +215,12 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * {@code collectEvidence} in all the root clusters
      *
      * @param variables {@code ArrayList} of {@code Variable}
+     *
      * @return One marginalized potential with the
      * {@code variablesOfInterest} join probability table.
      * {@code Potential}
      */
-    public TablePotential getJointProbability(List<Variable> variables) {
+    public TablePotential getJointProbability(List<Variable> variables) throws CannotNormalizePotentialException {
         if (!netCompiled) {
             compilePriorPotentials();
         }
@@ -225,11 +232,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
                 .marginalize(queryCluster.getPosteriorPotential(storageLevel), variables);
         // TODO Investigate why at this point the potential's role is CONDITIONAL PROBABILITY
         jointProbability.setPotentialRole(PotentialRole.JOINT_PROBABILITY);
-        try {
-            jointProbability = DiscretePotentialOperations.normalize(jointProbability);
-        } catch (CannotNormalizeNullVectorException e) {
-            e.printStackTrace();
-        }
+        jointProbability = DiscretePotentialOperations.normalize(jointProbability);
         return jointProbability;
     }
     
@@ -238,6 +241,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      *
      * @param clusterForest  {@code ClusterForest}
      * @param queryVariables {@code ArrayList} of {@code Variable}
+     *
      * @return A {@code ClusterOfVariables}
      */
     protected static ClusterOfVariables getQueryCluster(ClusterForest clusterForest, List<Variable> queryVariables) {
@@ -339,7 +343,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
                 rootCluster.compilePriorPotentials();
             }
             netCompiled = true;
-        } catch (DoEditException|NonProjectablePotentialException e) {
+        } catch (DoEditException | NonProjectablePotentialException e) {
             e.printStackTrace();
         }
     }
@@ -348,6 +352,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * Creates an heuristic associated to {@code network}
      *
      * @param markovNetwork {@code MarkovDecisionNetwork}
+     *
      * @return {@code EliminationHeuristic}
      */
     private static EliminationHeuristic heuristicFactory(ProbNet markovNetwork) {

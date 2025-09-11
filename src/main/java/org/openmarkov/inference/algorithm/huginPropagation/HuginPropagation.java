@@ -7,7 +7,7 @@
 
 package org.openmarkov.inference.algorithm.huginPropagation;
 
-import org.openmarkov.core.exception.CannotNormalizeNullVectorException;
+import org.openmarkov.core.exception.CannotNormalizePotentialException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -117,7 +117,7 @@ import java.util.List;
 	}
 
 	@Override
-	public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, CannotNormalizeNullVectorException {
+    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, CannotNormalizePotentialException {
 		return super.getPosteriorValues();
 	}
 

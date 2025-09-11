@@ -591,8 +591,7 @@ public class CEPotentialOperation {
             throws CostEffectivenessException.PartitionsAndProbabilitiesHaveDifferentSizes, CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
 		int numPartitions = partitions.size();
 		if (numPartitions != probabilities.length) {
-			throw new CostEffectivenessException.PartitionsAndProbabilitiesHaveDifferentSizes(
-					partitions, probabilities);
+            throw new CostEffectivenessException.PartitionsAndProbabilitiesHaveDifferentSizes(partitions, probabilities);
 		}
 		if (checkZero(probabilities)) {
 			return CEP.getZeroPartition();

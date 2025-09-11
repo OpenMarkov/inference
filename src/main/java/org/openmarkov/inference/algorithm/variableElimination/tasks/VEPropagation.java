@@ -107,7 +107,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
         }
     }
     
-    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizeNullVectorException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
         LogManager.getLogger(getClass()).trace("Resolving VEPropagation");
         posteriorValues = new HashMap<>();
         boolean isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
@@ -168,7 +168,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
     // Methods
     
     private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence, Variable variableOfInterest)
-            throws CannotNormalizeNullVectorException {
+            throws CannotNormalizePotentialException {
         // Build list of variables to eliminate
         List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
         variablesToEliminate.remove(variableOfInterest);
@@ -232,7 +232,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
     }
     
     @Override public HashMap<Variable, TablePotential> getPosteriorValues()
-            throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizeNullVectorException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
         if (posteriorValues == null) {
             resolve();
         }

@@ -710,39 +710,38 @@ public class CEBaseOperations {
             throws CostEffectivenessException.PotentialsMustBeOfSameType {
         boolean same = false;
         if (firstPotential == secondPotential) {
-            same = true;
-        } else {
-            if (firstPotential.getClass() == secondPotential.getClass()) {
-                if (firstPotential.getClass() == DeltaPotential.class) { // Compare two DeltaPotentials
-                    // To avoid castings
-                    DeltaPotential firstDelta = (DeltaPotential) firstPotential;
-                    DeltaPotential secondDelta = (DeltaPotential) secondPotential;
-                    if (firstDelta.getState() == secondDelta.getState() && firstDelta.getNumVariables() == secondDelta
-                            .getNumVariables() && firstDelta.getVariables().containsAll(secondDelta.getVariables())) {
-                        same = true;
-                    }
-                } else if (firstPotential.getClass() == TreeADDPotential.class) { // Compare two TreeADDPotentials
-                    // To avoid castings
-                    TreeADDPotential firstTree = (TreeADDPotential) firstPotential;
-                    TreeADDPotential secondTree = (TreeADDPotential) secondPotential;
-                    if (firstTree.getRootVariable() == secondTree.getRootVariable()) {
-                        List<TreeADDBranch> firstBranches = firstTree.getBranches();
-                        List<TreeADDBranch> secondBranches = secondTree.getBranches();
-                        if (firstBranches.size() == secondBranches.size()) {
-                            List<Variable> firstVariables = firstTree.getVariables();
-                            List<Variable> secondVariables = secondTree.getVariables();
-                            if (firstVariables.size() == secondVariables.size() && firstVariables
-                                    .containsAll(secondVariables)) {
-                                same = sameBranchesCollections(firstBranches, secondBranches);
-                            }
-                        }
-                    }
-                } else { // Add here more potentials and let the exception in the next else.
-                    throw new CostEffectivenessException.PotentialsMustBeOfSameType(firstPotential, secondPotential);
-                }
-            }
+            return true;
         }
-        return same;
+        if (firstPotential.getClass() != secondPotential.getClass()) {
+            throw new CostEffectivenessException.PotentialsMustBeOfSameType(firstPotential, secondPotential);
+        }
+        if (firstPotential.getClass() == DeltaPotential.class) { // Compare two DeltaPotentials
+            // To avoid castings
+            DeltaPotential firstDelta = (DeltaPotential) firstPotential;
+            DeltaPotential secondDelta = (DeltaPotential) secondPotential;
+            return firstDelta.getState() == secondDelta.getState() && firstDelta.getNumVariables() == secondDelta
+                    .getNumVariables() && firstDelta.getVariables().containsAll(secondDelta.getVariables());
+        }
+        if (firstPotential.getClass() == TreeADDPotential.class) { // Compare two TreeADDPotentials
+            // To avoid castings
+            TreeADDPotential firstTree = (TreeADDPotential) firstPotential;
+            TreeADDPotential secondTree = (TreeADDPotential) secondPotential;
+            if (firstTree.getRootVariable() != secondTree.getRootVariable()) {
+                return false;
+            }
+            List<TreeADDBranch> firstBranches = firstTree.getBranches();
+            List<TreeADDBranch> secondBranches = secondTree.getBranches();
+            if (firstBranches.size() != secondBranches.size()) {
+                return false;
+            }
+            List<Variable> firstVariables = firstTree.getVariables();
+            List<Variable> secondVariables = secondTree.getVariables();
+            return firstVariables.size() == secondVariables.size()
+                    && firstVariables.containsAll(secondVariables)
+                    && sameBranchesCollections(firstBranches, secondBranches);
+            
+        }
+        return false;
     }
     
     /**
