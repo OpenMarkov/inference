@@ -100,29 +100,17 @@ public abstract class DANInference {
      */
     protected void eliminateChanceVariable(ProbNet dan, Variable x, TablePotential probabilityPotential,
                                            TablePotential utilityPotential) {
-        ChanceVariableElimination elimination = null;
-        try {
-            elimination = new ChanceVariableElimination(x, Arrays.asList(probabilityPotential),
-                                                        Arrays.asList(utilityPotential));
-        } catch (CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions |
-                 CostEffectivenessException.WrongNumberOfThresholds e) {
-            e.printStackTrace();
-        }
+        ChanceVariableElimination elimination =
+                new ChanceVariableElimination(x, Arrays.asList(probabilityPotential),
+                                              Arrays.asList(utilityPotential));
         setProbability(elimination.getMarginalProbability());
         setUtility(DiscretePotentialOperations.sum(elimination.getUtilityPotentials()));
     }
     
     protected void maximizeAndSetUtility(ProbNet dan, Variable rootDecision, TablePotential probability,
                                          TablePotential conditionedUtilityPotential) {
-        
-        DecisionVariableElimination elimination = null;
-        try {
-            elimination = new DecisionVariableElimination(rootDecision, Arrays.asList(probability),
-                                                          Arrays.asList(conditionedUtilityPotential));
-        } catch (CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions |
-                 CostEffectivenessException.WrongNumberOfThresholds e) {
-            e.printStackTrace();
-        }
+        DecisionVariableElimination elimination = new DecisionVariableElimination(rootDecision, Arrays.asList(probability),
+                                                                                  Arrays.asList(conditionedUtilityPotential));
         
         TablePotential newUtilityPotential = elimination.getUtility();
         if (newUtilityPotential == null) {

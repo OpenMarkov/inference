@@ -7,7 +7,6 @@
 
 package org.openmarkov.inference.algorithm.variableElimination;
 
-import org.openmarkov.core.exception.CostEffectivenessException;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -25,9 +24,8 @@ public class DecisionVariableElimination {
 	TablePotential projectedProbability;
 	TablePotential utility;
 	TablePotential optimalPolicy;
-
-	public DecisionVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials,
-			List<TablePotential> inputUtilityPotentials) throws CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions, CostEffectivenessException.WrongNumberOfThresholds {
+    
+    public DecisionVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials, List<TablePotential> inputUtilityPotentials) {
 		// all the potentials have the same criterion
 		TablePotential totalUtility = DiscretePotentialOperations.sum(inputUtilityPotentials);
         TablePotential jointProbability;

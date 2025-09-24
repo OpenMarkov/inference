@@ -89,8 +89,7 @@ public class VariableEliminationCore {
         initialize(markovDecisionNetwork, heuristic, isUnicriterion);
         try {
             performVariableElimination();
-        } catch (CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions | DoEditException |
-                 CostEffectivenessException.WrongNumberOfThresholds e) {
+        } catch (DoEditException e) {
             throw new UnreacheableException(e);
         }
     }
@@ -113,8 +112,7 @@ public class VariableEliminationCore {
         initialize(markovDecisionNetwork, heuristic, isUnicriterion);
         try {
             performVariableElimination();
-        } catch (CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions | DoEditException |
-                 CostEffectivenessException.WrongNumberOfThresholds e) {
+        } catch (DoEditException e) {
             throw new UnreacheableException(e);
         }
     }
@@ -124,7 +122,7 @@ public class VariableEliminationCore {
     /**
      *
      */
-    private void performVariableElimination() throws CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions, DoEditException, CostEffectivenessException.WrongNumberOfThresholds {
+    private void performVariableElimination() throws DoEditException {
         Variable variableToDelete;
         while ((variableToDelete = heuristic.getVariableToDelete()) != null) {
             eliminateVariable(variableToDelete);
@@ -138,8 +136,7 @@ public class VariableEliminationCore {
      * @throws DoEditException
      */
     @SuppressWarnings("rawtypes") private void eliminateVariable(Variable variableToDelete)
-            throws DoEditException,
-            CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
+            throws DoEditException {
         NodeType nodeType = markovDecisionNetwork.getNode(variableToDelete).getNodeType();
         
         if (!isUnicriterion && nodeType == NodeType.DECISION && !thereIsCEPPotential) {

@@ -43,7 +43,6 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 	}
 
 	private void resolve() throws NonProjectablePotentialException {
-
 		generalPreprocessing();
 		bicriteriaPreprocess();
 		exactAlgorithmsPreprocessing();

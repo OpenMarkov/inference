@@ -8,6 +8,8 @@
 package org.openmarkov.inference.algorithm.variableElimination.operation;
 
 import org.openmarkov.core.exception.CostEffectivenessException;
+import org.openmarkov.core.exception.NotSupportedOperationException;
+import org.openmarkov.core.exception.UnreacheableException;
 import org.openmarkov.core.model.network.CEP;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.Criterion.CECriterion;
@@ -21,10 +23,13 @@ import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.java.cloneUtils.CloneUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * @author Manuel Arias
@@ -52,9 +57,8 @@ public class CEBaseOperations {
      *
      * @return {@code CEPartitionPotential}
      *
-     * @throws CostEffectivenessException CostEffectivenessException
      */
-    public static CEP optimalCEP(Variable decisionVariable, List<CEP> partitions) throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
+    public static CEP optimalCEP(Variable decisionVariable, List<CEP> partitions) {
         CEP result;
         int i;
         for (i = 0; i < partitions.size() && partitions.get(i).isZero(); i++)
@@ -119,8 +123,7 @@ public class CEBaseOperations {
         return result;
     }
     
-    private static CEP removeZeroLengthIntervals(CEP result) throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
-        CEP newResult = result;
+    private static CEP removeZeroLengthIntervals(CEP result) {
         // Get intervals whose length is 0 or close to 0
         
         double[] thresholds = result.getThresholds();
@@ -134,31 +137,36 @@ public class CEBaseOperations {
         int numIntervalsToRemove = countIntervalsToRemove(intervalsToRemove);
         int numNewThresholds = thresholds.length - numIntervalsToRemove;
         int numNewIntervals = numNewThresholds + 1;
-        if (numIntervalsToRemove > 0) { // Create new CEP
-            StrategyTree[] newStrategyTrees = new StrategyTree[numNewIntervals];
-            StrategyTree[] oldStrategyTrees = result.getStrategyTrees();
-            double[] newCosts = new double[numNewIntervals];
-            double[] newEffectivities = new double[numNewIntervals];
-            double[] newThresholds = new double[numNewThresholds];
-            int newInterval = 0;
-            int numOldIntervals = thresholds.length + 1;
-            int actualThreshold = 0;
-            for (int oldInterval = 0; oldInterval < numOldIntervals; oldInterval++) {
-                if (!intervalsToRemove[oldInterval]) {
-                    newCosts[newInterval] = result.getCost(oldInterval);
-                    newEffectivities[newInterval] = result.getEffectiveness(oldInterval);
-                    newStrategyTrees[newInterval] = oldStrategyTrees[oldInterval];
-                    if (numNewThresholds - actualThreshold > 0) {
-                        newThresholds[actualThreshold] = thresholds[oldInterval];
-                        actualThreshold++;
-                    }
-                    newInterval++;
-                }
-            }
-            newResult = new CEP(newStrategyTrees, newCosts, newEffectivities, newThresholds, result.getMinThreshold(),
-                                result.getMaxThreshold());
+        if (numIntervalsToRemove <= 0) {
+            return result;
         }
-        return newResult;
+        
+        // Create new CEP
+        StrategyTree[] newStrategyTrees = new StrategyTree[numNewIntervals];
+        StrategyTree[] oldStrategyTrees = result.getStrategyTrees();
+        double[] newCosts = new double[numNewIntervals];
+        double[] newEffectivities = new double[numNewIntervals];
+        double[] newThresholds = new double[numNewThresholds];
+        int newInterval = 0;
+        int numOldIntervals = thresholds.length + 1;
+        int actualThreshold = 0;
+        for (int oldInterval = 0; oldInterval < numOldIntervals; oldInterval++) {
+            if (!intervalsToRemove[oldInterval]) {
+                newCosts[newInterval] = result.getCost(oldInterval);
+                newEffectivities[newInterval] = result.getEffectiveness(oldInterval);
+                newStrategyTrees[newInterval] = oldStrategyTrees[oldInterval];
+                if (numNewThresholds - actualThreshold > 0) {
+                    newThresholds[actualThreshold] = thresholds[oldInterval];
+                    actualThreshold++;
+                }
+                newInterval++;
+            }
+        }
+        var cepBuilder = new CEP.CEPBuilder();
+        for (int i = 0; i < numNewThresholds; i++) {
+            cepBuilder.addRow(newStrategyTrees[i], newCosts[i], newEffectivities[i], newThresholds[i]);
+        }
+        return cepBuilder.build(newStrategyTrees[numNewThresholds], newCosts[numNewThresholds], newEffectivities[numNewThresholds]);
     }
     
     /**
@@ -169,10 +177,8 @@ public class CEBaseOperations {
      * @param minThreshold      {@code double}
      * @param maxThreshold      {@code double}
      *
-     * @throws CostEffectivenessException
      */
-    private static CEP cutPartition(CEP unCuttedPartition, double minThreshold, double maxThreshold)
-            throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
+    private static CEP cutPartition(CEP unCuttedPartition, double minThreshold, double maxThreshold) {
         // Get the first interval: threshold[firstInterval] > leftLambdaThresholds
         int firstInterval = 0;
         int lastInterval = 0;
@@ -188,35 +194,26 @@ public class CEBaseOperations {
             }
         }
         // Copy costs, effectivities, interventions and thresholds into smaller partition.
-        double[] costs;
-        double[] effectivities;
         int numIntervals = lastInterval - firstInterval + 1;
-        StrategyTree[] strategyTrees;
-        double[] thresholds = new double[numIntervals - 1];
+        int numOfThresholds = numIntervals - 1;
         int numIntervalsUncuttedPartition = unCuttedPartition.getNumIntervals();
-        CEP partition;
-        if (numIntervalsUncuttedPartition > numIntervals) {
-            costs = new double[numIntervals];
-            effectivities = new double[numIntervals];
-            strategyTrees = new StrategyTree[numIntervals];
-            for (int i = 0; i < numIntervals; i++) {
-                costs[i] = unCuttedPartition.getCost(firstInterval + i);
-                effectivities[i] = unCuttedPartition.getEffectiveness(firstInterval + i);
-                strategyTrees[i] = unCuttedPartition.getIntervention(firstInterval + i);
-            }
-            if (numIntervals > 1) {
-                for (int i = 0; i < thresholds.length; i++) {
-                    thresholds[i] = thresholdsUncutted[firstInterval + i];
-                }
-            }
-            partition = new CEP(strategyTrees, costs, effectivities, thresholds, minThreshold, maxThreshold);
-        } else {
-            partition = new CEP(unCuttedPartition.getStrategyTrees(), unCuttedPartition.getCosts(),
-                                unCuttedPartition.getEffectivities(), unCuttedPartition.getThresholds(), minThreshold,
-                                maxThreshold);
+        if (numIntervalsUncuttedPartition <= numIntervals) {
+            return CloneUtils.safeClone(unCuttedPartition);
         }
-        
-        return partition;
+        var cepBuilder = new CEP.CEPBuilder();
+        for (int i = 0; i < numOfThresholds; i++) {
+            cepBuilder.addRow(
+                    unCuttedPartition.getIntervention(firstInterval + i),
+                    unCuttedPartition.getCost(firstInterval + i),
+                    unCuttedPartition.getEffectiveness(firstInterval + i),
+                    thresholdsUncutted[firstInterval + i]
+            );
+        }
+        return cepBuilder.build(
+                unCuttedPartition.getIntervention(firstInterval + numOfThresholds),
+                unCuttedPartition.getCost(firstInterval + numOfThresholds),
+                unCuttedPartition.getEffectiveness(firstInterval + numOfThresholds)
+        );
     }
     
     /**
@@ -227,10 +224,8 @@ public class CEBaseOperations {
      *
      * @return {@code CEPartitionPotential}
      *
-     * @throws CostEffectivenessException
      */
-    private static CEP joinContiguousIntervals(CEP[] partitions, double[] allThresholds)
-            throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
+    private static CEP joinContiguousIntervals(CEP[] partitions, double[] allThresholds) {
         CEP unionPartition = joinPartitions(partitions, allThresholds);
         int numIntervalsUnionPartition = unionPartition.getNumIntervals();
         boolean[] thresholdsToRemove = new boolean[numIntervalsUnionPartition - 1];
@@ -261,28 +256,24 @@ public class CEBaseOperations {
         }
         
         // Create new partition in two steps
-        // 1) Create data
-        int numIntervalsJoinedPartition = numIntervalsUnionPartition - numThresholdsToRemove;
-        double[] costs = new double[numIntervalsJoinedPartition];
-        double[] effectivities = new double[numIntervalsJoinedPartition];
-        StrategyTree[] strategyTrees = new StrategyTree[numIntervalsJoinedPartition];
-        double[] thresholds = new double[numIntervalsJoinedPartition - 1];
+        var builder = new CEP.CEPBuilder();
+        // 1) Take every partition with it's threshold, ignoring CE's with index==thresholdsToRemove and the last
+        // partition.
+        IntStream.range(0, thresholdsToRemove.length)
+                 .filter(i -> !thresholdsToRemove[i])
+                 .forEach(indexToTake -> builder.addRow(
+                         unionPartition.getIntervention(indexToTake),
+                         unionPartition.getCost(indexToTake),
+                         unionPartition.getEffectiveness(indexToTake),
+                         unionPartition.getThreshold(indexToTake)
+                 ));
+        // 2) Take the last partition and build CEP.
+        return builder.build(
+                unionPartition.getIntervention(numIntervalsUnionPartition - 1),
+                unionPartition.getCost(numIntervalsUnionPartition - 1),
+                unionPartition.getEffectiveness(numIntervalsUnionPartition - 1)
+        );
         
-        // 2) Fill data
-        int indexJoinedPartition = 0;
-        for (int i = 0; i < numIntervalsUnionPartition; i++) {
-            costs[indexJoinedPartition] = unionPartition.getCost(i);
-            effectivities[indexJoinedPartition] = unionPartition.getEffectiveness(i);
-            strategyTrees[indexJoinedPartition] = unionPartition.getIntervention(i);
-            if (i < numIntervalsUnionPartition - 1) {
-                if (!thresholdsToRemove[i]) {
-                    thresholds[indexJoinedPartition] = unionPartition.getThreshold(i);
-                    indexJoinedPartition++;
-                }
-            }
-        }
-        
-        return new CEP(strategyTrees, costs, effectivities, thresholds);
     }
     
     /**
@@ -293,44 +284,38 @@ public class CEBaseOperations {
      *
      * @return {@code CEPartitionPotential}
      *
-     * @throws CostEffectivenessException
      */
-    private static CEP joinPartitions(CEP[] partitions, double[] allThresholds) throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
-        int numIntervals = getNumIntervals(partitions, allThresholds);
-        // Get intervals whose length is 0 or close to 0
-        //        double closeToZeroIntervalLength = getCloseToZeroIntervalLength(allThresholds);
-        //        boolean[] thresholdToRemove = getThresholdsToRemove(allThresholds, closeToZeroIntervalLength);
-        //        int numThresholdsToRemove = countThresholdsToRemove(thresholdToRemove);
-        // Create CEP
-        //        numIntervals -= numThresholdsToRemove;
-        double[] costs = new double[numIntervals];
-        double[] effectivities = new double[numIntervals];
-        StrategyTree[] strategyTrees = new StrategyTree[numIntervals];
-        double[] thresholds = new double[numIntervals - 1];
-        CEP partition = new CEP(strategyTrees, costs, effectivities, thresholds);
-        // Fill CEP
-        int partitionInterval = 0;
-        int allPartitionsIndex = 0;
+    public static CEP joinPartitions(CEP[] partitions, double[] allThresholds) {
+        var cepBuilder = new CEP.CEPBuilder();
         for (int partitionIndex = 0; partitionIndex < partitions.length; partitionIndex++) {
-            CEP subPartition = partitions[partitionIndex];
-            int numIntervalsSubPartition = subPartition.getNumIntervals();
-            for (int subIntervalIndex = 0; subIntervalIndex < numIntervalsSubPartition; subIntervalIndex++) {
-                //			    if (allPartitionsIndex == 0 || !thresholdToRemove[allPartitionsIndex-1]) {
-                costs[partitionInterval] = subPartition.getCost(subIntervalIndex);
-                effectivities[partitionInterval] = subPartition.getEffectiveness(subIntervalIndex);
-                strategyTrees[partitionInterval] = subPartition.getIntervention(subIntervalIndex);
-                if (subIntervalIndex < numIntervalsSubPartition - 1) {
-                    thresholds[partitionInterval] = subPartition.getThreshold(subIntervalIndex);
-                }
-                partitionInterval++;
+            var currentPartition = partitions[partitionIndex];
+            // Add intermediary interval
+            for (int rPartitionInterval = 0; rPartitionInterval < currentPartition.getNumIntervals() - 1; rPartitionInterval++) {
+                cepBuilder.addRow(
+                        currentPartition.getIntervention(rPartitionInterval),
+                        currentPartition.getCost(rPartitionInterval),
+                        currentPartition.getEffectiveness(rPartitionInterval),
+                        currentPartition.getThreshold(rPartitionInterval)
+                );
             }
-            //                allPartitionsIndex++;
-            //			}
-            if (partitionIndex < partitions.length - 1) {
-                thresholds[partitionInterval - 1] = allThresholds[partitionIndex];
+            var lastIntervalIndex = currentPartition.getNumIntervals() - 1;
+            // Add last interval of last partition and then return the joint CEP.
+            if (partitionIndex == partitions.length - 1) {
+                return cepBuilder.build(
+                        currentPartition.getIntervention(lastIntervalIndex),
+                        currentPartition.getCost(lastIntervalIndex),
+                        currentPartition.getEffectiveness(lastIntervalIndex)
+                );
             }
+            // Add last interval of this partition, which is not the last partition.
+            cepBuilder.addRow(
+                    currentPartition.getIntervention(lastIntervalIndex),
+                    currentPartition.getCost(lastIntervalIndex),
+                    currentPartition.getEffectiveness(lastIntervalIndex),
+                    allThresholds[partitionIndex]
+            );
         }
-        return partition;
+        throw new UnreacheableException(new NotSupportedOperationException("Cannot join partitions with 0 partitions."));
     }
     
     private static int countIntervalsToRemove(boolean[] intervalsToRemove) {
@@ -378,22 +363,6 @@ public class CEBaseOperations {
     }
     
     /**
-     * Given a set of contiguous partitions, calculates the number of intervals.
-     *
-     * @param partitions    {@code CEPartitionPotential[]}
-     * @param allThresholds marks the end of partition i and the beginning of partition i+1. {@code double[]}
-     *
-     * @return {@code int}
-     */
-    private static int getNumIntervals(CEP[] partitions, double[] allThresholds) {
-        int numIntervals = 0;
-        for (int i = 0; i < partitions.length; i++) {
-            numIntervals += partitions[i].getNumIntervals();
-        }
-        return numIntervals;
-    }
-    
-    /**
      * Algorithm 1: creates a CEP given a set of interventions with its costs and effectivities
      *
      * @param strategyTrees
@@ -405,8 +374,7 @@ public class CEBaseOperations {
      * @return A Cost-Effectiveness Partition.
      * The size of arrays should be the same for all the arrays.
      */
-    public static CEP deterministicCEA(StrategyTree[] strategyTrees, double[] costs, double[] effectivities,
-                                       double minThreshold, double maxThreshold) throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
+    public static CEP deterministicCEA(StrategyTree[] strategyTrees, double[] costs, double[] effectivities, double minThreshold, double maxThreshold) {
         CEP partition = deterministicCEA(strategyTrees, costs, effectivities);
         return cutPartition(partition, minThreshold, maxThreshold);
     }
@@ -421,8 +389,7 @@ public class CEBaseOperations {
      * @return A Cost-Effectiveness Partition. {@code CEPartitionPotential}
      * All the arrays should have the same size.
      */
-    public static CEP deterministicCEA(StrategyTree[] strategyTrees, double[] costs, double[] effectivities)
-            throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
+    public static CEP deterministicCEA(StrategyTree[] strategyTrees, double[] costs, double[] effectivities) {
         int sigmaIminus1 = 0, sigmaI;
         double minCost = Double.POSITIVE_INFINITY;
         
@@ -461,23 +428,21 @@ public class CEBaseOperations {
         }
         
         // Create CEP partition
-        int numInterventions = sigmasList.size();
-        StrategyTree[] interventionsCEP = new StrategyTree[numInterventions];
-        double[] costsCEP = new double[numInterventions];
-        double[] effectivitiesCEP = new double[numInterventions];
-        double[] thresholds = new double[numInterventions - 1];
-        int sigmasElement = sigmasList.get(0);
-        interventionsCEP[0] = strategyTrees[sigmasElement];
-        costsCEP[0] = costs[sigmasElement];
-        effectivitiesCEP[0] = effectivities[sigmasElement];
-        for (int i = 1; i < numInterventions; i++) {
-            sigmasElement = sigmasList.get(i);
-            interventionsCEP[i] = strategyTrees[sigmasElement];
-            costsCEP[i] = costs[sigmasElement];
-            effectivitiesCEP[i] = effectivities[sigmasElement];
-            thresholds[i - 1] = ICER(costsCEP[i - 1], effectivitiesCEP[i - 1], costsCEP[i], effectivitiesCEP[i]);
+        var cepBuilder = new CEP.CEPBuilder();
+        for (int i = 0; i < sigmasList.size() - 1; i++) {
+            var currentIntervention = strategyTrees[sigmasList.get(i)];
+            var currentCost = costs[sigmasList.get(i)];
+            var currentEffectiveness = effectivities[sigmasList.get(i)];
+            var nextCost = costs[sigmasList.get(i + 1)];
+            var nextEffectiveness = effectivities[sigmasList.get(i + 1)];
+            cepBuilder.addRow(currentIntervention, currentCost, currentEffectiveness,
+                              ICER(currentCost, currentEffectiveness, nextCost, nextEffectiveness));
         }
-        return new CEP(interventionsCEP, costsCEP, effectivitiesCEP, thresholds);
+        return cepBuilder.build(
+                strategyTrees[sigmasList.getLast()],
+                costs[sigmasList.getLast()],
+                effectivities[sigmasList.getLast()]
+        );
     }
     
     /**
@@ -569,11 +534,8 @@ public class CEBaseOperations {
      *
      * @return Weighted CEPartitionPotential. {@code CEPartitionPotential}
      *
-     * @throws CostEffectivenessException When the number of states in {@code variable}
-     *                                    is distinct than the length of {@code probabilities}.
      */
-    public static CEP weightedAverage(List<CEP> partitions, Variable chanceVariable, double[] probabilities)
-            throws CostEffectivenessException.WrongNumberOfThresholds, CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions {
+    public static CEP weightedAverage(List<CEP> partitions, Variable chanceVariable, double[] probabilities) {
         int numPartitions = partitions.size();
         boolean[] takeIntoAccount = new boolean[numPartitions];
         for (int i = 0; i < numPartitions; i++) {
@@ -581,10 +543,11 @@ public class CEBaseOperations {
                 takeIntoAccount[i] = true;
             }
         }
+        
+        var cepBuilder = new CEP.CEPBuilder();
+        CEP builtCEP = null;
+        
         double[] thresholds = getUnionThresholds(partitions, probabilities);
-        double[] costs = new double[thresholds.length + 1];
-        double[] effectivities = new double[thresholds.length + 1];
-        StrategyTree[] strategyTrees = new StrategyTree[thresholds.length + 1];
         double previousThreshold = minThreshold;
         for (int interval = 0; interval < thresholds.length + 1; interval++) {
             double nextThreshold;
@@ -618,20 +581,18 @@ public class CEBaseOperations {
                     }
                 }
             }
-            costs[interval] = accumulatedCost;
-            effectivities[interval] = accumulatedEff;
-            if (!distinctInterventions) {
-                strategyTrees[interval] = lastStrategyTree;
-            } else { // Create a TreeADDPotential
-                // All the interventions in a CEP have distinct values but the same chance variable
-                StrategyTree newStrategyTree = StrategyTree
-                        .averageOfInterventions(chanceVariable, probabilities, newStrategyTrees);
-                strategyTrees[interval] = newStrategyTree;
-            }
+            StrategyTree nextStrategyTree = distinctInterventions ? StrategyTree
+                    .averageOfInterventions(chanceVariable, probabilities, newStrategyTrees)
+                    : lastStrategyTree;
             previousThreshold = nextThreshold;
+            boolean isLastThreshold = interval == thresholds.length;
+            if (!isLastThreshold) {
+                cepBuilder.addRow(nextStrategyTree, accumulatedCost, accumulatedEff, previousThreshold);
+            } else {
+                return cepBuilder.build(nextStrategyTree, accumulatedCost, accumulatedEff);
+            }
         }
-        
-        return new CEP(strategyTrees, costs, effectivities, thresholds);
+        throw new UnreacheableException(new NotSupportedOperationException("Operation is badly implemented"));
     }
     
     /**
