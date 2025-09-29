@@ -207,13 +207,8 @@ public class VariableEliminationCore {
         TablePotential effectivenessPotential = DiscretePotentialOperations.sum(effectivenessPotentials);
         
         GTablePotential cepUtilityPotential;
-        try {
-            cepUtilityPotential = CreatePotentialUtility
-                    .createCEPotential(costPotential, effectivenessPotential, lambdaMin, lambdaMax);
-        } catch (CostEffectivenessException.WrongNumberOfThresholds |
-                 CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions e) {
-            throw new UnreacheableException(e);
-        }
+        cepUtilityPotential = CreatePotentialUtility
+                .createCEPotential(costPotential, effectivenessPotential, lambdaMin, lambdaMax);
         cepUtilityPotential.setCriterion(new Criterion("#{COST-EFFECTIVENESS}#")); // Set as utility potential
         markovDecisionNetwork.addPotential(cepUtilityPotential);
         

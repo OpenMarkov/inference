@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.temporalevaluation.tasks;
 
 import org.apache.logging.log4j.LogManager;
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceOptions;
@@ -74,8 +75,8 @@ public class TemporalEvaluation extends VariableElimination {
                                      .getMulticriteriaType() == MulticriteriaOptions.Type.UNICRITERION;
 
 	}
-
-	public void resolve() {
+    
+    public void resolve() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
 		LogManager.getLogger().debug("Expanding");
 		// Expand network
 		probNet = TaskUtilities.expandNetwork(probNet, isTemporal);
@@ -251,14 +252,14 @@ public class TemporalEvaluation extends VariableElimination {
 	}
 
 	// ------- GETTERS (TO OBTAIN THE RESULTS OF THE ANALYSIS) -----
-	public List<TablePotential> getUtilityPotentialsPerSlice() {
+    public List<TablePotential> getUtilityPotentialsPerSlice() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
 		if (utilityPotentialsPerSlice == null || utilityPotentialsPerSlice.isEmpty()) {
 			resolve();
 		}
 		return utilityPotentialsPerSlice;
 	}
-
-	public TablePotential getAtemporalUtility() {
+    
+    public TablePotential getAtemporalUtility() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
 		if (atemporalUtility == null) {
 			resolve();
 		}

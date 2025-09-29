@@ -10,6 +10,7 @@ package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 import org.openmarkov.core.dt.DecisionTreeBranch;
 import org.openmarkov.core.dt.DecisionTreeNode;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
@@ -32,47 +33,47 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
     //private ProbNet probNet;
     private boolean computeDecisionTreeForGUI;
     
-    public DANDecisionTreeInference(ProbNet probNet, boolean isCEA) throws NotEvaluableNetworkException {
+    public DANDecisionTreeInference(ProbNet probNet, boolean isCEA) throws NotEvaluableNetworkException, NonProjectablePotentialException, IncompatibleEvidenceException {
         this(probNet, false, isCEA);
     }
     
     public DANDecisionTreeInference(ProbNet probNet, boolean computeDecisionTreeForGUI, boolean isCEA)
-            throws NotEvaluableNetworkException {
+            throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
         this(probNet, null, computeDecisionTreeForGUI, isCEA);
     }
     
     public DANDecisionTreeInference(ProbNet probNet, EvidenceCase evidenceCase, boolean isCEA)
-            throws NotEvaluableNetworkException {
+            throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
         this(probNet, evidenceCase, false, isCEA);
     }
     
-    public DANDecisionTreeInference(ProbNet probNet, int treeDepth, boolean computeDecisionTreeForGUI2) throws NotEvaluableNetworkException {
+    public DANDecisionTreeInference(ProbNet probNet, int treeDepth, boolean computeDecisionTreeForGUI2) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
         this(probNet, treeDepth, computeDecisionTreeForGUI2, false);
     }
     
     public DANDecisionTreeInference(ProbNet probNet, EvidenceCase evidenceCase, boolean computeDecisionTreeForGUI,
-                                    boolean isCEA) throws NotEvaluableNetworkException {
+                                    boolean isCEA) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
         this(probNet, evidenceCase, Integer.MAX_VALUE, computeDecisionTreeForGUI, isCEA);
     }
     
     public DANDecisionTreeInference(ProbNet probNet, int treeDepth, boolean computeDecisionTreeForGUI, boolean isCEA)
-            throws NotEvaluableNetworkException {
+            throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
         this(probNet, null, treeDepth, computeDecisionTreeForGUI, isCEA);
     }
     
     public DANDecisionTreeInference(ProbNet probNet, int treeDepth, boolean computeDecisionTreeForGUI2,
-                                    EvidenceCase evidenceCase) throws NotEvaluableNetworkException {
+                                    EvidenceCase evidenceCase) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
         this(probNet, evidenceCase, treeDepth, computeDecisionTreeForGUI2, false);
     }
     
     public DANDecisionTreeInference(ProbNet dan, EvidenceCase evidenceCase, int treeDepth,
-                                    boolean computeDecisionTreeForGUI, boolean isCEA) throws NotEvaluableNetworkException {
+                                    boolean computeDecisionTreeForGUI, boolean isCEA) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
         this(dan, evidenceCase, treeDepth, 0, computeDecisionTreeForGUI, isCEA);
     }
     
     
     protected DANDecisionTreeInference(ProbNet dan, EvidenceCase evidenceCase, int maximumTreeDepth,
-                                       int currentTreeDepth, boolean computeDecisionTreeForGUI, boolean isCEA) throws NotEvaluableNetworkException {
+                                       int currentTreeDepth, boolean computeDecisionTreeForGUI, boolean isCEA) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
         super(dan, isCEA);
         List<Variable> alwaysObservedVariables;
         boolean thereAreDecisions = !dan.getNodes(NodeType.DECISION).isEmpty();
@@ -290,13 +291,13 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
      *                                      branch to the decision tree
      */
     private void childEvaluationDecisionTree(ProbNet dan, EvidenceCase evidenceCase, int maximumTreeDepth,
-                                             int childTreeDepth, Variable x, State state) throws NotEvaluableNetworkException {
+                                             int childTreeDepth, Variable x, State state) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
         DANDecisionTreeInference auxEval = constructDecisionTreeInference(dan, evidenceCase, maximumTreeDepth, childTreeDepth);
         addChildEvaluationResultsAndUpdateDecisionTree(auxEval, dan, x, state);
     }
     
     protected DANDecisionTreeInference constructDecisionTreeInference(ProbNet dan, EvidenceCase evidenceCase,
-                                                                      int maximumTreeDepth, int childTreeDepth) throws NotEvaluableNetworkException {
+                                                                      int maximumTreeDepth, int childTreeDepth) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
         return new DANDecisionTreeInference(dan, evidenceCase, maximumTreeDepth, childTreeDepth, computeDecisionTreeForGUI(), isCEAnalysis);
     }
     

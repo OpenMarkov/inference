@@ -54,7 +54,7 @@ public class DANOperations {
      * @param state       state of the variable
      * @return instantiated network
      */
-    public static ProbNet instantiate(ProbNet originalDAN, Variable variable, State state) {
+    public static ProbNet instantiate(ProbNet originalDAN, Variable variable, State state) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         ProbNet instantiatedNet = originalDAN.copy();
         
         Node originalNode = originalDAN.getNode(variable.getName());
@@ -209,7 +209,7 @@ public class DANOperations {
      * @param variable    variable
      * @return list of instantiated networks
      */
-    public static List<ProbNet> instantiate(ProbNet originalDAN, Variable variable) {
+    public static List<ProbNet> instantiate(ProbNet originalDAN, Variable variable) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         List<ProbNet> instantiatedNetworks = new ArrayList<>();
         for (State state : variable.getStates()) {
             instantiatedNetworks.add(instantiate(originalDAN, variable, state));

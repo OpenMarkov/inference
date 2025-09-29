@@ -7,6 +7,8 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.inference.InferenceAlgorithm;
@@ -87,7 +89,7 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 	 * 2. Discretize the non-observed numeric variables.
 	 * 3. Extend of the pre-resolution evidence for the new potentials.
 	 */
-	void exactAlgorithmsPreprocessing() {
+    void exactAlgorithmsPreprocessing() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
 		probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
 		probNet = TaskUtilities.absorbAllIntermediateNumericNodes(probNet, getPreResolutionEvidence());
 		// TODO - Implement: Extend ALL the evidence for the new potentials.

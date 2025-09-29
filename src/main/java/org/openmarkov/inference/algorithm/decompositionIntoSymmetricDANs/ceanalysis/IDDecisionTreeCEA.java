@@ -1,19 +1,21 @@
 package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.ceanalysis;
 
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core.IDDecisionTreeInference;
 
 public class IDDecisionTreeCEA extends DANDecisionTreeCEA {
-	
-
-	public IDDecisionTreeCEA(ProbNet network, boolean computeDecisionTreeForGUI) throws NotEvaluableNetworkException {
+    
+    
+    public IDDecisionTreeCEA(ProbNet network, boolean computeDecisionTreeForGUI) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
 		inferenceProcess = new IDDecisionTreeInference(network, computeDecisionTreeForGUI, true);
 	}
 
 	public IDDecisionTreeCEA(ProbNet probNet, int depth, boolean computeDecisionTreeForGUI)
-			throws NotEvaluableNetworkException {
+            throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
 		inferenceProcess = new IDDecisionTreeInference(probNet, depth, computeDecisionTreeForGUI);
 	}
 
@@ -27,7 +29,7 @@ public class IDDecisionTreeCEA extends DANDecisionTreeCEA {
 	 * @throws NotEvaluableNetworkException
 	 */
 	public IDDecisionTreeCEA(ProbNet probNet, int depth, boolean computeDecisionTreeForGUI, EvidenceCase evidence)
-			throws NotEvaluableNetworkException {		
+            throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
 		inferenceProcess = new IDDecisionTreeInference(probNet, evidence, depth, computeDecisionTreeForGUI, true);
 	}
 

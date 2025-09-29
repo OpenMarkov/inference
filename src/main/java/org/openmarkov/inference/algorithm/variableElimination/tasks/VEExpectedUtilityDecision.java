@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.tasks.ExpectedUtilityDecision;
@@ -51,7 +52,7 @@ public class VEExpectedUtilityDecision extends VariableElimination implements Ex
 	}
 
 	private void resolve()
-			throws NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+            throws NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		List<Variable> informationalPredecesors = ProbNetOperations.getInformationalPredecessors(probNet, decision);
 		List<Variable> orderedVariables = new ArrayList<>(informationalPredecesors);
 		orderedVariables.remove(decision);
@@ -64,7 +65,7 @@ public class VEExpectedUtilityDecision extends VariableElimination implements Ex
 	}
 
 	@Override public TablePotential getExpectedUtility()
-			throws NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+            throws NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		if (result == null) {
 			resolve();
 		}

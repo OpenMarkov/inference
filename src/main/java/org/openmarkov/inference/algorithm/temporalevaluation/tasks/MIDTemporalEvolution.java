@@ -276,7 +276,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
             tableProjectAndClassifyPotentials(probNet, getPreResolutionEvidence());
             evaluate();
         } catch (CannotNormalizePotentialException | NotAllNodesHavePoliciesException |
-                 NonProjectablePotentialException e) {
+                 NonProjectablePotentialException | IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
             //TODO: Maybe this can actually happen
             throw new UnreacheableException(e);
         }
@@ -289,7 +289,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * Check polities
      * Sets conditioning variable.
      */
-    private void commonPreprocessing() throws NotAllNodesHavePoliciesException {
+    private void commonPreprocessing() throws NotAllNodesHavePoliciesException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         checkDecision(probNet, probNet.getNode(conditioningDecision));
         setConditioningVariables(Collections.singletonList(conditioningDecision));
         

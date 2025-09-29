@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
@@ -41,8 +42,8 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 	public VECEAnalysis(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
 		super(network);
 	}
-
-	private void resolve() throws NonProjectablePotentialException {
+    
+    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		generalPreprocessing();
 		bicriteriaPreprocess();
 		exactAlgorithmsPreprocessing();
@@ -77,8 +78,9 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 
 		solved = true;
 	}
-
-	@Override public GTablePotential getUtility() throws NonProjectablePotentialException {
+    
+    @Override
+    public GTablePotential getUtility() throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		if (!solved) {
 			resolve();
 		}
@@ -86,7 +88,7 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 	}
 
 	@Override public TablePotential getProbability()
-			throws NonProjectablePotentialException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		if (!solved) {
 			resolve();
 		}
@@ -96,8 +98,9 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 	@Override public void setDecisionVariable(Variable decisionVariable) {
 		this.decision = decisionVariable;
 	}
-
-	@Override public CEP getCEP() throws NonProjectablePotentialException {
+    
+    @Override
+    public CEP getCEP() throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		if (!solved) {
 			resolve();
 		}

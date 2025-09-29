@@ -2,6 +2,7 @@ package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
 import java.util.List;
 
+import org.openmarkov.core.annotation.ToCheck;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -22,41 +23,41 @@ public class DANConditionalSymmetricInference extends DANInference {
     }
     
     public DANConditionalSymmetricInference(ProbNet dan, List<Variable> conditioningVariables,
-                                            EvidenceCase evidenceCase, boolean isCEA) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+                                            EvidenceCase evidenceCase, boolean isCEA)
+            throws NotEvaluableNetworkException.NotApplicableNetwork,
+            NotEvaluableNetworkException.UnsatisfiedContraints,
+            IncompatibleEvidenceException, NonProjectablePotentialException {
         super(dan, isCEA);
         VariableElimination ver = null;
         TablePotential probability = null;
         TablePotential utility = null;
         boolean callInference = true;
+        @ToCheck(reasonKind = ToCheck.ReasonKind.USER_EXPERIENCE,
+                reasonDescription = "Is this try catch intended to work like this?")
+        var toCheck = false;
         try {
             ver = (!isCEAnalysis ? new VEEvaluation(dan) : new VECEAnalysis(dan));
             ver.setPreResolutionEvidence(DANOperations.translateEvidenceTo(dan, evidenceCase));
             ver.setConditioningVariables(conditioningVariables);
-        } catch (@SuppressWarnings("OverlyBroadCatchBlock") IncompatibleEvidenceException e) {
+        } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther |
+                 IncompatibleEvidenceException.FindingVariableIsMissingAState e) {
             probability = DiscretePotentialOperations.createZeroProbabilityPotential();
             utility = DiscretePotentialOperations.createZeroUtilityPotential(dan);
             callInference = false;
         }
-        
         if (callInference) {
-            try {
-                if (!isCEAnalysis) {
-                    VEEvaluation auxVer = (VEEvaluation) ver;
-                    probability = auxVer.getProbability();
-                    utility = auxVer.getUtility();
-                } else {
-                    VECEAnalysis auxVer = (VECEAnalysis) ver;
-                    probability = auxVer.getProbability();
-                    utility = auxVer.getUtility();
-                }
-                
-            } catch (NonProjectablePotentialException e) {
-                e.printStackTrace();
+            if (!isCEAnalysis) {
+                VEEvaluation auxVer = (VEEvaluation) ver;
+                probability = auxVer.getProbability();
+                utility = auxVer.getUtility();
+            } else {
+                VECEAnalysis auxVer = (VECEAnalysis) ver;
+                probability = auxVer.getProbability();
+                utility = auxVer.getUtility();
             }
         }
         setProbability(probability);
         setUtility(utility);
     }
-    
     
 }

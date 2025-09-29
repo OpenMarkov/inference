@@ -3,6 +3,8 @@ package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs;
 import java.util.List;
 
 import org.openmarkov.core.dt.DecisionTreeNode;
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.tasks.GenerateDecisionTree;
@@ -58,7 +60,7 @@ public class DecompositionGenerateDecisionTree implements GenerateDecisionTree {
 	
 
 	@Override
-	public DecisionTreeNode getDecisionTree() throws NotEvaluableNetworkException {
+    public DecisionTreeNode getDecisionTree() throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
 		NetworkType networkType = probNet.getNetworkType();
 						
 		DecisionTreeComputation computation;

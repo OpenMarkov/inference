@@ -60,7 +60,7 @@ public class VEOptimalIntervention implements OptimalIntervention {
 	}
 
 	@Override public StrategyTree getOptimalIntervention()
-			throws NonProjectablePotentialException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		TablePotential utility = veEvaluation.getUtility();
 		StrategyTree[] strategyTrees = utility.strategyTrees;
 		// Create strategy tree if it is empty

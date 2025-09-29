@@ -62,7 +62,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	 * @throws IncompatibleEvidenceException Incompatible evidence exception
      */
 	private void resolve()
-			throws NonProjectablePotentialException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		LogManager.getLogger(getClass()).trace("Resolving VEEvaluation");
 
 		generalPreprocessing();
@@ -88,7 +88,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public TablePotential getProbability()
-			throws NonProjectablePotentialException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		if (variableEliminationCore == null) {
 			resolve();
 		}
@@ -96,7 +96,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public TablePotential getUtility()
-			throws NonProjectablePotentialException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		if (variableEliminationCore == null) {
 			resolve();
 		}
@@ -104,7 +104,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public StrategyTree getOptimalStrategyTree()
-			throws NonProjectablePotentialException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		if (variableEliminationCore == null) {
 			resolve();
 		}
@@ -112,7 +112,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public HashMap<Variable, Potential> getOptimalPolicies()
-			throws NonProjectablePotentialException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		if (variableEliminationCore == null) {
 			resolve();
 		}
@@ -132,7 +132,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	}
 
 	@Override public Potential getOptimalPolicy(Variable decision)
-			throws NonProjectablePotentialException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		getOptimalPolicies();
 		return variableEliminationCore.getOptimalPolicy(decision);
 	}
