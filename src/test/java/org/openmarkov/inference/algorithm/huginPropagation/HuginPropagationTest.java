@@ -11,6 +11,7 @@ import org.junit.jupiter.api.*;
 
 import org.openmarkov.core.exception.CannotNormalizePotentialException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.model.network.*;
@@ -102,7 +103,7 @@ public class HuginPropagationTest {
     }
     
     @Test
-    public void testHuginBigNet() throws CannotNormalizePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public void testHuginBigNet() throws CannotNormalizePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException {
         ProbNet probNet;
         HashMap<Variable, TablePotential> posteriorProbabilities;
 
@@ -134,8 +135,8 @@ public class HuginPropagationTest {
         // Nested class to compare variable's names
         class VariableNameOrder implements Comparator<Variable> {
             @Override public int compare(Variable v1, Variable v2) {
-                String s1 = v1.toString().toLowerCase(); // Convert to lower case.
-                String s2 = v2.toString().toLowerCase();
+                String s1 = v1.getName().toLowerCase(); // Convert to lower case.
+                String s2 = v2.getName().toLowerCase();
                 return s1.compareTo(s2); // Compare lower-case Strings.
             }
         }
@@ -146,8 +147,8 @@ public class HuginPropagationTest {
 
         // Printing
         for (Map.Entry<Variable, TablePotential> node : orderedLwInferenceResult.entrySet()) {
-
-            String key = node.getKey().toString();
+            
+            String key = node.getKey().getName();
             String value = node.getValue().toString();
             System.out.println(key + " " + value);
 
@@ -158,7 +159,7 @@ public class HuginPropagationTest {
     }
     
     @Test
-    public void testHuginNoEvidence() throws IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public void testHuginNoEvidence() throws IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException {
             ProbNet probNet;
             HashMap<Variable, TablePotential> posteriorProbabilities;
 
@@ -222,7 +223,7 @@ public class HuginPropagationTest {
         }
     
     @Test
-    public void testHuginWithEvidence() throws IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public void testHuginWithEvidence() throws IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException {
             ProbNet probNet;
             HashMap<Variable, TablePotential> posteriorProbabilities;
             for (StorageLevel storage : StorageLevel.values()) {

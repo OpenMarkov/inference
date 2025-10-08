@@ -133,19 +133,13 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
             this.probNet = probNet;
         }
         
-        @Override public GTablePotential call() {
-            try {
-                sampleNetworkPotentials(probNet);
-                CEAnalysis veEvaluation = new VECEAnalysis(probNet);
-                veEvaluation.setPreResolutionEvidence(getPreResolutionEvidence());
-                veEvaluation.setDecisionVariable(decisionVariable);
-                return veEvaluation.getUtility();
-            } catch (NonProjectablePotentialException | IncompatibleEvidenceException |
-                     NotEvaluableNetworkException.NotApplicableNetwork |
-                     NotEvaluableNetworkException.UnsatisfiedContraints | NotSupportedOperationException e) {
-                e.printStackTrace();
-            }
-            return null;
+        @Override
+        public GTablePotential call() throws IncompatibleEvidenceException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotSupportedOperationException {
+            sampleNetworkPotentials(probNet);
+            CEAnalysis veEvaluation = new VECEAnalysis(probNet);
+            veEvaluation.setPreResolutionEvidence(getPreResolutionEvidence());
+            veEvaluation.setDecisionVariable(decisionVariable);
+            return veEvaluation.getUtility();
         }
     }
     

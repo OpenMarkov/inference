@@ -7,10 +7,7 @@
 
 package org.openmarkov.inference.algorithm.huginPropagation;
 
-import org.openmarkov.core.exception.CannotNormalizePotentialException;
-import org.openmarkov.core.exception.DoEditException;
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.annotation.InferenceAnnotation;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
@@ -80,7 +77,7 @@ import java.util.List;
      * @param pNESupport {@code PNESupport}
      * @return A {@code HuginForest} */ protected ClusterForest createForest(ProbNet markovNet,
 			EliminationHeuristic heuristic, List<Node> queryNodes) // [Iago] maybe name queryNodes as variablesOfInterest
-            throws DoEditException.ConstraintViolated {
+    {
 		return new HuginForest(markovNet, heuristic, queryNodes);
 	}
 
@@ -91,8 +88,7 @@ import java.util.List;
      * @param markovNet {@code ProbNet} This Markov network will be
 	 *   destroyed.
      * @param heuristic {@code EliminationHeuristic} */ protected ClusterForest createForest(ProbNet markovNet,
-			EliminationHeuristic heuristic)
-            throws DoEditException.ConstraintViolated {
+                                                                                             EliminationHeuristic heuristic) {
 		return new HuginForest(markovNet, heuristic);
 	}
 
@@ -102,10 +98,8 @@ import java.util.List;
      * @param markovNet {@code ProbNet} This Markov network will be
 	 *                  destroyed.
      * @return A {@code HuginForest}
-	 * @throws DoEditException DoEditException
-	 */
-	protected ClusterForest createForest(ProbNet markovNet)
-            throws DoEditException.ConstraintViolated {
+     */
+    protected ClusterForest createForest(ProbNet markovNet) {
 		return new HuginForest(markovNet, heuristic);
 	}
 
@@ -114,11 +108,6 @@ import java.util.List;
 		// TODO Auto-generated method stub. Delete?
 		// throw new NotImplementedException();
 		return null;
-	}
-
-	@Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException, CannotNormalizePotentialException {
-		return super.getPosteriorValues();
 	}
 
 	@Override

@@ -52,102 +52,98 @@ public class DANOperations {
      * @param originalDAN original network
      * @param variable    variable
      * @param state       state of the variable
+     *
      * @return instantiated network
      */
-    public static ProbNet instantiate(ProbNet originalDAN, Variable variable, State state) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
+    public static ProbNet instantiate(ProbNet originalDAN, Variable variable, State state) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, NotSupportedOperationException {
         ProbNet instantiatedNet = originalDAN.copy();
         
         Node originalNode = originalDAN.getNode(variable.getName());
         
         // If we are instantiating a decision variable we must project potentials for the selected state of the decision
         if (originalNode != null /*&& originalNode.getNodeType().equals(NodeType.DECISION)*/) {
-            try {
                 projectPotentials(instantiatedNet, variable, state);
-            } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther | NonProjectablePotentialException |
-                     NotSupportedOperationException e) {
-                e.printStackTrace();
-            }
         }
         
         // Get the links of the node in the original network
         for (Link<Node> link : originalDAN.getLinks(originalNode)) {
-            if (link.getNode1().equals(originalNode)) // Our originalNode is the source originalNode (act as parent)
-            {
-                Node destinationNode = instantiatedNet.getNode(link.getNode2().getVariable());
-                // Remove link between restricting originalNode and restricted originalNode
-                instantiatedNet.removeLink(link.getNode1().getVariable(), link.getNode2().getVariable(), true);
-                
-                if (destinationNode.getNodeType() == NodeType.CHANCE) {
-                    if (link.hasRevealingConditions()) {
-                        if (link.getRevealingStates().contains(state)) {
-                            List<Node> predecessorDecisions = ProbNetOperations
-                                    .getPredecessorDecisions(destinationNode, instantiatedNet);
-                            // If it has predecessor decisions, do not reveal it yet, but add revealing links
-                            // from every predecessor decision to the originalNode
-                            if (predecessorDecisions.isEmpty()) {
-                                destinationNode.setAlwaysObserved(true);
-                            } else {
-                                for (Node predecessorDecision : predecessorDecisions) {
-                                    Link<Node> revealingArc = instantiatedNet
-                                            .addLink(predecessorDecision, destinationNode, true);
-                                    State[] predecessorDecisionStates = predecessorDecision.getVariable().getStates();
-                                    for (State predecessorDecisionState : predecessorDecisionStates)
-                                        revealingArc.addRevealingState(predecessorDecisionState);
-                                }
+            if (!link.getNode1().equals(originalNode)) {
+                continue;
+            }
+            Node destinationNode = instantiatedNet.getNode(link.getNode2().getVariable());
+            // Remove link between restricting originalNode and restricted originalNode
+            instantiatedNet.removeLink(link.getNode1().getVariable(), link.getNode2().getVariable(), true);
+            
+            if (destinationNode.getNodeType() == NodeType.CHANCE) {
+                if (link.hasRevealingConditions()) {
+                    if (link.getRevealingStates().contains(state)) {
+                        List<Node> predecessorDecisions = ProbNetOperations
+                                .getPredecessorDecisions(destinationNode, instantiatedNet);
+                        // If it has predecessor decisions, do not reveal it yet, but add revealing links
+                        // from every predecessor decision to the originalNode
+                        if (predecessorDecisions.isEmpty()) {
+                            destinationNode.setAlwaysObserved(true);
+                        } else {
+                            for (Node predecessorDecision : predecessorDecisions) {
+                                Link<Node> revealingArc = instantiatedNet
+                                        .addLink(predecessorDecision, destinationNode, true);
+                                State[] predecessorDecisionStates = predecessorDecision.getVariable().getStates();
+                                for (State predecessorDecisionState : predecessorDecisionStates)
+                                    revealingArc.addRevealingState(predecessorDecisionState);
                             }
                         }
                     }
                 }
-                if (link.hasRestrictions()) {
-                    Variable destinationVariable = destinationNode.getVariable();
-                    State[] restrictedVariableStates = destinationVariable.getStates();
-                    List<State> nonRestrictedStates = ProbNetOperations
-                            .getUnrestrictedStates(link, restrictedVariableStates, state);
-                    
-                    if (nonRestrictedStates.isEmpty()) {
-                        // Remove destination originalNode and its descendants!
-                        Stack<Node> disposableNodes = new Stack<>();
-                        disposableNodes.push(destinationNode);
-                        while (!disposableNodes.isEmpty()) {
-                            Node disposableNode = disposableNodes.pop();
-                            // If it's a decision originalNode, check if there is another
-                            // path to it from another decision
-                            if (disposableNode.getNodeType() != NodeType.DECISION || !ProbNetOperations
-                                    .hasPredecessorDecision(disposableNode, instantiatedNet)) {
-                                for (Node descendant : instantiatedNet.getChildren(disposableNode)) {
-                                    disposableNodes.push(descendant);
-                                }
-                                // Guarantee that the DAN has at least a utility node
-                                if (disposableNode.getNodeType() != NodeType.UTILITY
-                                        || instantiatedNet.getNodes(NodeType.UTILITY).size() > 1) {
-                                    instantiatedNet.removeNode(disposableNode);
-                                } else {//If the node of utility should be removed, then we leave it in the network with a zero value
-                                    replaceUtilityPotentialWithZero(instantiatedNet, disposableNode);
-                                }
+            }
+            if (link.hasRestrictions()) {
+                Variable destinationVariable = destinationNode.getVariable();
+                State[] restrictedVariableStates = destinationVariable.getStates();
+                List<State> nonRestrictedStates = ProbNetOperations
+                        .getUnrestrictedStates(link, restrictedVariableStates, state);
+                
+                if (nonRestrictedStates.isEmpty()) {
+                    // Remove destination originalNode and its descendants!
+                    Stack<Node> disposableNodes = new Stack<>();
+                    disposableNodes.push(destinationNode);
+                    while (!disposableNodes.isEmpty()) {
+                        Node disposableNode = disposableNodes.pop();
+                        // If it's a decision originalNode, check if there is another
+                        // path to it from another decision
+                        if (disposableNode.getNodeType() != NodeType.DECISION || !ProbNetOperations
+                                .hasPredecessorDecision(disposableNode, instantiatedNet)) {
+                            for (Node descendant : instantiatedNet.getChildren(disposableNode)) {
+                                disposableNodes.push(descendant);
+                            }
+                            // Guarantee that the DAN has at least a utility node
+                            if (disposableNode.getNodeType() != NodeType.UTILITY
+                                    || instantiatedNet.getNodes(NodeType.UTILITY).size() > 1) {
+                                instantiatedNet.removeNode(disposableNode);
+                            } else {//If the node of utility should be removed, then we leave it in the network with a zero value
+                                replaceUtilityPotentialWithZero(instantiatedNet, disposableNode);
                             }
                         }
-                        
-                        //                    }else if(nonRestrictedStates.size () == 1) // Remove variables with a single variable
-                        //                    {
-                        //                        ProbNet probNetWithoutSingleStateVariable = probNetCopy.copy ();
-                        //                        probNetWithoutSingleStateVariable.removeNode (probNetWithoutSingleStateVariable.getNode (destinationNode.getVariable ()));
-                        //                        probNetCopy = applyRestrictionsAndReveal(probNetWithoutSingleStateVariable, destinationNode, nonRestrictedStates.get (0), originalProbNet);
-                    } else if (nonRestrictedStates.size() < restrictedVariableStates.length) {
-                        // At least one of the states of the destination originalNode is restricted.
-                        // Make a copy of the variable and remove the restricted states
-                        //if (destinationNode.getNodeType()!=NodeType.CHANCE){
-                        State[] unrestrictedStates = nonRestrictedStates.toArray(new State[0]);
-                        Variable restrictedVariable = new Variable(destinationVariable.getName(), unrestrictedStates);
-                        restrictedVariable.setVariableType(destinationVariable.getVariableType());
-                        try {
-                            updatePotentialsWithNewVariable(instantiatedNet, destinationVariable, restrictedVariable);
-                        } catch (NonProjectablePotentialException | NotSupportedOperationException |
-                                 IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
-                            throw new UnrecoverableException(e);
-                        }
-                        destinationNode.setVariable(restrictedVariable);
-                        //}
                     }
+                    
+                    //                    }else if(nonRestrictedStates.size () == 1) // Remove variables with a single variable
+                    //                    {
+                    //                        ProbNet probNetWithoutSingleStateVariable = probNetCopy.copy ();
+                    //                        probNetWithoutSingleStateVariable.removeNode (probNetWithoutSingleStateVariable.getNode (destinationNode.getVariable ()));
+                    //                        probNetCopy = applyRestrictionsAndReveal(probNetWithoutSingleStateVariable, destinationNode, nonRestrictedStates.get (0), originalProbNet);
+                } else if (nonRestrictedStates.size() < restrictedVariableStates.length) {
+                    // At least one of the states of the destination originalNode is restricted.
+                    // Make a copy of the variable and remove the restricted states
+                    //if (destinationNode.getNodeType()!=NodeType.CHANCE){
+                    State[] unrestrictedStates = nonRestrictedStates.toArray(new State[0]);
+                    Variable restrictedVariable = new Variable(destinationVariable.getName(), unrestrictedStates);
+                    restrictedVariable.setVariableType(destinationVariable.getVariableType());
+                    try {
+                        updatePotentialsWithNewVariable(instantiatedNet, destinationVariable, restrictedVariable);
+                    } catch (NonProjectablePotentialException | NotSupportedOperationException |
+                             IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
+                        throw new UnrecoverableException(e);
+                    }
+                    destinationNode.setVariable(restrictedVariable);
+                    //}
                 }
             }
         }
@@ -207,9 +203,10 @@ public class DANOperations {
      *
      * @param originalDAN original network
      * @param variable    variable
+     *
      * @return list of instantiated networks
      */
-    public static List<ProbNet> instantiate(ProbNet originalDAN, Variable variable) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
+    public static List<ProbNet> instantiate(ProbNet originalDAN, Variable variable) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, NotSupportedOperationException {
         List<ProbNet> instantiatedNetworks = new ArrayList<>();
         for (State state : variable.getStates()) {
             instantiatedNetworks.add(instantiate(originalDAN, variable, state));
@@ -222,6 +219,7 @@ public class DANOperations {
      *
      * @param probNet          original network
      * @param decisionVariable priority decision
+     *
      * @return Network with the decision prioritized
      */
     public static ProbNet prioritize(ProbNet probNet, Variable decisionVariable) {
@@ -246,6 +244,7 @@ public class DANOperations {
      * Get the decisions that could be made first
      *
      * @param probNet network
+     *
      * @return list of possible next decisions
      */
     public static List<Node> getNextDecisions(ProbNet probNet) {
@@ -282,6 +281,7 @@ public class DANOperations {
      * Get the decisions that could be made first
      *
      * @param probNet network
+     *
      * @return list of possible next decisions
      */
     public static List<Node> getNextDecisions(ProbNet probNet, EvidenceCase evidence) {
@@ -329,6 +329,7 @@ public class DANOperations {
      * @param probNet  network
      * @param variable decision variable
      * @param state    state of the decision
+     *
      * @throws IncompatibleEvidenceException
      * @throws NonProjectablePotentialException
      */
@@ -396,6 +397,7 @@ public class DANOperations {
     
     /**
      * @param probNet
+     *
      * @return List of always observed variables
      */
     public static List<Variable> getAlwaysObservedVariables(ProbNet probNet) {
@@ -410,6 +412,7 @@ public class DANOperations {
     
     /**
      * @param probNet
+     *
      * @return List of asymmetric observed variables (The A's variables given
      * that the link A-&gt;B has restrictions)
      */
@@ -427,6 +430,7 @@ public class DANOperations {
     /**
      * @param list1 list of variables
      * @param list2 list of variables
+     *
      * @return Join two list of variables, without duplicates
      */
     public static List<Variable> join(List<Variable> list1, List<Variable> list2) {
@@ -451,6 +455,7 @@ public class DANOperations {
     /**
      * @param variables
      * @param dan
+     *
      * @return A variable of 'variables' of 'dan' that has no ancestors belonging to 'variables'
      */
     static Variable selectVariableWithoutAncestorsInVariables(List<Variable> variables, ProbNet dan) {
@@ -531,6 +536,7 @@ public class DANOperations {
      * @param conditioningVariablesList
      * @param evidenceCase
      * @param isDAN                     if true is DAN, otherwise is ID
+     *
      * @return the list variables observed from the beginning
      */
     public static List<Variable> getVariablesObservedFromTheBegginning(ProbNet dan, List<Variable> conditioningVariablesList,
@@ -588,8 +594,10 @@ public class DANOperations {
     
     /**
      * @param network
+     *
      * @return Transforms an evidence case to the set of variables in network. This method is necessary in case the evidence
      * of 'evidenceCase' has variables whose names appear in 'network', but in different Variable objects.
+     *
      * @throws IncompatibleEvidenceException
      */
     static EvidenceCase translateEvidenceTo(ProbNet network, EvidenceCase evidenceCase) throws IncompatibleEvidenceException.FindingVariableIsMissingAState, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {

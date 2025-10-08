@@ -267,15 +267,4 @@ public class CanoMoralElimination extends EliminationHeuristic {
         }
     }
     
-    @Override public void undoEditHappened(UndoableEditEvent event) {
-    }
-    
-    /**
-     * It does nothing.
-     *
-     * @param event {@code UndoableEditEvent}.
-     */
-    @Override public void undoableEditWillHappen(UndoableEditEvent event) {
-    }
-    
 }

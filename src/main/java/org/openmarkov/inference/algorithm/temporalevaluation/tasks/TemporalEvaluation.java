@@ -69,7 +69,7 @@ public class TemporalEvaluation extends VariableElimination {
 		getConditioningVariables().addAll(probNet.getVariables(NodeType.DECISION));
 
 		// pre-process steps
-		this.isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
+        this.isTemporal = !probNet.hasConstraintOfClass(OnlyAtemporalVariables.class);
         this.isUnicriterion = probNet.getInferenceOptions()
                                      .getMultiCriteriaOptions()
                                      .getMulticriteriaType() == MulticriteriaOptions.Type.UNICRITERION;

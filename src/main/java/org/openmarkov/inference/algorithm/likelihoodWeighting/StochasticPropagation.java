@@ -101,7 +101,7 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
      * and the weight of the sample.
      * @return an array containing an integer (the index of the state) for each variable to sample, plus the weight.
      */
-    protected abstract double[] getValuesSampledAndWeight();
+    protected abstract double[] getValuesSampledAndWeight() throws NonProjectablePotentialException;
 
     /**
      * Propagates the evidence through the net using a stochastic propagation algorithm.
@@ -113,7 +113,7 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
      * if all the samples are weighted as 0. It could mean that the evidence case is very specific.
      */
     @Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeigthIsZero {
+    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeigthIsZero, NonProjectablePotentialException {
 
         long startTime = System.nanoTime();
 

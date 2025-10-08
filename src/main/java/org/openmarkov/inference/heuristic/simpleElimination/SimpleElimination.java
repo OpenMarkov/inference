@@ -53,13 +53,4 @@ public class SimpleElimination extends EliminationHeuristic {
 		return (bestNode != null) ? bestNode.getVariable() : null;
 	}
 
-	@Override public void undoableEditWillHappen(UndoableEditEvent event) {
-		// TODO Auto-generated method stub
-}
-
-	@Override public void undoEditHappened(UndoableEditEvent event) {
-		// TODO Auto-generated method stub
-
-	}
-
 }

@@ -198,18 +198,10 @@ public class HybridElimination extends EliminationHeuristic {
      *
      * @return A triangulated undirected graph. {@code Graph}.
      */
-    public ProbNet getTriangulatedGraph() {
+    public ProbNet getTriangulatedGraph() throws NonProjectablePotentialException {
         List<Node> deletionSequence = getDeletionSequence();
         triangulate(deletionSequence);
         return triangulatedNet;
-    }
-    
-    /**
-     * It does nothing.
-     *
-     * @param event {@code UndoableEditEvent}.
-     */
-    @Override public void undoableEditWillHappen(UndoableEditEvent event) {
     }
     
     /**
@@ -315,7 +307,7 @@ public class HybridElimination extends EliminationHeuristic {
     /**
      * @return An ordered list of nodes in an {@code List}
      */
-    private List<Node> getDeletionSequence() {
+    private List<Node> getDeletionSequence() throws NonProjectablePotentialException {
         List<Node> nodesUndirected = triangulatedNet.getNodes();
         int numNodes = nodesUndirected.size();
         int[] ordering = new int[numNodes];
@@ -340,11 +332,7 @@ public class HybridElimination extends EliminationHeuristic {
             // Eliminate the node and its links
             triangulatedNet.removeLinks(toDeleteNode);
         }
-        try {
             triangulatedNet = projectTablesAndBuildMarkovDecisionNetwork(probNet, null);
-        } catch (NonProjectablePotentialException e) {
-            e.printStackTrace();
-        }
         
         // Builds the pointers array to the deletion sequence from the ordering
         nodesUndirected = triangulatedNet.getNodes();
@@ -496,11 +484,6 @@ public class HybridElimination extends EliminationHeuristic {
         }
         
         return cliques;
-    }
-    
-    @Override public void undoEditHappened(UndoableEditEvent event) {
-        // TODO Auto-generated method stub
-        
     }
     
     public String toString() {

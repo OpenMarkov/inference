@@ -65,13 +65,6 @@ public class TimeSliceElimination extends EliminationHeuristic {
 		return numSlices;
 	}
 
-	@Override public void undoableEditWillHappen(UndoableEditEvent event) {
-		// TODO Auto-generated method stub
-	}
-
-	@Override public void undoEditHappened(UndoableEditEvent event) {
-	}
-
 	@Override public Variable getVariableToDelete() {
 		Node bestNode = null;
 		int bestScore = Integer.MAX_VALUE;

@@ -132,10 +132,6 @@ public class minimalCliqueSize extends EliminationHeuristic {
 		return potentialSize;
 	}
 
-	@Override public void undoableEditWillHappen(UndoableEditEvent event) {
-		// Does nothing
-	}
-
 	@Override public void undoableEditHappened(UndoableEditEvent event) {
 		super.undoableEditHappened(event);
 		Variable variable = getEventVariable(event);
@@ -157,9 +153,6 @@ public class minimalCliqueSize extends EliminationHeuristic {
 		// Update internal data structures
 		graph.removeNode(variablesNodes.get(variable));
 		variablesNodes.remove(variable);
-	}
-
-	@Override public void undoEditHappened(UndoableEditEvent event) {
 	}
 
 }

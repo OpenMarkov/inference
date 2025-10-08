@@ -1,9 +1,7 @@
 package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.ceanalysis;
 
 import org.openmarkov.core.dt.DecisionTreeNode;
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.*;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.DecisionTreeComputation;
@@ -11,11 +9,11 @@ import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core.DA
 
 public class DANDecisionTreeCEA extends DANCEAnalysis implements DecisionTreeComputation {
     
-    public DANDecisionTreeCEA(ProbNet network, boolean computeDecisionTreeForGUI) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
+    public DANDecisionTreeCEA(ProbNet network, boolean computeDecisionTreeForGUI) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotSupportedOperationException {
         inferenceProcess = new DANDecisionTreeInference(network, computeDecisionTreeForGUI, true);
     }
     
-    public DANDecisionTreeCEA(ProbNet probNet, EvidenceCase evidence) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
+    public DANDecisionTreeCEA(ProbNet probNet, EvidenceCase evidence) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotSupportedOperationException {
         inferenceProcess = new DANDecisionTreeInference(probNet, evidence, true);
     }
     
@@ -24,16 +22,16 @@ public class DANDecisionTreeCEA extends DANCEAnalysis implements DecisionTreeCom
         // TODO Auto-generated constructor stub
     }
     
-    public DANDecisionTreeCEA(ProbNet probNet, int depth, boolean computeDecisionTreeForGUI) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
+    public DANDecisionTreeCEA(ProbNet probNet, int depth, boolean computeDecisionTreeForGUI) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotSupportedOperationException {
         inferenceProcess = new DANDecisionTreeInference(probNet, depth, computeDecisionTreeForGUI, true);
     }
     
-    public DANDecisionTreeCEA(ProbNet probNet, int depth, boolean computeDecisionTreeForGUI, EvidenceCase branchEvidence) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
+    public DANDecisionTreeCEA(ProbNet probNet, int depth, boolean computeDecisionTreeForGUI, EvidenceCase branchEvidence) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotSupportedOperationException {
         inferenceProcess = new DANDecisionTreeInference(probNet, branchEvidence, depth, computeDecisionTreeForGUI, true);
     }
     
     
-    public DANDecisionTreeCEA(ProbNet probNet) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException {
+    public DANDecisionTreeCEA(ProbNet probNet) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotSupportedOperationException {
         this(probNet, null);
     }
     

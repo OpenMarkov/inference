@@ -103,7 +103,7 @@ public class StochasticPropagationTest {
 	 * @throws IncompatibleEvidenceException when evidence can't be propagated by the algorithm.
 	 */
 	@Test
-	public void testOneNet() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeigthIsZero, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public void testOneNet() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeigthIsZero, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException {
 
 	    for (int i = 0; i < 2; i++) {
 
@@ -145,7 +145,7 @@ public class StochasticPropagationTest {
 	 * @throws InvalidStateException when the state from the evidence is wrong.
 	 */
 	@Test
-	public void testTwoNet() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeigthIsZero, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public void testTwoNet() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeigthIsZero, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException {
 
 	    for (int i = 0; i < 2; i++) {
 
@@ -226,7 +226,7 @@ public class StochasticPropagationTest {
 	 */
     @Tag(TestSpeed.MEDIUM)
 	@Test
-	public void testBigNet() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeigthIsZero, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public void testBigNet() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeigthIsZero, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException {
 
         for (int i = 0; i < 2; i++) {
 
@@ -355,7 +355,7 @@ public class StochasticPropagationTest {
 	 */
     @Tag(TestSpeed.MEDIUM)
 	@Test
-	public void testAsiaNet() throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public void testAsiaNet() throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException {
 
         for (int i = 0; i < 2; i++) {
 
@@ -482,8 +482,8 @@ public class StochasticPropagationTest {
 		// Nested class to compare variable's names and order them
 		class VariableNameOrder implements Comparator<Variable> {
 			@Override public int compare(Variable v1, Variable v2) {
-				String s1 = v1.toString().toLowerCase(); // Convert to lower case.
-				String s2 = v2.toString().toLowerCase();
+                String s1 = v1.getName().toLowerCase(); // Convert to lower case.
+                String s2 = v2.getName().toLowerCase();
 				return s1.compareTo(s2); // Compare lower-case Strings.
 			}
 		}
@@ -509,8 +509,8 @@ public class StochasticPropagationTest {
         System.out.println();
 
 		for (Map.Entry<Variable, TablePotential> node : orderedPropagationResult.entrySet()) {
-
-			String key = node.getKey().toString();
+            
+            String key = node.getKey().getName();
 			String value = node.getValue().toString();
 			System.out.println(key + "   " + value);
 

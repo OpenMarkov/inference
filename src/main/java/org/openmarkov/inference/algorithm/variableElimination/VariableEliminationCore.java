@@ -131,6 +131,7 @@ public class VariableEliminationCore {
     
     /**
      * @param variableToDelete
+     *
      * @throws PotentialOperationException
      * @throws CostEffectivenessException
      * @throws DoEditException
@@ -165,11 +166,15 @@ public class VariableEliminationCore {
             }
             
         } else {
-            DecisionVariableElimination elimination = new DecisionVariableElimination(variableToDelete, probPotentials,
-                                                                                      utilityPotentials);
-            markovDecisionNetwork.addPotential(elimination.getProjectedProbability());
-            markovDecisionNetwork.addPotential(elimination.getUtility());
-            optimalPolicies.put(variableToDelete, elimination.getOptimalPolicy());
+            try {
+                DecisionVariableElimination elimination = new DecisionVariableElimination(variableToDelete, probPotentials, utilityPotentials);
+                markovDecisionNetwork.addPotential(elimination.getProjectedProbability());
+                markovDecisionNetwork.addPotential(elimination.getUtility());
+                optimalPolicies.put(variableToDelete, elimination.getOptimalPolicy());
+            } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther |
+                     NonProjectablePotentialException e) {
+                throw new DoEditException.CannotDoEditException(e);
+            }
         }
     }
     
@@ -225,6 +230,7 @@ public class VariableEliminationCore {
     
     /**
      * @param decisionVariable
+     *
      * @return The policy of {@code decisionVariable}. {@code Potential}
      */
     public Potential getOptimalPolicy(Variable decisionVariable) {

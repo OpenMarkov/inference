@@ -194,7 +194,7 @@ public class StrategyManager {
      *
      * @return The strategy in its potential form
      */
-    public List<Potential> bruteForce(int limit) {
+    public List<Potential> bruteForce(int limit) throws NonProjectablePotentialException {
         
         logger.info("");
         logger.info("[Beginning brute force]");
@@ -282,7 +282,7 @@ public class StrategyManager {
      *
      * @return The strategy in its potential form
      */
-    public List<Potential> randomWalk(int strategiesEvaluated) {
+    public List<Potential> randomWalk(int strategiesEvaluated) throws NonProjectablePotentialException {
         
         // Evaluate strategiesEvaluated random strategies ()
         logger.info("");
@@ -342,7 +342,7 @@ public class StrategyManager {
      *
      * @return the utility for said strategy
      */
-    public double evaluate() {
+    public double evaluate() throws NonProjectablePotentialException {
         
         TablePotential result = null;
         
@@ -350,34 +350,30 @@ public class StrategyManager {
             
             List<Variable> variablesToRemove = new ArrayList<>(); // Variables of the current slice
             List<TablePotential> slicePotentials = new ArrayList<>();
-            try {
-                for (Node sliceNode : orderedNodesBySlice.get(slice)) {
-                    
-                    // Add its potential
-                    if (sliceNode.getNodeType() == NodeType.CHANCE) {
-                        variablesToRemove.add(sliceNode.getVariable());
-                        slicePotentials.add(sliceNode.getPotentials().get(0).getCPT());
-                    } else if (sliceNode.getNodeType() == NodeType.DECISION) {
-                        // The decision potential comes from the strategy
-                        variablesToRemove.add(this.getPotentialForm().get(slice).getCPT().getVariable(0));
-                        slicePotentials.add(this.getPotentialForm().get(slice).getCPT());
-                    } else {
-                        // Correct the utility with the previous slice potential if any
-                        TablePotential slicePotential;
-                        if (slice == horizon - 1) { // Last slice hasn't correction
-                            slicePotential = sliceNode.getPotentials().get(0).getCPT();
-                        } else {
-                            slicePotential = DiscretePotentialOperations.sum(sliceNode.getPotentials().get(0).getCPT(),
-                                                                             result);
-                        }
-                        slicePotentials.add(slicePotential);
-                        
-                    }
-                }
+            for (Node sliceNode : orderedNodesBySlice.get(slice)) {
                 
-            } catch (NonProjectablePotentialException e) {
-                logger.error("The potential can't be converted to table", e);
+                // Add its potential
+                if (sliceNode.getNodeType() == NodeType.CHANCE) {
+                    variablesToRemove.add(sliceNode.getVariable());
+                    slicePotentials.add(sliceNode.getPotentials().get(0).getCPT());
+                } else if (sliceNode.getNodeType() == NodeType.DECISION) {
+                    // The decision potential comes from the strategy
+                    variablesToRemove.add(this.getPotentialForm().get(slice).getCPT().getVariable(0));
+                    slicePotentials.add(this.getPotentialForm().get(slice).getCPT());
+                } else {
+                    // Correct the utility with the previous slice potential if any
+                    TablePotential slicePotential;
+                    if (slice == horizon - 1) { // Last slice hasn't correction
+                        slicePotential = sliceNode.getPotentials().get(0).getCPT();
+                    } else {
+                        slicePotential = DiscretePotentialOperations.sum(sliceNode.getPotentials().get(0).getCPT(),
+                                                                         result);
+                    }
+                    slicePotentials.add(slicePotential);
+                    
+                }
             }
+            
             
             // Fill variablesToKeep for marginalization
             List<Variable> variablesToKeep = AuxiliaryOperations.getUnionVariables(slicePotentials);

@@ -7,6 +7,8 @@
 
 package org.openmarkov.inference.algorithm.variableElimination;
 
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -25,7 +27,7 @@ public class DecisionVariableElimination {
 	TablePotential utility;
 	TablePotential optimalPolicy;
     
-    public DecisionVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials, List<TablePotential> inputUtilityPotentials) {
+    public DecisionVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials, List<TablePotential> inputUtilityPotentials) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
 		// all the potentials have the same criterion
 		TablePotential totalUtility = DiscretePotentialOperations.sum(inputUtilityPotentials);
         TablePotential jointProbability;

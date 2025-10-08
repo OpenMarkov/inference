@@ -7,9 +7,7 @@
 
 package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.*;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -21,17 +19,17 @@ import java.util.List;
 
 public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
     
-    public DANDecompositionIntoSymmetricDANsInference(ProbNet probNet, boolean isCEA) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException, IncompatibleEvidenceException {
+    public DANDecompositionIntoSymmetricDANsInference(ProbNet probNet, boolean isCEA) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException, IncompatibleEvidenceException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotSupportedOperationException {
         this(probNet, null, isCEA);
     }
     
     public DANDecompositionIntoSymmetricDANsInference(ProbNet probNet, EvidenceCase evidence, boolean isCEA)
-            throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException, IncompatibleEvidenceException {
+            throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException, IncompatibleEvidenceException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotSupportedOperationException {
         this(probNet, null, evidence, isCEA);
     }
     
     public DANDecompositionIntoSymmetricDANsInference(ProbNet dan, List<Variable> conditioningVariablesList,
-                                                      EvidenceCase evidenceCase, boolean isCEA) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, IncompatibleEvidenceException, NonProjectablePotentialException {
+                                                      EvidenceCase evidenceCase, boolean isCEA) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotSupportedOperationException {
         super(dan, isCEA);
         List<Variable> alwaysObservedVariables = getAlwaysObservedVariables(dan, conditioningVariablesList, evidenceCase);
         
@@ -50,12 +48,7 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
                 Variable x = DANOperations.selectVariableWithoutAncestorsInVariables(asymmetricObservedVariables, dan);
                 for (State state : x.getStates()) {
                     ProbNet dan_x = DANOperations.instantiate(dan, x, state);
-                    try {
-                        childEvaluationDecompositionIntoSymmetricDANs(dan_x, newConditioningVariablesList,
-                                                                      DANOperations.extendEvidenceCase(evidenceCase, x, state));
-                    } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
-                        e.printStackTrace();
-                    }
+                    childEvaluationDecompositionIntoSymmetricDANs(dan_x, newConditioningVariablesList, DANOperations.extendEvidenceCase(evidenceCase, x, state));
                 }
                 conditionEliminateChanceAndSetProbabilityAndUtility(dan, x);
             } else {// If O_A is empty, then some variable introduces asymmetries
@@ -85,7 +78,7 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
     }
     
     private void prioritizeDANAndChildEvaluationDecompositionIntoSymmetricDANs(ProbNet dan, EvidenceCase evidenceCase,
-                                                                               List<Variable> newConditioningVariablesList, Node decision) throws NonProjectablePotentialException, IncompatibleEvidenceException {
+                                                                               List<Variable> newConditioningVariablesList, Node decision) throws NonProjectablePotentialException, IncompatibleEvidenceException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotSupportedOperationException {
         ProbNet prioritizedDAN = DANOperations.prioritize(dan, decision);
         childEvaluationDecompositionIntoSymmetricDANs(prioritizedDAN, newConditioningVariablesList,
                                                       evidenceCase);
@@ -104,15 +97,8 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
      *                              of this object 'childrenProbability' and 'childrenUtility'
      */
     private void childEvaluationDecompositionIntoSymmetricDANs(ProbNet dan, List<Variable> conditioningVariables,
-                                                               EvidenceCase evidenceCase) throws IncompatibleEvidenceException, NonProjectablePotentialException {
-        DANDecompositionIntoSymmetricDANsInference auxEval = null;
-        try {
-            auxEval = new DANDecompositionIntoSymmetricDANsInference(dan, conditioningVariables, evidenceCase, isCEAnalysis);
-        } catch (NotEvaluableNetworkException.NotApplicableNetwork |
-                 NotEvaluableNetworkException.UnsatisfiedContraints e) {
-            e.printStackTrace();
-        }
-        addResultsOfChildEvaluation(auxEval);
+                                                               EvidenceCase evidenceCase) throws IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotSupportedOperationException {
+        addResultsOfChildEvaluation(new DANDecompositionIntoSymmetricDANsInference(dan, conditioningVariables, evidenceCase, isCEAnalysis));
         
     }
     

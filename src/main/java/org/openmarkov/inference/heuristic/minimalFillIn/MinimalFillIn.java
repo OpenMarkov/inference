@@ -106,10 +106,6 @@ public class MinimalFillIn extends EliminationHeuristic {
 		return fillIn;
 	}
 
-	@Override public void undoableEditWillHappen(UndoableEditEvent event) {
-		// Does nothing
-	}
-
 	@Override public void undoableEditHappened(UndoableEditEvent event) {
 		super.undoableEditHappened(event);
 		Variable variable = getEventVariable(event);
@@ -130,8 +126,4 @@ public class MinimalFillIn extends EliminationHeuristic {
 		probNetCopy.removeNode(variablesNodes.get(variable));
 		variablesNodes.remove(variable);
 	}
-
-	@Override public void undoEditHappened(UndoableEditEvent event) {
-	}
-
 }

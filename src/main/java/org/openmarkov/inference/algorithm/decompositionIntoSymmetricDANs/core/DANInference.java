@@ -8,6 +8,8 @@
 package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
 import org.openmarkov.core.exception.CostEffectivenessException;
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.PotentialOperationException;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
@@ -75,16 +77,9 @@ public abstract class DANInference {
      *          Second, it marginalizes 'x' out of the resulting potentials of the first step.
      *          Third, it stores the resulting probability and utility potentials in the corresponding attributes.
      */
-    protected void conditionEliminateChanceAndSetProbabilityAndUtility(ProbNet dan, Variable x) {
-        TablePotential conditionedProbabilityPotential = null;
-        TablePotential conditionedUtilityPotential = null;
-        try {
-            conditionedProbabilityPotential = DiscretePotentialOperations.merge(x, childrenProbability);
-            conditionedUtilityPotential = DiscretePotentialOperations.merge(x, childrenUtility);
-        } catch (PotentialOperationException.VariableIsNull |
-                 PotentialOperationException.DifferentSizesInPotentialsAndStates e1) {
-            e1.printStackTrace();
-        }
+    protected void conditionEliminateChanceAndSetProbabilityAndUtility(ProbNet dan, Variable x) throws PotentialOperationException.DifferentSizesInPotentialsAndStates {
+        TablePotential conditionedProbabilityPotential = DiscretePotentialOperations.merge(x, childrenProbability);
+        TablePotential conditionedUtilityPotential = DiscretePotentialOperations.merge(x, childrenUtility);
         eliminateChanceVariable(dan, x, conditionedProbabilityPotential, conditionedUtilityPotential);
     }
     
@@ -108,7 +103,7 @@ public abstract class DANInference {
     }
     
     protected void maximizeAndSetUtility(ProbNet dan, Variable rootDecision, TablePotential probability,
-                                         TablePotential conditionedUtilityPotential) {
+                                         TablePotential conditionedUtilityPotential) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         DecisionVariableElimination elimination = new DecisionVariableElimination(rootDecision, Arrays.asList(probability),
                                                                                   Arrays.asList(conditionedUtilityPotential));
         
@@ -128,16 +123,10 @@ public abstract class DANInference {
      *            probability and utility potentials in the corresponding
      *            attributes of the object.
      */
-    protected void conditionMaximizeAndSetProbabilityAndUtility(ProbNet dan, Variable d) {
+    protected void conditionMaximizeAndSetProbabilityAndUtility(ProbNet dan, Variable d) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
         // We take the probability of any of the children, as it should be equal
         setProbability(childrenProbability.get(0));
-        TablePotential conditionedUtilityPotential = null;
-        try {
-            conditionedUtilityPotential = DiscretePotentialOperations.merge(d, childrenUtility);
-        } catch (PotentialOperationException.VariableIsNull |
-                 PotentialOperationException.DifferentSizesInPotentialsAndStates e) {
-            e.printStackTrace();
-        }
+        TablePotential conditionedUtilityPotential = DiscretePotentialOperations.merge(d, childrenUtility);
         maximizeAndSetUtility(dan, d, childrenProbability.get(0), conditionedUtilityPotential);
     }
     

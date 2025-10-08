@@ -70,6 +70,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
     
     /**
      * @param network Probabilistic network to be resolved
+     *
      * @throws NotEvaluableNetworkException Constructor
      */
     public VEPropagation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
@@ -110,7 +111,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
     private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
         LogManager.getLogger(getClass()).trace("Resolving VEPropagation");
         posteriorValues = new HashMap<>();
-        boolean isTemporal = !probNet.hasConstraint(OnlyAtemporalVariables.class);
+        boolean isTemporal = !probNet.hasConstraintOfClass(OnlyAtemporalVariables.class);
         List<Node> decisionNodes = probNet.getNodes(NodeType.DECISION);
         
         calculateOptimalPolicies(probNet, getPreResolutionEvidence(), decisionNodes);
@@ -153,13 +154,8 @@ public class VEPropagation extends VariableElimination implements Propagation {
             deltaPotential = new DeltaPotential(Collections.singletonList(variable),
                                                 PotentialRole.CONDITIONAL_PROBABILITY, new State(evidence.getFinding(variable)
                                                                                                          .getState()));
-            try {
-                probPotential = deltaPotential.tableProject(new EvidenceCase(), null).get(0);
-                probPotential.setPotentialRole(PotentialRole.CONDITIONAL_PROBABILITY);
-                
-            } catch (NonProjectablePotentialException e) {
-                e.printStackTrace();
-            }
+            probPotential = deltaPotential.tableProject(new EvidenceCase(), null).get(0);
+            probPotential.setPotentialRole(PotentialRole.CONDITIONAL_PROBABILITY);
             posteriorValues.put(probNet.getVariable(variable.getName()), probPotential);
         }
         
@@ -212,7 +208,9 @@ public class VEPropagation extends VariableElimination implements Propagation {
     /**
      * @param preprocessedNetwork
      * @param variableOfInterest
+     *
      * @return
+     *
      * @throws IncompatibleEvidenceException
      */
     private ProbNet pruneNetwork(ProbNet preprocessedNetwork, Variable variableOfInterest)

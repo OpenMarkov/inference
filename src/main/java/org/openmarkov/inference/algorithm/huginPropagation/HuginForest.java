@@ -12,7 +12,9 @@
 
 package org.openmarkov.inference.algorithm.huginPropagation;
 
+import org.openmarkov.core.annotation.ToCheck;
 import org.openmarkov.core.exception.DoEditException;
+import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -69,15 +71,13 @@ public class HuginForest extends ClusterForest {
      * @param heuristic  {@code EliminationHeuristic}.
      * @param queryNodes {@code ArrayList} of {@code Node}. {@code queryNodes}
 	 *                      must contain at least one element.
-	 * @throws DoEditException DoEditException
-	 */
+     */
 	/// TODO: Why this constructor have not PNEsupport?
-	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic, List<Node> queryNodes)
-            throws DoEditException.ConstraintViolated {
+    public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic, List<Node> queryNodes) {
 		super();
 		this.markovNet = markovNet;
 		markovNet.marry(queryNodes);
-		orphanCliques = new HashMap<Variable, List<HuginClique>>();
+        orphanCliques = new HashMap<>();
 		// eliminate variables
 		Variable variableToDelete = heuristic.getVariableToDelete();
 		while (variableToDelete != null) {
@@ -97,10 +97,8 @@ public class HuginForest extends ClusterForest {
 	 *
      * @param markovNet {@code MarkovNet}.
      * @param heuristic {@code EliminationHeuristic}.
-	 * @throws DoEditException DoEditException
-	 */
-	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic)
-            throws DoEditException.ConstraintViolated {
+     */
+    public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic) {
 		super();
 		this.markovNet = markovNet;
 		orphanCliques = new HashMap<Variable, List<HuginClique>>();
@@ -185,11 +183,10 @@ public class HuginForest extends ClusterForest {
      * @param markovNet  This {@code markovNet} will be destroyed.
      * @param heuristic  {@code EliminationHeuristic}.
      * @param queryNodes {@code ArrayList} of {@code Node}s.
-	 * @throws Exception Exception
-	 */
+     */
     @SuppressWarnings("unused")
     private static ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
-                                              ArrayList<Node> queryNodes) throws DoEditException.ConstraintViolated {
+                                              ArrayList<Node> queryNodes) {
 		return new HuginForest(markovNet, heuristic, queryNodes);
 	}
 
@@ -246,8 +243,7 @@ public class HuginForest extends ClusterForest {
 	/**
      * @param variable {@code Variable}
 	 */
-	protected void removeMarkovNetNode(Variable variable)
-            throws DoEditException.ConstraintViolated {
+    protected void removeMarkovNetNode(Variable variable) {
 		Node markovNetNode = markovNet.getNode(variable);
 		List<Node> neighborNodes = markovNetNode.getNeighbors();
 		// cliqueNodes = node + neighborNodes
@@ -301,8 +297,14 @@ public class HuginForest extends ClusterForest {
 				TablePotential potential = (TablePotential) auxPot;
 				clique.addPriorPotential(potential);
 			}
-			RemoveMarkovNetNodeEdit deleteMarkovNetNodeEdit = new RemoveMarkovNetNodeEdit(markovNet, nodeToDelete);
-            deleteMarkovNetNodeEdit.doEdit(markovNet);
+            @ToCheck(reasonKind = ToCheck.ReasonKind.CODE_QUALITY,
+                    reasonDescription = "This should not be an edit, this is core functionality. (The exception thrown is supressed to reflect that).")
+            RemoveMarkovNetNodeEdit deleteMarkovNetNodeEdit = new RemoveMarkovNetNodeEdit(markovNet, nodeToDelete);
+            try {
+                deleteMarkovNetNodeEdit.doEdit(markovNet);
+            } catch (DoEditException.ConstraintViolated e) {
+                throw new UnrecoverableException(e);
+            }
         }
 		relocateOrphanCliques(clique, cliqueVariables);
 		if (separatorVariables.isEmpty()) {

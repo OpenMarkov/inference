@@ -128,7 +128,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         //ProbNet is copied in class InferenceAlgorithm
         //All decision nodes are added to conditioning variables
         super(probNet);
-        if (probNet.hasConstraint(OnlyAtemporalVariables.class)) {
+        if (probNet.hasConstraintOfClass(OnlyAtemporalVariables.class)) {
             throw new NotEvaluableNetworkException.VariableIsNotTemporal(temporalVariable);
         }
         //copied from TemporalEvaluation

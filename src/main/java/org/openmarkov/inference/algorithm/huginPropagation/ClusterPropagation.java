@@ -115,13 +115,10 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     
     // Methods
     
-    @Override public void setPostResolutionEvidence(EvidenceCase postResolutionEvidence) {
+    @Override
+    public void setPostResolutionEvidence(EvidenceCase postResolutionEvidence) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         this.postResolutionEvidence = postResolutionEvidence;
-        try {
             updateEvidence();
-        } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
-            e.printStackTrace();
-        }
     }
     
     
@@ -132,12 +129,10 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * @param markovNet {@code ProbNet}.
      * @param heuristic {@code EliminationHeuristic}.
      *
-     * @throws DoEditException DoEditException
      */
     protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
                                                   List<Node> queryNodes)
-            throws
-            DoEditException;
+    ;
     
     /**
      * Creates a {@code ClusterForest} given a {@code MarkovNet}.
@@ -147,8 +142,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      *
      * @throws DoEditException DoEditException
      */
-    protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic)
-            throws DoEditException;
+    protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic);
     
     public static boolean isEvaluable(ProbNet probNet) {
         return probNet.getNetworkType().equals(BayesianNetworkType.getUniqueInstance());
@@ -160,7 +154,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     @Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws CannotNormalizePotentialException, IncompatibleEvidenceException {
+    public HashMap<Variable, TablePotential> getPosteriorValues() throws NonProjectablePotentialException, CannotNormalizePotentialException {
         return getPosteriorValues(probNet.getVariables());
     }
     
@@ -174,7 +168,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * identified by the variable name
      */
     public HashMap<Variable, TablePotential> getPosteriorValues(List<Variable> variablesOfInterest)
-            throws CannotNormalizePotentialException {
+            throws CannotNormalizePotentialException, NonProjectablePotentialException {
         // to be returned
         HashMap<Variable, TablePotential> individualProbabilities = new HashMap<>();
         
@@ -204,7 +198,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     @Override
-    public void setPreResolutionEvidence(EvidenceCase preResolutionEvidence) throws IncompatibleEvidenceException {
+    public void setPreResolutionEvidence(EvidenceCase preResolutionEvidence) throws IncompatibleEvidenceException, NonProjectablePotentialException {
         super.setPreResolutionEvidence(preResolutionEvidence);
         updateEvidence();
     }
@@ -220,7 +214,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * {@code variablesOfInterest} join probability table.
      * {@code Potential}
      */
-    public TablePotential getJointProbability(List<Variable> variables) throws CannotNormalizePotentialException {
+    public TablePotential getJointProbability(List<Variable> variables) throws CannotNormalizePotentialException, NonProjectablePotentialException {
         if (!netCompiled) {
             compilePriorPotentials();
         }
@@ -256,7 +250,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         return null;
     }
     
-    private void updateEvidence() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
+    private void updateEvidence() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         evidence = joinPreAndPostResolutionEvidence();
         
         if (!netCompiled) {
@@ -331,21 +325,17 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * Creates a {@code ClusterForest} given the potentials stored in the
      * {@code probNet}
      */
-    public void compilePriorPotentials() {
-        try {
-            //            ProbNet markovNet = probNet.getMarkovDecisionNetwork();
-            // TODO -FIX!!!
-            ProbNet markovNet = projectTablesAndBuildMarkovDecisionNetwork(probNet, null);
-            heuristic = heuristicFactory(markovNet);
-            clusterForest = createForest(markovNet, heuristic);
-            // Multiply prior potentials in each clique to form one prior potential
-            for (ClusterOfVariables rootCluster : clusterForest.getRootClusters()) {
-                rootCluster.compilePriorPotentials();
-            }
-            netCompiled = true;
-        } catch (DoEditException | NonProjectablePotentialException e) {
-            e.printStackTrace();
+    public void compilePriorPotentials() throws NonProjectablePotentialException {
+        //            ProbNet markovNet = probNet.getMarkovDecisionNetwork();
+        // TODO -FIX!!!
+        ProbNet markovNet = projectTablesAndBuildMarkovDecisionNetwork(probNet, null);
+        heuristic = heuristicFactory(markovNet);
+        clusterForest = createForest(markovNet, heuristic);
+        // Multiply prior potentials in each clique to form one prior potential
+        for (ClusterOfVariables rootCluster : clusterForest.getRootClusters()) {
+            rootCluster.compilePriorPotentials();
         }
+        netCompiled = true;
     }
     
     /**

@@ -32,7 +32,7 @@ public class VESensAnMap implements SensAnMap {
 
 	public VESensAnMap(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter hUncertainParameter,
 			AxisVariation hAxisVariation, UncertainParameter vUncertainParameter, AxisVariation vAxisVariation,
-			int numberOfIntervals) throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+                       int numberOfIntervals) throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException {
 		this(probNet, preResolutionEvidence, hUncertainParameter, hAxisVariation, vUncertainParameter, vAxisVariation,
 				numberOfIntervals, null);
 	}
@@ -40,7 +40,7 @@ public class VESensAnMap implements SensAnMap {
 	public VESensAnMap(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter hUncertainParameter,
 			AxisVariation hAxisVariation, UncertainParameter vUncertainParameter, AxisVariation vAxisVariation,
 			int numberOfIntervals, Variable decisionVariable)
-			throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+            throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NonProjectablePotentialException {
 
 		this.probNet = probNet.copy();
 		uncertainParametersPotentials = new HashMap<>();
@@ -70,17 +70,11 @@ public class VESensAnMap implements SensAnMap {
 
 		// Collect the conditional potential
 		TablePotential globalUtility = null;
-
-		try {
             globalUtility = veEvaluation.getUtility();
             if (decisionVariable != null && globalUtility != null) {
 				globalUtility = (TablePotential) globalUtility.reorder(variablesConditioning);
 			}
-		} catch (NonProjectablePotentialException e) {
-			e.printStackTrace();
-		}
-
-		uncertainParametersPotentials.put(hUncertainParameter, globalUtility);
+        uncertainParametersPotentials.put(hUncertainParameter, globalUtility);
 	}
 
 	@Override public HashMap<UncertainParameter, TablePotential> getUncertainParametersPotentials() {
