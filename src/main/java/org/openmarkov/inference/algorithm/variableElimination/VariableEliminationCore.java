@@ -7,8 +7,8 @@
 
 package org.openmarkov.inference.algorithm.variableElimination;
 
-import org.openmarkov.core.action.PNESupport;
-import org.openmarkov.core.action.RemoveNodeEdit;
+import org.openmarkov.core.action.base.PNESupport;
+import org.openmarkov.core.action.core.RemoveNodeEdit;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Criterion;

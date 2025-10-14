@@ -7,7 +7,7 @@
 
 package org.openmarkov.inference.algorithm.huginPropagation;
 
-import org.openmarkov.core.action.PNESupport;
+import org.openmarkov.core.action.base.PNESupport;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;

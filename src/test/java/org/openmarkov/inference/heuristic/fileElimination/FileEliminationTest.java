@@ -16,8 +16,8 @@
 //
 //import org.junit.Before;
 //import org.junit.Test;
-//import org.openmarkov.core.action.PNUndoableEditEvent;
-//import org.openmarkov.core.action.RemoveNodeEdit;
+//import org.openmarkov.core.action.core.PNUndoableEditEvent;
+//import org.openmarkov.core.action.core.RemoveNodeEdit;
 //import org.openmarkov.core.io.ProbNetReader;
 //import org.openmarkov.core.model.network.Node;
 //import org.openmarkov.core.model.network.ProbNet;

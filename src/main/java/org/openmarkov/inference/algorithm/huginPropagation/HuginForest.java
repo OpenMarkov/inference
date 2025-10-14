@@ -13,7 +13,7 @@
 package org.openmarkov.inference.algorithm.huginPropagation;
 
 import org.openmarkov.core.annotation.ToCheck;
-import org.openmarkov.core.exception.DoEditException;
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
@@ -302,7 +302,7 @@ public class HuginForest extends ClusterForest {
             RemoveMarkovNetNodeEdit deleteMarkovNetNodeEdit = new RemoveMarkovNetNodeEdit(markovNet, nodeToDelete);
             try {
                 deleteMarkovNetNodeEdit.doEdit(markovNet);
-            } catch (DoEditException.ConstraintViolated e) {
+			} catch (ConstraintViolatedException e) {
                 throw new UnrecoverableException(e);
             }
         }
