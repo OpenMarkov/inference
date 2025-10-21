@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -46,13 +47,13 @@ public class VEExpectedUtilityDecision extends VariableElimination implements Ex
 	 * @param network  Probabilistic network to be resolved
 	 * @param decision The variable for which the expected utility is required
 	 */
-	public VEExpectedUtilityDecision(ProbNet network, Variable decision) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public VEExpectedUtilityDecision(ProbNet network, Variable decision) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		super(network);
 		this.decision = decision;
 	}
 
 	private void resolve()
-            throws NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
+            throws NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, ConstraintViolatedException {
 		List<Variable> informationalPredecesors = ProbNetOperations.getInformationalPredecessors(probNet, decision);
 		List<Variable> orderedVariables = new ArrayList<>(informationalPredecesors);
 		orderedVariables.remove(decision);
@@ -65,7 +66,7 @@ public class VEExpectedUtilityDecision extends VariableElimination implements Ex
 	}
 
 	@Override public TablePotential getExpectedUtility()
-            throws NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
+            throws NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, ConstraintViolatedException {
 		if (result == null) {
 			resolve();
 		}

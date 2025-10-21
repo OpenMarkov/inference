@@ -64,9 +64,9 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
     // Last output of getPosteriorValues(). Saves running the propagation every time needed. Created to avoid running
     // the propagation inside writeToXlsx method in the StochasticPropagationOutput plugin.
     private HashMap<Variable,TablePotential> lastPosteriorValues;
-
-
-    StochasticPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    
+    
+    StochasticPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
         super(probNet);
         this.logger = LogManager.getLogger(StochasticPropagation.class.getName());
         // Order the variables ancestrally

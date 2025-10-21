@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -39,7 +40,7 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 	/**
 	 * @param network a symmetric network having at least two criteria (and usually decisions and utility nodes)
 	 */
-	public VECEAnalysis(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public VECEAnalysis(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		super(network);
 	}
     

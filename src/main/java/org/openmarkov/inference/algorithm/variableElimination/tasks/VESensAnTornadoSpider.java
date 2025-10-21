@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -41,13 +42,13 @@ public class VESensAnTornadoSpider implements SensAnTornadoSpider {
 
 	public VESensAnTornadoSpider(ProbNet network, EvidenceCase preResolutionEvidence,
 			List<UncertainParameter> uncertainParameters, AxisVariation axisVariation, int numberOfIntervals)
-			throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		this(network, preResolutionEvidence, uncertainParameters, axisVariation, numberOfIntervals, null);
 	}
 
 	public VESensAnTornadoSpider(ProbNet network, EvidenceCase preResolutionEvidence,
 			List<UncertainParameter> uncertainParameters, AxisVariation axisVariation, int numberOfIntervals,
-			Variable decisionVariable) throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+                                 Variable decisionVariable) throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		this.probNet = network.copy();
 		uncertainParametersPotentials = new HashMap<>();
 		

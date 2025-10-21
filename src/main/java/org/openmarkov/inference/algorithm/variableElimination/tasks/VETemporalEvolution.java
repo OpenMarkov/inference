@@ -7,10 +7,7 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
-import org.openmarkov.core.exception.CannotNormalizePotentialException;
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.tasks.TaskUtilities;
 import org.openmarkov.core.inference.tasks.TemporalEvolution;
 import org.openmarkov.core.model.network.ProbNet;
@@ -36,12 +33,12 @@ public class VETemporalEvolution extends VariableElimination implements Temporal
 	/**
 	 * @param network The network used in the inference
 	 */
-	public VETemporalEvolution(ProbNet network, Variable temporalVariable) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public VETemporalEvolution(ProbNet network, Variable temporalVariable) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		super(network);
 		this.temporalVariable = temporalVariable;
 	}
     
-    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 
 		this.probNet = TaskUtilities.expandNetwork(this.probNet, true);
 
@@ -70,7 +67,7 @@ public class VETemporalEvolution extends VariableElimination implements Temporal
 	}
 
 	@Override public HashMap<Variable, TablePotential> getTemporalEvolution()
-            throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		if (temporalEvolution == null) {
 			resolve();
 		}

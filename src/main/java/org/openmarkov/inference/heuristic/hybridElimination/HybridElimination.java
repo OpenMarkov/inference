@@ -9,6 +9,7 @@ package org.openmarkov.inference.heuristic.hybridElimination;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.openmarkov.core.action.base.PNUndoableEditEvent;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.graph.Link;
@@ -208,7 +209,7 @@ public class HybridElimination extends EliminationHeuristic {
      * @param event ({@code UndoableEditEvent}) that contains the edit
      *              with the {@code variableToDelete}.
      */
-    @Override public void undoableEditHappened(UndoableEditEvent event) {
+    @Override public void undoableEditHappened(PNUndoableEditEvent event) {
         super.undoableEditHappened(event);
         Variable variableToDelete = getEventVariable(event);
         if (variableToDelete != null) {

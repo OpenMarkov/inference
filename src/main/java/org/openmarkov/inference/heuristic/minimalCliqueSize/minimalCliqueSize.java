@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.heuristic.minimalCliqueSize;
 
+import org.openmarkov.core.action.base.PNUndoableEditEvent;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -131,8 +132,8 @@ public class minimalCliqueSize extends EliminationHeuristic {
 		}
 		return potentialSize;
 	}
-
-	@Override public void undoableEditHappened(UndoableEditEvent event) {
+    
+    @Override public void undoableEditHappened(PNUndoableEditEvent event) {
 		super.undoableEditHappened(event);
 		Variable variable = getEventVariable(event);
 

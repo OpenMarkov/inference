@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -38,7 +39,7 @@ public class VECESensAnSpider extends VariableElimination  {
 	/**
 	 * @param network a symmetric network having at least two criteria (and usually decisions and utility nodes)
 	 */
-	public VECESensAnSpider(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public VECESensAnSpider(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		super(network);		
 	}
 	
@@ -47,7 +48,7 @@ public class VECESensAnSpider extends VariableElimination  {
 	 * Each iteration is a point at which the uncertainty interval is divided 
 	 * 
 	 */
-	private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		
 		uncertainParametersPotentials = new HashMap<UncertainParameter, List<GTablePotential>>();
 		
@@ -80,7 +81,7 @@ public class VECESensAnSpider extends VariableElimination  {
 	 * 
 	 **/
 	public HashMap<UncertainParameter, List<GTablePotential>> getCEPotentials()
-			throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		resolve();
 		return uncertainParametersPotentials;
 	}

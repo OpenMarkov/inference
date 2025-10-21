@@ -156,7 +156,7 @@ public class VariableEliminationCore {
             markovDecisionNetwork.removePotential(potential);
         }
         RemoveNodeEdit removeNodeEdit = new RemoveNodeEdit(markovDecisionNetwork, variableToDelete);
-        pneSupport.doEdit(removeNodeEdit);
+        removeNodeEdit.executeEdit();
         if (nodeType == NodeType.CHANCE) {
             ChanceVariableElimination elimination = new ChanceVariableElimination(variableToDelete, probPotentials,
                                                                                   utilityPotentials);
@@ -326,7 +326,7 @@ public class VariableEliminationCore {
         this.heuristic = heuristic;
         
         pneSupport = markovDecisionNetwork.getPNESupport();
-        pneSupport.addUndoableEditListener(heuristic);
+        pneSupport.addListener(heuristic);
         
         this.isUnicriterion = isUnicriterion;
         

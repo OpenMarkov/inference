@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -48,14 +49,10 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 	/**
 	 * @param network The network used in the inference
 	 */
-	public VariableElimination(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public VariableElimination(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		super(network);
-
-		setHeuristicFactory(new HeuristicFactory() {
-			@Override public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
-				return new SimpleElimination(probNet, variables);
-			}
-		});
+        
+        setHeuristicFactory((probNet, variables) -> new SimpleElimination(probNet, variables));
 	}
 
 	/**

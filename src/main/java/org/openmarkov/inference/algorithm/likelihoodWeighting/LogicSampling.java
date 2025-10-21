@@ -26,8 +26,8 @@ import java.util.*;
 
 @InferenceAnnotation(name = "LogicSampling")
 public class LogicSampling extends StochasticPropagation {
-
-	public LogicSampling(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    
+    public LogicSampling(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		super(probNet);
 	}
 

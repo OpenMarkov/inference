@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.temporalevaluation.tasks;
 
 import org.apache.logging.log4j.LogManager;
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -50,7 +51,7 @@ public class TemporalEvaluation extends VariableElimination {
 	 * @param network Probabilistic network to be resolved
 	 * @throws NotEvaluableNetworkException  Constructor
 	 */
-	public TemporalEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public TemporalEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		super(network);
 		int numberOfSlices = probNet.getInferenceOptions().getTemporalOptions().getHorizon();
 

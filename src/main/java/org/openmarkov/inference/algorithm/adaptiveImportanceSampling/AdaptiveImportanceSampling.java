@@ -6,6 +6,7 @@
  */
 package org.openmarkov.inference.algorithm.adaptiveImportanceSampling;
 
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.model.network.ProbNet;
@@ -15,7 +16,7 @@ import org.openmarkov.core.model.network.type.NetworkType;
 import java.util.List;
 
 public class AdaptiveImportanceSampling extends InferenceAlgorithm {
-	public AdaptiveImportanceSampling(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public AdaptiveImportanceSampling(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		super(probNet);
 	}
 

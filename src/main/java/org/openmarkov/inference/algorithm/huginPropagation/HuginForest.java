@@ -13,7 +13,7 @@
 package org.openmarkov.inference.algorithm.huginPropagation;
 
 import org.openmarkov.core.annotation.ToCheck;
-import org.openmarkov.core.exception.ConstraintViolatedException;
+import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
@@ -105,13 +105,13 @@ public class HuginForest extends ClusterForest {
 		// eliminate variables
 		Variable variableToDelete = heuristic.getVariableToDelete();
 		// register the created heuristic as listener
-		this.markovNet.getPNESupport().addUndoableEditListener(heuristic);
+        this.markovNet.getPNESupport().addListener(heuristic);
 		while (variableToDelete != null) {
 			removeMarkovNetNode(variableToDelete);
 			variableToDelete = heuristic.getVariableToDelete();
 		}
 		// unregister heuristic
-		this.markovNet.getPNESupport().removeUndoableEditListener(heuristic);
+        this.markovNet.getPNESupport().removeListener(heuristic);
 	}
 
 	// Methods
@@ -301,8 +301,8 @@ public class HuginForest extends ClusterForest {
                     reasonDescription = "This should not be an edit, this is core functionality. (The exception thrown is supressed to reflect that).")
             RemoveMarkovNetNodeEdit deleteMarkovNetNodeEdit = new RemoveMarkovNetNodeEdit(markovNet, nodeToDelete);
             try {
-                deleteMarkovNetNodeEdit.doEdit(markovNet);
-			} catch (ConstraintViolatedException e) {
+                deleteMarkovNetNodeEdit.executeEdit();
+            } catch (DoEditException e) {
                 throw new UnrecoverableException(e);
             }
         }

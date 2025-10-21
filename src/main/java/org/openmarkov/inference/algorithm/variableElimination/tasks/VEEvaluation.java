@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.apache.logging.log4j.LogManager;
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -51,8 +52,8 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 
 	private VariableEliminationCore variableEliminationCore = null;
 	private Variable decisionVariable;
-
-	public VEEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    
+    public VEEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		super(network);
 	}
 

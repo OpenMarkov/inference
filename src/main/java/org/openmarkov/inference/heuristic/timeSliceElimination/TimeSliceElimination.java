@@ -7,6 +7,7 @@
 
 package org.openmarkov.inference.heuristic.timeSliceElimination;
 
+import org.openmarkov.core.action.base.PNUndoableEditEvent;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -86,8 +87,8 @@ public class TimeSliceElimination extends EliminationHeuristic {
 		}
 		return (bestNode != null) ? bestNode.getVariable() : null;
 	}
-
-	@Override public void undoableEditHappened(UndoableEditEvent event) {
+    
+    @Override public void undoableEditHappened(PNUndoableEditEvent event) {
 		super.undoableEditHappened(event);
 		Variable deletedVariable = getEventVariable(event);
 		if (deletedVariable != null) {

@@ -61,13 +61,10 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      *
      * @throws NotEvaluableNetworkException notEvaluableNetworkException
      */
-    public ClusterPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public ClusterPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
         super(probNet);
         this.probNet = probNet.copy();
         PNESupport pNESupport = probNet.getPNESupport();
-        if (pNESupport == null) {
-            pNESupport = new PNESupport(false);
-        }
         this.pNESupport = pNESupport;
         netCompiled = false;
         isEvidencePropagated = false;

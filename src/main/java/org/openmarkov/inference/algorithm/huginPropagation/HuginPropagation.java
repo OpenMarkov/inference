@@ -40,7 +40,7 @@ import java.util.List;
      * @param probNet {@code ProbNet}
 	 * @throws NotEvaluableNetworkException NotEvaluableNetworkException
 	 */
-	public HuginPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints {
+    public HuginPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
 		super(probNet);
 	}
 

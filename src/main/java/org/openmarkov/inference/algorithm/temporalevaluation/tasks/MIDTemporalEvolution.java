@@ -124,7 +124,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      *
      * @throws NotEvaluableNetworkException when there are no temporal variables
      */
-    private MIDTemporalEvolution(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotEvaluableNetworkException.VariableIsNotTemporal {
+    private MIDTemporalEvolution(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
         //ProbNet is copied in class InferenceAlgorithm
         //All decision nodes are added to conditioning variables
         super(probNet);
@@ -158,7 +158,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      *
      * @throws NotEvaluableNetworkException
      */
-    public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotEvaluableNetworkException.VariableIsNotTemporal {
+    public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
         //ProbNet is copied in class InferenceAlgorithm
         //All decision nodes are added to conditioning variables
         this(probNet);
@@ -173,7 +173,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         forceUnicriterion();
     }
     
-    public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable, int numSlices) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotEvaluableNetworkException.VariableIsNotTemporal {
+    public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable, int numSlices) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
         //ProbNet is copied in class InferenceAlgorithm
         //All decision nodes are added to conditioning variables
         this(probNet, temporalVariable);
@@ -182,7 +182,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         
     }
     
-    public MIDTemporalEvolution(ProbNet originalProbNet, List<Node> aggregatedUtilities) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotEvaluableNetworkException.VariableIsNotTemporal {
+    public MIDTemporalEvolution(ProbNet originalProbNet, List<Node> aggregatedUtilities) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
         //ProbNet is copied in class InferenceAlgorithm
         //All decision nodes are added to conditioning variables
         this(originalProbNet);
@@ -199,7 +199,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     }
     
     
-    public MIDTemporalEvolution(ProbNet probNet, List<Node> aggregatedUtilities, int numSlices) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotEvaluableNetworkException.VariableIsNotTemporal {
+    public MIDTemporalEvolution(ProbNet probNet, List<Node> aggregatedUtilities, int numSlices) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
         this(probNet, aggregatedUtilities);
         this.numSlices = numSlices;
     }

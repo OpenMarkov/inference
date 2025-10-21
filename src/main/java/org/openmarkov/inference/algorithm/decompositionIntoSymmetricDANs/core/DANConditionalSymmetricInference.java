@@ -3,6 +3,7 @@ package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 import java.util.List;
 
 import org.openmarkov.core.annotation.ToCheck;
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -40,7 +41,7 @@ public class DANConditionalSymmetricInference extends DANInference {
             ver.setPreResolutionEvidence(DANOperations.translateEvidenceTo(dan, evidenceCase));
             ver.setConditioningVariables(conditioningVariables);
         } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther |
-                 IncompatibleEvidenceException.FindingVariableIsMissingAState e) {
+                 IncompatibleEvidenceException.FindingVariableIsMissingAState | ConstraintViolatedException e) {
             probability = DiscretePotentialOperations.createZeroProbabilityPotential();
             utility = DiscretePotentialOperations.createZeroUtilityPotential(dan);
             callInference = false;
