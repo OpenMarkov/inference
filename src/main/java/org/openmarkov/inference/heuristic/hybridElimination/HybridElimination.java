@@ -20,7 +20,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
-import javax.swing.event.UndoableEditEvent;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -209,8 +208,8 @@ public class HybridElimination extends EliminationHeuristic {
      * @param event ({@code UndoableEditEvent}) that contains the edit
      *              with the {@code variableToDelete}.
      */
-    @Override public void undoableEditHappened(PNUndoableEditEvent event) {
-        super.undoableEditHappened(event);
+    @Override public void afterEditHappens(PNUndoableEditEvent event) {
+        super.afterEditHappens(event);
         Variable variableToDelete = getEventVariable(event);
         if (variableToDelete != null) {
             Node nodeToDelete = triangulatedNet.getNode(variableToDelete);

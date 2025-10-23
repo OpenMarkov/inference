@@ -14,7 +14,6 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 
-import javax.swing.event.UndoableEditEvent;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -236,8 +235,8 @@ public class CanoMoralElimination extends EliminationHeuristic {
      * @param event ({@code UndoableEditEvent}) that contains the edit
      *              with the {@code variableToDelete}.
      */
-    @Override public void undoableEditHappened(PNUndoableEditEvent event) {
-        super.undoableEditHappened(event);
+    @Override public void afterEditHappens(PNUndoableEditEvent event) {
+        super.afterEditHappens(event);
         Variable variableToDelete = getEventVariable(event);
         if (variableToDelete != null) {
             Node nodeToDelete = graph.getNode(variableToDelete);

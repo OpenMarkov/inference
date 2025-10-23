@@ -15,7 +15,6 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.AuxiliaryOperations;
 
-import javax.swing.event.UndoableEditEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -88,8 +87,8 @@ public class TimeSliceElimination extends EliminationHeuristic {
 		return (bestNode != null) ? bestNode.getVariable() : null;
 	}
     
-    @Override public void undoableEditHappened(PNUndoableEditEvent event) {
-		super.undoableEditHappened(event);
+    @Override public void afterEditHappens(PNUndoableEditEvent event) {
+        super.afterEditHappens(event);
 		Variable deletedVariable = getEventVariable(event);
 		if (deletedVariable != null) {
 			List<List<Variable>> removableVariables = variablesToEliminateInSlices

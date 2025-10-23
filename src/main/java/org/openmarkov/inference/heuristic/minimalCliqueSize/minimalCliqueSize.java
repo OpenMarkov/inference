@@ -14,7 +14,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 
-import javax.swing.event.UndoableEditEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -133,8 +132,8 @@ public class minimalCliqueSize extends EliminationHeuristic {
 		return potentialSize;
 	}
     
-    @Override public void undoableEditHappened(PNUndoableEditEvent event) {
-		super.undoableEditHappened(event);
+    @Override public void afterEditHappens(PNUndoableEditEvent event) {
+        super.afterEditHappens(event);
 		Variable variable = getEventVariable(event);
 
 		// Create links in graph

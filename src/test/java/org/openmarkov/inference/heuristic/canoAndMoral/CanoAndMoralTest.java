@@ -118,7 +118,7 @@ public class CanoAndMoralTest {
 	private Variable removeNextVariable(EliminationHeuristic heuristic) {
 		Variable variable = heuristic.getVariableToDelete();
 		RemoveNodeEdit removeEdit = new RemoveNodeEdit(probNet, probNet.getNode(variable));
-		heuristic.undoableEditHappened(new PNUndoableEditEvent(this, removeEdit, probNet));
+        heuristic.afterEditHappens(new PNUndoableEditEvent(this, removeEdit, probNet));
 		return variable;
 	}
 	

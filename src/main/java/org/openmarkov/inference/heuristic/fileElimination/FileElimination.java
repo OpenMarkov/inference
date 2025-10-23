@@ -118,7 +118,7 @@ public class FileElimination extends EliminationHeuristic {
 		return variable;
 	}
     
-    @Override public void undoableEditHappened(PNUndoableEditEvent e) {
+    @Override public void afterEditHappens(PNUndoableEditEvent e) {
 		Variable variableToEliminate = getVariableToDelete();
 		fileVariables.get(0).remove(variableToEliminate);
 	}
