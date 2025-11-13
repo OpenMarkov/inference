@@ -7,8 +7,8 @@
 
 package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
-import org.openmarkov.core.dt.DecisionTreeBranch;
-import org.openmarkov.core.dt.DecisionTreeNode;
+import org.openmarkov.core.decisiontree.DecisionTreeBranch;
+import org.openmarkov.core.decisiontree.DecisionTreeNode;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;

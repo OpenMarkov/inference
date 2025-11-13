@@ -1,6 +1,6 @@
 package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.evaluation;
 
-import org.openmarkov.core.dt.DecisionTreeNode;
+import org.openmarkov.core.decisiontree.DecisionTreeNode;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
