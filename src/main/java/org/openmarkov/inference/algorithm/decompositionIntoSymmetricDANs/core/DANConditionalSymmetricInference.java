@@ -2,7 +2,7 @@ package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
 import java.util.List;
 
-import org.openmarkov.core.annotation.ToCheck;
+import org.openmarkov.core.developmentStaticAnalysis.ToCheck;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
