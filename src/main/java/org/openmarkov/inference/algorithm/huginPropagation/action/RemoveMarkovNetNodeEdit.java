@@ -27,8 +27,8 @@ import java.util.List;
 	@Override public Variable getVariable() {
 		return nodeToDelete.getVariable();
 	}
-
-	@Override public void doEdit() {
+	
+	@Override protected void doEdit() {
 		List<Node> siblings = new ArrayList<Node>(nodeToDelete.getSiblings());
 		Variable variableToDelete = nodeToDelete.getVariable();
 		for (Node sibling : siblings) {
