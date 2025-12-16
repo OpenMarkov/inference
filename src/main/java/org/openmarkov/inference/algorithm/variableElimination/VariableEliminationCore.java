@@ -123,8 +123,9 @@ public class VariableEliminationCore {
      *
      */
     private void performVariableElimination() throws DoEditException {
-        Variable variableToDelete;
-        while ((variableToDelete = heuristic.getVariableToDelete()) != null) {
+        while (true) {
+            Variable variableToDelete = heuristic.getVariableToDelete();
+            if (variableToDelete == null) break;
             eliminateVariable(variableToDelete);
         }
     }

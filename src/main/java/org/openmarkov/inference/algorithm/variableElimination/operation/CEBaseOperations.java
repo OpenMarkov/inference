@@ -613,10 +613,12 @@ public class CEBaseOperations {
             }
         }
         List<Double> listUnionThresholds = new ArrayList<Double>();
-        double threshold;
-        while ((threshold = getMinThreshold(thresholds, indexes, probabilities)) != maxThreshold) {
+        while (true) {
+            double threshold = getMinThreshold(thresholds, indexes, probabilities);
+            if (threshold == maxThreshold) break;
             listUnionThresholds.add(threshold);
         }
+
         double[] unionThresholds = new double[listUnionThresholds.size()];
         for (int i = 0; i < unionThresholds.length; i++)
             unionThresholds[i] = listUnionThresholds.get(i);
@@ -759,9 +761,7 @@ public class CEBaseOperations {
                     Potential firstPotential = firstBranch.getPotential();
                     Potential secondPotential = secondBbranch.getPotential();
                     same &= (
-                            (firstPotential != null && secondPotential != null) || (
-                                    firstPotential == null && secondPotential == null
-                            )
+                            firstPotential != null ? secondPotential != null : secondPotential == null
                     );
                     same &= firstPotential != null && firstPotential.equals(secondPotential);
                 }

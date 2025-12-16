@@ -210,8 +210,9 @@ public class CanoMoralElimination extends EliminationHeuristic {
         for (int numCandidate = 0; numCandidate < candidateCliques.size(); numCandidate++) {
             Set<Node> maximalClique = getMaxClique(candidateCliques.get(numCandidate), allNodes);
             // Check if this maximal clique is already included in the maximal cliques collection
-            int numMaximalCliques = maximalCliques.size(), i = 0;
-            for (; i < numMaximalCliques && !maximalCliques.get(i).containsAll(maximalClique); i++) {
+            int numMaximalCliques = maximalCliques.size();
+            int i;
+            for (i = 0; i < numMaximalCliques && !maximalCliques.get(i).containsAll(maximalClique); i++) {
             
             }
             if (i < numMaximalCliques) {

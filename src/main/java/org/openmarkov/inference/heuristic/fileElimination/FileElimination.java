@@ -60,15 +60,13 @@ public class FileElimination extends EliminationHeuristic {
 		String fullFileName = fileName.replace("elv", "hugin");
 
 		ArrayList<String> names = new ArrayList<String>();
-		String line;
-		// Reads the file
-		try {
-            BufferedReader in = new BufferedReader(new FileReader(fullFileName));
-
-			while ((line = in.readLine()) != null) {
-				names.add(line);
-			}
-			in.close();
+        // Reads the file
+        try (BufferedReader in = new BufferedReader(new FileReader(fullFileName))) {
+            while (true) {
+                String line = in.readLine();
+                if (line == null) break;
+                names.add(line);
+            }
 		} catch (IOException ioException) {
 			LogManager.getLogger(FileElimination.class).fatal(ioException);
 		}
@@ -110,8 +108,8 @@ public class FileElimination extends EliminationHeuristic {
 		Variable variable = null;
 		List<Variable> variables = null;
 		int i = fileVariables.size();
-        while (--i >= 0 && (variables = fileVariables.get(i)).isEmpty())
-			;
+        while (--i >= 0 && (variables = fileVariables.get(i)).isEmpty()) {
+        }
 		if (i >= 0) {
 			variable = variables.get(variables.size() - 1);
 		}

@@ -77,8 +77,6 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
                     numThreads /= 2;
                 }
             }
-            this.ceaResults = results;
-            progress = 100;
         } else {
             for (int i = 0; i < numSimulations; ++i) {
                 sampleNetworkPotentials(probNet);
@@ -88,9 +86,9 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
                 results.add(veEvaluation.getUtility());
                 progress = i * 100 / numSimulations;
             }
-            this.ceaResults = results;
-            progress = 100;
         }
+        this.ceaResults = results;
+        progress = 100;
     }
     
     public void setUseMultithreading(boolean useMultithreading) {
