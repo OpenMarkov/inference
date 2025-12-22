@@ -7,9 +7,8 @@
 
 package org.openmarkov.inference.algorithm.dlimidevaluation;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.logging.OpenMarkovLogger;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
@@ -47,15 +46,9 @@ public class StrategyManager {
     private int[] options;
     private int[] maximumOptions;     // Maximum option for each element
     
-    private Logger logger;
-    
     
     /** Constructs the startegy manager and initializes a random strategy **/
     public StrategyManager(ProbNet probNet, int horizon) {
-        
-        this.logger = LogManager.getLogger(StrategyManager.class.getName());
-        
-        
         this.horizon = horizon;
         orderedNodesBySlice = orderNodesBySlice(probNet);
         
@@ -196,8 +189,8 @@ public class StrategyManager {
      */
     public List<Potential> bruteForce(int limit) throws NonProjectablePotentialException {
         
-        logger.info("");
-        logger.info("[Beginning brute force]");
+        OpenMarkovLogger.LOGGER.info("");
+        OpenMarkovLogger.LOGGER.info("[Beginning brute force]");
         long startTime = System.currentTimeMillis();
         this.createBaseStrategy();
         double bestUtility = this.evaluate();
@@ -215,12 +208,12 @@ public class StrategyManager {
                     bestUtility = utility;
                     bestOptions = this.options.clone(); // Save compressed form of best strategy found
                     bestStrategy = this.getPotentialForm();
-                    logger.info("A new best utility was found: " + bestUtility);
+                    OpenMarkovLogger.LOGGER.info("A new best utility was found: " + bestUtility);
                 }
                 nStrategies++;
                 
                 if (nStrategies % (limit / 20) == 0) {
-                    logger.info((nStrategies) + " strategies evaluated");
+                    OpenMarkovLogger.LOGGER.info((nStrategies) + " strategies evaluated");
                 }
             }
         } catch (IndexOutOfBoundsException e) {
@@ -228,11 +221,11 @@ public class StrategyManager {
         }
         
         long timeElapsed = System.currentTimeMillis() - startTime;
-        logger.info("Best utility of the " + nStrategies + " strategies evaluated: " + bestUtility);
+        OpenMarkovLogger.LOGGER.info("Best utility of the " + nStrategies + " strategies evaluated: " + bestUtility);
         for (Potential policy : bestStrategy) {
-            logger.info(policy.toString());
+            OpenMarkovLogger.LOGGER.info(policy.toString());
         }
-        logger.info("Time elapsed: " + timeElapsed + " ms");
+        OpenMarkovLogger.LOGGER.info("Time elapsed: " + timeElapsed + " ms");
         options = bestOptions; // Reset de best options found to the strategy manager
         return bestStrategy;
     }
@@ -285,8 +278,8 @@ public class StrategyManager {
     public List<Potential> randomWalk(int strategiesEvaluated) throws NonProjectablePotentialException {
         
         // Evaluate strategiesEvaluated random strategies ()
-        logger.info("");
-        logger.info("[Random walk]");
+        OpenMarkovLogger.LOGGER.info("");
+        OpenMarkovLogger.LOGGER.info("[Random walk]");
         long startTime = System.currentTimeMillis();
         double bestUtility = Double.NEGATIVE_INFINITY;
         int nStrategies = 0;
@@ -301,20 +294,20 @@ public class StrategyManager {
                 bestUtility = utility;
                 bestOptions = this.options.clone(); // Save compressed form of best strategy found
                 bestStrategy = this.getPotentialForm();
-                logger.info("A new best utility was found: " + bestUtility);
+                OpenMarkovLogger.LOGGER.info("A new best utility was found: " + bestUtility);
             }
             nStrategies++;
             if (nStrategies % (strategiesEvaluated / 20) == 0) {
-                logger.info((nStrategies) + " strategies evaluated");
+                OpenMarkovLogger.LOGGER.info((nStrategies) + " strategies evaluated");
             }
         }
         
         long timeElapsed = System.currentTimeMillis() - startTime;
-        logger.info("Best utility of the " + nStrategies + " strategies evaluated: " + bestUtility);
+        OpenMarkovLogger.LOGGER.info("Best utility of the " + nStrategies + " strategies evaluated: " + bestUtility);
         for (Potential policy : bestStrategy) {
-            logger.info(policy.toString());
+            OpenMarkovLogger.LOGGER.info(policy.toString());
         }
-        logger.info("Time elapsed: " + timeElapsed + " ms");
+        OpenMarkovLogger.LOGGER.info("Time elapsed: " + timeElapsed + " ms");
         options = bestOptions; // Reset de best options found to the strategy manager
         return bestStrategy;
         

@@ -35,8 +35,6 @@ import java.util.*;
 
 public abstract class StochasticPropagation extends InferenceAlgorithm implements Propagation {
 
-    protected Logger logger;
-
     private static final int DEFAULT_SAMPLE_SIZE = 10000; // Default sample size
     private int sampleSize;
 
@@ -68,7 +66,6 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
     
     StochasticPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
         super(probNet);
-        this.logger = LogManager.getLogger(StochasticPropagation.class.getName());
         // Order the variables ancestrally
         this.sortedVariables = ProbNetOperations.sortTopologically(probNet, probNet.getVariables());
         this.variablesOfInterest = new ArrayList<>(sortedVariables);

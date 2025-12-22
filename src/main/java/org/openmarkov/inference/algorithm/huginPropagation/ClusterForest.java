@@ -145,7 +145,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 		}
 		out.append("\nLinks (" + getLinks().size() + "):");
 		for (Link<ClusterOfVariables> link : getLinks()) {
-			out.append("\n  " + link.getNode1().getName() + " -> " + link.getNode2().getName());
+            out.append("\n  " + link.getFrom().getName() + " -> " + link.getTo().getName());
 		}
 		return out.toString();
 	}

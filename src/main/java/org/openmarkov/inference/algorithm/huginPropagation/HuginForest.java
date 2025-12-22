@@ -22,7 +22,7 @@ import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.inference.algorithm.huginPropagation.action.RemoveMarkovNetNodeEdit;
+import org.openmarkov.core.action.core.RemoveMarkovNetNodeEdit;
 
 import java.util.ArrayList;
 import java.util.HashMap;

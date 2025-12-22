@@ -67,12 +67,12 @@ public class DANOperations {
         
         // Get the links of the node in the original network
         for (Link<Node> link : originalDAN.getLinks(originalNode)) {
-            if (!link.getNode1().equals(originalNode)) {
+            if (!link.getFrom().equals(originalNode)) {
                 continue;
             }
-            Node destinationNode = instantiatedNet.getNode(link.getNode2().getVariable());
+            Node destinationNode = instantiatedNet.getNode(link.getTo().getVariable());
             // Remove link between restricting originalNode and restricted originalNode
-            instantiatedNet.removeLink(link.getNode1().getVariable(), link.getNode2().getVariable(), true);
+            instantiatedNet.removeLink(link.getFrom().getVariable(), link.getTo().getVariable(), true);
             
             if (destinationNode.getNodeType() == NodeType.CHANCE) {
                 if (link.hasRevealingConditions()) {
@@ -255,8 +255,8 @@ public class DANOperations {
         for (Node node : decisionNodes) {
             List<Node> revealedByDecision = new ArrayList<>();
             for (Link<Node> link : node.getLinks()) {
-                if (link.getNode1().equals(node) && link.hasRevealingConditions()) {
-                    revealedByDecision.add(link.getNode2());
+                if (link.getFrom().equals(node) && link.hasRevealingConditions()) {
+                    revealedByDecision.add(link.getTo());
                 }
             }
             revealedNodes.add(revealedByDecision);
@@ -301,8 +301,8 @@ public class DANOperations {
         for (Node node : decisionNodes) {
             List<Node> revealedByDecision = new ArrayList<>();
             for (Link<Node> link : node.getLinks()) {
-                if (link.getNode1().equals(node) && link.hasRevealingConditions()) {
-                    revealedByDecision.add(link.getNode2());
+                if (link.getFrom().equals(node) && link.hasRevealingConditions()) {
+                    revealedByDecision.add(link.getTo());
                 }
             }
             revealedNodes.add(revealedByDecision);
@@ -419,7 +419,7 @@ public class DANOperations {
     public static List<Variable> getAsymmetricObservableVariables(ProbNet probNet) {
         List<Variable> asymetricObservableVariables = new ArrayList<>();
         for (Link<Node> link : probNet.getLinks()) {
-            Node parentNode = link.getNode1();
+            Node parentNode = link.getFrom();
             if (parentNode.isAlwaysObserved() && link.hasRestrictions()) {
                 asymetricObservableVariables.add(parentNode.getVariable());
             }

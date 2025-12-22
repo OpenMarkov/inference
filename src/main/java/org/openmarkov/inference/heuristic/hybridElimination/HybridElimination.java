@@ -43,8 +43,6 @@ public class HybridElimination extends EliminationHeuristic {
      */
     private ProbNet triangulatedNet;
     
-    private Logger logger;
-    
     // Constructor
     
     /**
@@ -63,7 +61,6 @@ public class HybridElimination extends EliminationHeuristic {
 		for (Variable variable : variablesToEliminate) {
 			nodesToEliminate.add(triangulatedNet.getNode(variable));
 		}*/
-        this.logger = LogManager.getLogger(HybridElimination.class);
     }
     
     /**
