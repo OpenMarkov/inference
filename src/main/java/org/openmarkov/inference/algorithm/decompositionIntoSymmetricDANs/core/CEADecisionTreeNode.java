@@ -11,19 +11,19 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
-public class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
-	
+class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
+
 	public CEADecisionTreeNode(Node node) {
 		super(node);
 		// TODO Auto-generated constructor stub
 	}
 
 	public CEADecisionTreeNode(Node node, ProbNet dan) {
-		super(node,dan);
+		super(node, dan);
 	}
 
 	public CEADecisionTreeNode(Variable variable, ProbNet dan) {
-		super(variable,dan);
+		super(variable, dan);
 	}
 
 	@Override
@@ -31,11 +31,10 @@ public class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
 		// TODO Auto-generated method stub
 		return false;
 	}
-	
 
 	@Override
 	public void setOnlyValueForUtility(TablePotential tablePotential) {
-		setUtility(DANOperations.getOnlyValuePotentialCEP((GTablePotential) tablePotential));		
+		setUtility(DANOperations.getOnlyValuePotentialCEP((GTablePotential) tablePotential));
 	}
 
 	@Override
@@ -54,6 +53,5 @@ public class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
 		}
 		return str;
 	}
-
 
 }
