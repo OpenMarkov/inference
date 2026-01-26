@@ -2,7 +2,7 @@ package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs;
 
 import java.util.List;
 
-import org.openmarkov.core.decisiontree.DecisionTreeNode;
+import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.tasks.GenerateDecisionTree;

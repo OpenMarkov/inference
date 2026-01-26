@@ -2,9 +2,9 @@ package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
 import java.text.DecimalFormat;
 
-import org.openmarkov.core.decisiontree.DecisionTreeBranch;
-import org.openmarkov.core.decisiontree.DecisionTreeElement;
-import org.openmarkov.core.decisiontree.DecisionTreeNode;
+import org.openmarkov.core.model.decisiontree.DecisionTreeBranch;
+import org.openmarkov.core.model.decisiontree.DecisionTreeElement;
+import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
