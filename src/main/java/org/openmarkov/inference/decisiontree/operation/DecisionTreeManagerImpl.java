@@ -24,12 +24,23 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.NetworkType;
+import org.openmarkov.core.inference.tasks.GenerateDecisionTree;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.DecompositionGenerateDecisionTree;
 
 /**
  * Implementation of DecisionTreeManager using Inference algorithms.
  */
 public class DecisionTreeManagerImpl implements DecisionTreeManager {
+
+    private GenerateDecisionTreeTaskFactory taskFactory;
+
+    public DecisionTreeManagerImpl() {
+        this(new DecompositionGenerateDecisionTreeTaskFactory());
+    }
+
+    public DecisionTreeManagerImpl(GenerateDecisionTreeTaskFactory taskFactory) {
+        this.taskFactory = taskFactory;
+    }
 
     @Override
     public DecisionTreeElement buildDecisionTree(ProbNet probNet, int depth)
@@ -48,7 +59,8 @@ public class DecisionTreeManagerImpl implements DecisionTreeManager {
         NetworkType networkType = probNet.getNetworkType();
         if (networkType instanceof InfluenceDiagramType || networkType instanceof DecisionAnalysisNetworkType) {
             root = new DecisionTreeBranch(probNet);
-            DecompositionGenerateDecisionTree genDT = new DecompositionGenerateDecisionTree(probNet, depth);
+            root = new DecisionTreeBranch(probNet);
+            GenerateDecisionTree genDT = taskFactory.createTask(probNet, depth);
             genDT.setPreResolutionEvidence(branchEvidence);
             root.setChild(genDT.getDecisionTree());
         }
