@@ -11,7 +11,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
-class EvaluationDecisionTreeNode extends DecisionTreeNode<Double> {
+public class EvaluationDecisionTreeNode extends DecisionTreeNode<Double> {
 
 	// protected double utility = Double.NEGATIVE_INFINITY;
 
