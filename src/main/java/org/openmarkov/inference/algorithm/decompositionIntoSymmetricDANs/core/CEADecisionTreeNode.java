@@ -11,8 +11,16 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
-class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
+/**
+ * This class represents a node of the decision tree used in the evaluation of a DAN with CEPs. It extends the class
+ * DecisionTreeNode, and it is used to store the CEPs resulting from the evaluation of the branches of the decision tree.
+ * 
+ * @author Manuel Arias
+ *
+ */
+public class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
 
+	// Constructors
 	public CEADecisionTreeNode(Node node) {
 		super(node);
 		// TODO Auto-generated constructor stub
@@ -37,6 +45,13 @@ class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
 		setUtility(DANOperations.getOnlyValuePotentialCEP((GTablePotential) tablePotential));
 	}
 
+	/**
+	 * If the CEP has only one interval, it returns a string with the cost and effectiveness 
+	 * of that interval. Otherwise, it returns an empty string.
+	 * @param df DecimalFormat to format the cost and effectiveness values.
+	 * @param addSlashPrefixIfItAddsContent If true, a slash is added at
+	 * the beginning of the string if the CEP has only one interval.
+	 */
 	@Override
 	public String formatUtility(DecimalFormat df, boolean addSlashPrefixIfItAddsContent) {
 		CEP cep = getUtility();
