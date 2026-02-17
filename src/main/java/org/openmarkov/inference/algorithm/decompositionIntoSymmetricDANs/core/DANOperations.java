@@ -62,7 +62,7 @@ public class DANOperations {
         
         // If we are instantiating a decision variable we must project potentials for the selected state of the decision
         if (originalNode != null /*&& originalNode.getNodeType().equals(NodeType.DECISION)*/) {
-                projectPotentials(instantiatedNet, variable, state);
+            projectPotentials(instantiatedNet, variable, state);
         }
         
         // Get the links of the node in the original network
@@ -187,7 +187,7 @@ public class DANOperations {
                     EvidenceCase auxEvidence = evidence.get(auxState);
                     Potential auxPotBranch = (
                             auxPotential instanceof TablePotential || auxPotential instanceof ExactDistrPotential
-                    ) ? auxPotential.project(auxEvidence) : auxPotential.tableProject(auxEvidence, null).get(0);
+                    ) ? auxPotential.project(auxEvidence) : auxPotential.tableProject(auxEvidence, null);
                     branches.add(new TreeADDBranch(Arrays.asList(auxState), newVariable, auxPotBranch, newVars));
                 }
                 newPot.setBranches(branches);
@@ -358,9 +358,12 @@ public class DANOperations {
                 } else {
                     //We ensure here that the first variable of a utility potential is the variable of the utility node.
                     //This condition is necessary to correctly evaluate the network with VariableEliminationCore
-                    List<TablePotential> projectedPotentials = potential.tableProject(decisionEvidence, null);
-                    if (!projectedPotentials.isEmpty()) {
-                        TablePotential potentialProjectedFromTreeADD = projectedPotentials.get(0);
+                    TablePotential potentialProjectedFromTreeADD = null;
+                    try {
+                        potentialProjectedFromTreeADD = potential.tableProject(decisionEvidence, null);
+                    } catch (NonProjectablePotentialException ignored) {
+                    }
+                    if (potentialProjectedFromTreeADD != null) {
                         Potential newPotential;
                         Node newConditionedVariable = probNet
                                 .getNode(potentialProjectedFromTreeADD.getConditionedVariable());

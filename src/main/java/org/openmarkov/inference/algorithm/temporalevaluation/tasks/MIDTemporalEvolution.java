@@ -359,39 +359,36 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         List<Potential> originalPotentials = probNet.getSortedPotentials();
         List<TablePotential> projectedPotentials = new ArrayList<>();
         // each original potential may yield several projected potentials;
-        List<TablePotential> potentials;
+        
         for (Potential potential : originalPotentials) {
             InferenceOptions inferenceOptions = new InferenceOptions(probNet, null);
-            potentials = potential.tableProject(evidenceCase, inferenceOptions, projectedPotentials);
+            List<TablePotential> potentials;
+            TablePotential projectedPotential = potential.tableProject(evidenceCase, inferenceOptions, projectedPotentials);
             
             // Get the main variable of the potential to know if it is of utility or probability
             Variable potentialVariable = potential.getVariable(0);
             
             if (probNet.getNode(potentialVariable).getNodeType() == NodeType.UTILITY) {
-                for (TablePotential projectedPotential : potentials) {
-                    // If the utility potential is a constant potential and it's value it is equals to zero we don't needs it
-                    if (!projectedPotential.getVariables().isEmpty() || projectedPotential.values[0] != 0) {
-                        // We need to distinguish between atemporal and temporal potentials
-                        if (potentialVariable.isTemporal()) {
-                            // Add the potential to the potentials by slice array
-                            utilityPotentialBySlice.get(potentialVariable.getTimeSlice()).add(projectedPotential);
-                        } else {
-                            // Add the potential to the atemporal array
-                            utilityPotentialAtemporal.add(projectedPotential);
-                        }
+                // If the utility potential is a constant potential and it's value it is equals to zero we don't needs it
+                if (!projectedPotential.getVariables().isEmpty() || projectedPotential.values[0] != 0) {
+                    // We need to distinguish between atemporal and temporal potentials
+                    if (potentialVariable.isTemporal()) {
+                        // Add the potential to the potentials by slice array
+                        utilityPotentialBySlice.get(potentialVariable.getTimeSlice()).add(projectedPotential);
+                    } else {
+                        // Add the potential to the atemporal array
+                        utilityPotentialAtemporal.add(projectedPotential);
                     }
                 }
             } else {
-                for (TablePotential projectedPotential : potentials) {
-                    // If the probability potential is a constant potential and it's value it is equals to one we don't needs it
-                    if (!projectedPotential.getVariables().isEmpty() || projectedPotential.values[0] != 1) {
-                        // Same logic as for utility potentials
-                        if (potentialVariable.isTemporal()) {
-                            probabilityPotentialBySlice.get(potentialVariable.getTimeSlice()).add(projectedPotential);
-                        } else {
-                            probabilityPotentialAtemporal.add(projectedPotential);
-                            
-                        }
+                // If the probability potential is a constant potential and it's value it is equals to one we don't needs it
+                if (!projectedPotential.getVariables().isEmpty() || projectedPotential.values[0] != 1) {
+                    // Same logic as for utility potentials
+                    if (potentialVariable.isTemporal()) {
+                        probabilityPotentialBySlice.get(potentialVariable.getTimeSlice()).add(projectedPotential);
+                    } else {
+                        probabilityPotentialAtemporal.add(projectedPotential);
+                        
                     }
                 }
             }
@@ -588,7 +585,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
                                                            PotentialRole.CONDITIONAL_PROBABILITY, new State(getPreResolutionEvidence().getFinding(variableOfInterest)
                                                                                                                                       .getState()));
         //It can be induced evidence from parents
-        TablePotential probPotential = (deltaPotential.tableProject(new EvidenceCase(), null).get(0));
+        TablePotential probPotential = (deltaPotential.tableProject(new EvidenceCase(), null));
         if (conditioningDecision != null) {
             probPotential = (TablePotential) (probPotential).addVariable(conditioningDecision);
         }

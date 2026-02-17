@@ -154,7 +154,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
             deltaPotential = new DeltaPotential(Collections.singletonList(variable),
                                                 PotentialRole.CONDITIONAL_PROBABILITY, new State(evidence.getFinding(variable)
                                                                                                          .getState()));
-            probPotential = deltaPotential.tableProject(new EvidenceCase(), null).get(0);
+            probPotential = deltaPotential.tableProject(new EvidenceCase(), null);
             probPotential.setPotentialRole(PotentialRole.CONDITIONAL_PROBABILITY);
             posteriorValues.put(probNet.getVariable(variable.getName()), probPotential);
         }
