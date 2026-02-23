@@ -7,7 +7,7 @@
 
 package org.openmarkov.inference.heuristic.minimalCliqueSize;
 
-import org.openmarkov.core.action.base.PNUndoableEditEvent;
+import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -132,9 +132,9 @@ public class minimalCliqueSize extends EliminationHeuristic {
 		return potentialSize;
 	}
     
-    @Override public void afterEditHappens(PNUndoableEditEvent event) {
-        super.afterEditHappens(event);
-		Variable variable = getEventVariable(event);
+    @Override public void afterEditExecutes(PNEdit edit) {
+        super.afterEditExecutes(edit);
+        Variable variable = getEventVariable(edit);
 
 		// Create links in graph
 		Node nodeToRemove = variablesNodes.get(variable);

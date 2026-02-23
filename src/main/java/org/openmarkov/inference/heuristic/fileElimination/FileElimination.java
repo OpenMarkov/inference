@@ -8,12 +8,11 @@
 package org.openmarkov.inference.heuristic.fileElimination;
 
 import org.apache.logging.log4j.LogManager;
-import org.openmarkov.core.action.base.PNUndoableEditEvent;
+import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 
-import javax.swing.event.UndoableEditEvent;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -116,7 +115,7 @@ public class FileElimination extends EliminationHeuristic {
 		return variable;
 	}
     
-    @Override public void afterEditHappens(PNUndoableEditEvent e) {
+    @Override public void afterEditExecutes(PNEdit edit) {
 		Variable variableToEliminate = getVariableToDelete();
 		fileVariables.get(0).remove(variableToEliminate);
 	}

@@ -7,9 +7,7 @@
 
 package org.openmarkov.inference.heuristic.hybridElimination;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.openmarkov.core.action.base.PNUndoableEditEvent;
+import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.graph.Link;
@@ -202,12 +200,12 @@ public class HybridElimination extends EliminationHeuristic {
     }
     
     /**
-     * @param event ({@code UndoableEditEvent}) that contains the edit
+     * @param edit ({@code UndoableEditEvent}) that contains the edit
      *              with the {@code variableToDelete}.
      */
-    @Override public void afterEditHappens(PNUndoableEditEvent event) {
-        super.afterEditHappens(event);
-        Variable variableToDelete = getEventVariable(event);
+    @Override public void afterEditExecutes(PNEdit edit) {
+        super.afterEditExecutes(edit);
+        Variable variableToDelete = getEventVariable(edit);
         if (variableToDelete != null) {
             Node nodeToDelete = triangulatedNet.getNode(variableToDelete);
             // Create a clique with the siblings of this node

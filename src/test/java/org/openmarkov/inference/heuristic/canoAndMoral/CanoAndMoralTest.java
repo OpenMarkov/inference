@@ -9,7 +9,6 @@ package org.openmarkov.inference.heuristic.canoAndMoral;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.openmarkov.core.action.base.PNUndoableEditEvent;
 import org.openmarkov.core.action.core.RemoveNodeEdit;
 import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
@@ -118,7 +117,7 @@ public class CanoAndMoralTest {
 	private Variable removeNextVariable(EliminationHeuristic heuristic) {
 		Variable variable = heuristic.getVariableToDelete();
 		RemoveNodeEdit removeEdit = new RemoveNodeEdit(probNet, probNet.getNode(variable));
-        heuristic.afterEditHappens(new PNUndoableEditEvent(removeEdit));
+        heuristic.afterEditExecutes(removeEdit);
 		return variable;
 	}
 	
