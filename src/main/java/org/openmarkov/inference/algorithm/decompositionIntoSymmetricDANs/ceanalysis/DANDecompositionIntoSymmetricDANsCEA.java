@@ -12,7 +12,7 @@ public class DANDecompositionIntoSymmetricDANsCEA extends DANCEAnalysis {
     }
     
     public DANDecompositionIntoSymmetricDANsCEA(ProbNet probNet, EvidenceCase evidenceCase) throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotSupportedOperationException {
-        inferenceProcess = new DANDecompositionIntoSymmetricDANsInference(probNet, true);
+        inferenceProcess = new DANDecompositionIntoSymmetricDANsInference(probNet,evidenceCase, true);
     }
     
 }
