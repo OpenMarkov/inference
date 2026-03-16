@@ -299,6 +299,12 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
                 Variable variable = potential.getVariables().get(0);
                 // selects a cluster containing the variable
                 ClusterOfVariables cluster = clusterForest.getCluster(variable);
+                if (cluster == null) {
+                    // Variable has no cluster — it has no potential in the compiled network
+                    // (e.g. it is absent from the Markov network after projection).
+                    // Skip this evidence finding; inference proceeds on the remaining variables.
+                    continue;
+                }
                 cluster.addEvidencePotential(potential);
             }
         }
