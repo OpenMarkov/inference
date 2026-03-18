@@ -36,11 +36,11 @@
 //     *
 //     * @throws NotEvaluableNetworkException
 //     *             Constructor
-//     * @throws UnexpectedInferenceException
+//     * @
 //     * @throws IncompatibleEvidenceException
 //     */
 //    public VEOptimalPolicies(ProbNet network, Variable decisionVariable)
-//            throws NotEvaluableNetworkException, IncompatibleEvidenceException, UnexpectedInferenceException {
+//            throws NotEvaluableNetworkException, IncompatibleEvidenceException {
 //        probNet = network.copy();
 //        this.decision = decisionVariable;
 //
@@ -53,7 +53,7 @@
 //    }
 //
 //    @Override
-//    public TablePotential getOptimalPolicy() throws UnexpectedInferenceException, NotEvaluableNetworkException, IncompatibleEvidenceException {
+//    public TablePotential getOptimalPolicy() {
 //        return (TablePotential) veEvaluation.getOptimalPolicy(decision);
 //    }
 //

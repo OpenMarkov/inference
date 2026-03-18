@@ -236,7 +236,7 @@ public abstract class ClusterOfVariables {
      * @param storageLevel {@code int}.
      * @return The {@code Potential} sended to {@code child}.
 	 */
-	protected Potential getDowngoingPotential(ClusterOfVariables child, StorageLevel storageLevel) throws NotSupportedOperationException {
+	protected Potential getDowngoingPotential(ClusterOfVariables child, StorageLevel storageLevel) {
 		TablePotential intermediateProduct = getIntermediateProduct();
 		// sends a downgoingMessage to each child;
 		// this message is the product of the intermediateProduct multiplied

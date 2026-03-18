@@ -151,7 +151,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     @Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws NonProjectablePotentialException, CannotNormalizePotentialException {
+    public HashMap<Variable, TablePotential> getPosteriorValues() throws NonProjectablePotentialException {
         return getPosteriorValues(probNet.getVariables());
     }
     
@@ -164,8 +164,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * @return A {@code HashMap} with a potential for each variable
      * identified by the variable name
      */
-    public HashMap<Variable, TablePotential> getPosteriorValues(List<Variable> variablesOfInterest)
-            throws CannotNormalizePotentialException, NonProjectablePotentialException {
+    public HashMap<Variable, TablePotential> getPosteriorValues(List<Variable> variablesOfInterest) {
         // to be returned
         HashMap<Variable, TablePotential> individualProbabilities = new HashMap<>();
         
@@ -211,7 +210,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * {@code variablesOfInterest} join probability table.
      * {@code Potential}
      */
-    public TablePotential getJointProbability(List<Variable> variables) throws CannotNormalizePotentialException, NonProjectablePotentialException {
+    public TablePotential getJointProbability(List<Variable> variables) {
         if (!netCompiled) {
             compilePriorPotentials();
         }

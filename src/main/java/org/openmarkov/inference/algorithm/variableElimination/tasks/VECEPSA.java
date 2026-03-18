@@ -49,7 +49,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
     }
     
     private void resolve()
-            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NotSupportedOperationException, ConstraintViolatedException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
         List<GTablePotential> results = new ArrayList<>();
         progress = 0;
         if (useMultithreading) {
@@ -99,7 +99,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
         this.numSimulations = numSimulations;
     }
     
-    private static void sampleNetworkPotentials(ProbNet probNet) throws NotSupportedOperationException {
+    private static void sampleNetworkPotentials(ProbNet probNet) {
         for (Node node : probNet.getNodes()) {
             List<Potential> sampledPotentials = new ArrayList<>();
             for (Potential potential : node.getPotentials()) {
@@ -111,7 +111,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
     }
     
     @Override public Collection<GTablePotential> getCEPPotentials()
-            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NotSupportedOperationException, ConstraintViolatedException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
         if (ceaResults == null) {
             resolve();
         }
@@ -132,7 +132,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
         }
         
         @Override
-        public GTablePotential call() throws IncompatibleEvidenceException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NotSupportedOperationException, ConstraintViolatedException {
+        public GTablePotential call() throws IncompatibleEvidenceException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
             sampleNetworkPotentials(probNet);
             CEAnalysis veEvaluation = new VECEAnalysis(probNet);
             veEvaluation.setPreResolutionEvidence(getPreResolutionEvidence());

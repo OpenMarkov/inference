@@ -58,7 +58,7 @@ public class DecompositionGenerateDecisionTree implements GenerateDecisionTree {
 	
 
 	@Override
-    public DecisionTreeNode getDecisionTree() throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotSupportedOperationException {
+    public DecisionTreeNode getDecisionTree() throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
 		NetworkType networkType = probNet.getNetworkType();
 						
 		DecisionTreeComputation computation;

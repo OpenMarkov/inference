@@ -100,7 +100,7 @@ public class HuginPropagationTest {
     }
     
     @Test
-    public void testHuginBigNet() throws CannotNormalizePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NonProjectablePotentialException, ConstraintViolatedException {
+    public void testHuginBigNet() throws Exception {
         ProbNet probNet;
         HashMap<Variable, TablePotential> posteriorProbabilities;
 
@@ -156,7 +156,7 @@ public class HuginPropagationTest {
     }
     
     @Test
-    public void testHuginNoEvidence() throws IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NonProjectablePotentialException, ConstraintViolatedException {
+    public void testHuginNoEvidence() throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NonProjectablePotentialException, ConstraintViolatedException {
             ProbNet probNet;
             HashMap<Variable, TablePotential> posteriorProbabilities;
 
@@ -220,7 +220,7 @@ public class HuginPropagationTest {
         }
     
     @Test
-    public void testHuginWithEvidence() throws IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NonProjectablePotentialException, ConstraintViolatedException {
+    public void testHuginWithEvidence() throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NonProjectablePotentialException, ConstraintViolatedException {
             ProbNet probNet;
             HashMap<Variable, TablePotential> posteriorProbabilities;
             for (StorageLevel storage : StorageLevel.values()) {

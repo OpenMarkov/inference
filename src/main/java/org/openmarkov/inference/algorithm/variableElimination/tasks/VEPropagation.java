@@ -108,7 +108,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
         }
     }
     
-    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
         LogManager.getLogger(getClass()).trace("Resolving VEPropagation");
         posteriorValues = new HashMap<>();
         boolean isTemporal = !probNet.hasConstraintOfClass(OnlyAtemporalVariables.class);
@@ -164,7 +164,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
     // Methods
     
     private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence, Variable variableOfInterest)
-            throws CannotNormalizePotentialException {
+            {
         // Build list of variables to eliminate
         List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
         variablesToEliminate.remove(variableOfInterest);
@@ -230,7 +230,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
     }
     
     @Override public HashMap<Variable, TablePotential> getPosteriorValues()
-            throws NonProjectablePotentialException, IncompatibleEvidenceException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
         if (posteriorValues == null) {
             resolve();
         }

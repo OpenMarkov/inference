@@ -437,9 +437,9 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * @param markovToEvaluate Markov ProbNet to be evaluated
      *
      * @throws NonProjectablePotentialException  if a deterministic potential fails to be created
-     * @throws CannotNormalizePotentialException if a potential cannot be normalised
+     * @
      */
-    private void evaluateSlice(int slice, ProbNet markovToEvaluate) throws NonProjectablePotentialException, CannotNormalizePotentialException {
+    private void evaluateSlice(int slice, ProbNet markovToEvaluate) throws NonProjectablePotentialException {
         ProbNet markovForInference = markovToEvaluate.copy();
         //Do variables change? I want to say a variable is removed and another added or it is only changed?. Supposing they not change.
         List<Variable> variablesToEliminate = markovForInference.getChanceAndDecisionVariables();
@@ -509,9 +509,9 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * Computes the temporal evaluation of a probabilistic/utility node or a list of utility nodes depending on
      *
      * @throws NonProjectablePotentialException  if a deterministic potential fails to be created
-     * @throws CannotNormalizePotentialException if a potential cannot be normalised
+     * @
      */
-    private void evaluate() throws NonProjectablePotentialException, CannotNormalizePotentialException {
+    private void evaluate() throws NonProjectablePotentialException {
         
         // First we evaluate the no temporal part of the network, for that we build a Markov network with atemporal
         // probability potentials.
@@ -603,10 +603,10 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      *
      * @return P(TV | D)
      *
-     * @throws CannotNormalizePotentialException
+     * @
      */
     private TablePotential computePosteriorProbability(VariableEliminationCore variableEliminationCore, Variable
-            probabilityVariable) throws CannotNormalizePotentialException {
+            probabilityVariable) {
         // 13/10/2022 only one conditioning decision variable
         TablePotential posteriorValue = variableEliminationCore.getProbability();
         //copied from org.openmarkov.inference.variableElimination.tasks.VEPropagation.InvokeVariableEliminationCore lines 220-236

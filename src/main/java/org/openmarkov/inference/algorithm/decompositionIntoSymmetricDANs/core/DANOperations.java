@@ -55,7 +55,7 @@ public class DANOperations {
      *
      * @return instantiated network
      */
-    public static ProbNet instantiate(ProbNet originalDAN, Variable variable, State state) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, NotSupportedOperationException {
+    public static ProbNet instantiate(ProbNet originalDAN, Variable variable, State state) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         ProbNet instantiatedNet = originalDAN.copy();
         
         Node originalNode = originalDAN.getNode(variable.getName());
@@ -165,7 +165,7 @@ public class DANOperations {
     
     
     private static void updatePotentialsWithNewVariable(ProbNet instantiatedNet, Variable oldVariable,
-                                                        Variable newVariable) throws NonProjectablePotentialException, NotSupportedOperationException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
+                                                        Variable newVariable) throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         Hashtable<State, EvidenceCase> evidence = new Hashtable<>();
         for (State auxState : newVariable.getStates()) {
             EvidenceCase auxEvi = new EvidenceCase();
@@ -206,7 +206,7 @@ public class DANOperations {
      *
      * @return list of instantiated networks
      */
-    public static List<ProbNet> instantiate(ProbNet originalDAN, Variable variable) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, NotSupportedOperationException {
+    public static List<ProbNet> instantiate(ProbNet originalDAN, Variable variable) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         List<ProbNet> instantiatedNetworks = new ArrayList<>();
         for (State state : variable.getStates()) {
             instantiatedNetworks.add(instantiate(originalDAN, variable, state));
@@ -334,7 +334,7 @@ public class DANOperations {
      * @throws NonProjectablePotentialException
      */
     private static void projectPotentials(ProbNet probNet, Variable variable, State state)
-            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NotSupportedOperationException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         
         EvidenceCase decisionEvidence = new EvidenceCase();
         decisionEvidence.addFinding(new Finding(variable, state));
