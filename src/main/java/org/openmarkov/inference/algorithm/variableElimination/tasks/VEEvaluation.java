@@ -53,7 +53,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 	private VariableEliminationCore variableEliminationCore = null;
 	private Variable decisionVariable;
     
-    public VEEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
+    public VEEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
 		super(network);
 	}
 

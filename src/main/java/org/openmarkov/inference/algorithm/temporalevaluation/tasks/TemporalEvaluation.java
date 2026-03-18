@@ -52,7 +52,7 @@ public class TemporalEvaluation extends VariableElimination {
      *
      * @throws NotEvaluableNetworkException Constructor
      */
-    public TemporalEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
+    public TemporalEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
         super(network);
         int numberOfSlices = probNet.getInferenceOptions().getTemporalOptions().getHorizon();
         

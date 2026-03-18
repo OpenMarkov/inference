@@ -11,7 +11,7 @@ import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.exception.PotentialOperationException;
-import org.openmarkov.core.exception.UnreacheableException;
+import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.model.decisiontree.DecisionTreeBranch;
 import org.openmarkov.core.model.decisiontree.DecisionTreeElement;
 import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
@@ -122,7 +122,7 @@ public class DecisionTreeManagerImpl implements DecisionTreeManager {
                 try {
                     newEvi.addFinding(new Finding(branchVariable, branch.getBranchState()));
                 } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
-                    throw new UnreacheableException(e);
+                    throw new UnreachableException(e);
                 }
             }
         }

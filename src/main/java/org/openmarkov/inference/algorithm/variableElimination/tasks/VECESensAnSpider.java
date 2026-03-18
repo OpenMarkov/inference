@@ -39,7 +39,7 @@ public class VECESensAnSpider extends VariableElimination  {
 	/**
 	 * @param network a symmetric network having at least two criteria (and usually decisions and utility nodes)
 	 */
-    public VECESensAnSpider(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
+    public VECESensAnSpider(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
 		super(network);		
 	}
 	
@@ -48,7 +48,7 @@ public class VECESensAnSpider extends VariableElimination  {
 	 * Each iteration is a point at which the uncertainty interval is divided 
 	 * 
 	 */
-    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
+    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
 		
 		uncertainParametersPotentials = new HashMap<UncertainParameter, List<GTablePotential>>();
 		
@@ -81,7 +81,7 @@ public class VECESensAnSpider extends VariableElimination  {
 	 * 
 	 **/
 	public HashMap<UncertainParameter, List<GTablePotential>> getCEPotentials()
-            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
 		resolve();
 		return uncertainParametersPotentials;
 	}

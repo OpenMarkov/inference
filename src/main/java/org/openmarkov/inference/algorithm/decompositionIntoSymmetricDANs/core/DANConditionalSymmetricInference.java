@@ -26,7 +26,7 @@ public class DANConditionalSymmetricInference extends DANInference {
     public DANConditionalSymmetricInference(ProbNet dan, List<Variable> conditioningVariables,
                                             EvidenceCase evidenceCase, boolean isCEA)
             throws NotEvaluableNetworkException.NotApplicableNetwork,
-            NotEvaluableNetworkException.UnsatisfiedContraints,
+            NotEvaluableNetworkException.UnsatisfiedConstraints,
             IncompatibleEvidenceException, NonProjectablePotentialException {
         super(dan, isCEA);
         VariableElimination ver = null;

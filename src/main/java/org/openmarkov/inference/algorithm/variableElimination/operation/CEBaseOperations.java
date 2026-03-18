@@ -9,7 +9,7 @@ package org.openmarkov.inference.algorithm.variableElimination.operation;
 
 import org.openmarkov.core.exception.CostEffectivenessException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
-import org.openmarkov.core.exception.UnreacheableException;
+import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.model.network.CEP;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.Criterion.CECriterion;
@@ -315,7 +315,7 @@ public class CEBaseOperations {
                     allThresholds[partitionIndex]
             );
         }
-        throw new UnreacheableException(new NotSupportedOperationException("Cannot join partitions with 0 partitions."));
+        throw new UnreachableException(new NotSupportedOperationException("Cannot join partitions with 0 partitions."));
     }
     
     private static int countIntervalsToRemove(boolean[] intervalsToRemove) {
@@ -592,7 +592,7 @@ public class CEBaseOperations {
                 return cepBuilder.build(nextStrategyTree, accumulatedCost, accumulatedEff);
             }
         }
-        throw new UnreacheableException(new NotSupportedOperationException("Operation is badly implemented"));
+        throw new UnreachableException(new NotSupportedOperationException("Operation is badly implemented"));
     }
     
     /**

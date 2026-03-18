@@ -49,7 +49,7 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 	/**
 	 * @param network The network used in the inference
 	 */
-    public VariableElimination(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
+    public VariableElimination(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
 		super(network);
         
         setHeuristicFactory((probNet, variables) -> new SimpleElimination(probNet, variables));

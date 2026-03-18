@@ -9,7 +9,7 @@ package org.openmarkov.inference.algorithm.variableElimination.operation;
 
 import org.openmarkov.core.exception.CostEffectivenessException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.UnreacheableException;
+import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.model.network.CEP;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.Criterion.CECriterion;
@@ -116,7 +116,7 @@ public class CEPotentialOperation {
                         influenceDiagram.addLink(node, utilityNode, true);
                     }
                 } catch (NonProjectablePotentialException e1) {
-                    throw new UnreacheableException(e1);
+                    throw new UnreachableException(e1);
                 }
             }
         }

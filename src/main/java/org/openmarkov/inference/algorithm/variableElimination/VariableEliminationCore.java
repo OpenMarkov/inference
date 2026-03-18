@@ -90,7 +90,7 @@ public class VariableEliminationCore {
         try {
             performVariableElimination();
         } catch (DoEditException e) {
-            throw new UnreacheableException(e);
+            throw new UnreachableException(e);
         }
     }
     
@@ -113,7 +113,7 @@ public class VariableEliminationCore {
         try {
             performVariableElimination();
         } catch (DoEditException e) {
-            throw new UnreacheableException(e);
+            throw new UnreachableException(e);
         }
     }
     

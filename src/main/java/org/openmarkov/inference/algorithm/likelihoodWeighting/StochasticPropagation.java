@@ -64,7 +64,7 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
     private HashMap<Variable,TablePotential> lastPosteriorValues;
     
     
-    StochasticPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedContraints, ConstraintViolatedException {
+    StochasticPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
         super(probNet);
         // Order the variables ancestrally
         this.sortedVariables = ProbNetOperations.sortTopologically(probNet, probNet.getVariables());
@@ -110,7 +110,7 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
      * if all the samples are weighted as 0. It could mean that the evidence case is very specific.
      */
     @Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeigthIsZero, NonProjectablePotentialException {
+    public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeightIsZero, NonProjectablePotentialException {
 
         long startTime = System.nanoTime();
 
@@ -181,7 +181,7 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
         }
 
         if (accumulatedWeight == 0) {
-            throw new IncompatibleEvidenceException.SamplesWeigthIsZero(samples);
+            throw new IncompatibleEvidenceException.SamplesWeightIsZero(samples);
         }
 
         HashMap<Variable, TablePotential> posteriorValues = new HashMap<>();
