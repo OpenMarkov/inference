@@ -7,7 +7,6 @@
 
 package org.openmarkov.inference.algorithm.huginPropagation;
 
-import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -88,9 +87,9 @@ public abstract class ClusterOfVariables {
 		// super(null, variables, NodeType.CLUSTER);
 		clusterForest.increaseNumNodes();
 		name = clusterNamePrefix + (clusterForest.getNumNodes() - 1);
-		priorPotentials = new ArrayList<TablePotential>();
-		evidencePotentials = new ArrayList<TablePotential>();
-		separatorVariables = new ArrayList<Variable>();
+		priorPotentials = new ArrayList<>();
+		evidencePotentials = new ArrayList<>();
+		separatorVariables = new ArrayList<>();
 	}
 
 	// Methods
@@ -197,9 +196,9 @@ public abstract class ClusterOfVariables {
 		List<ClusterOfVariables> children = getChildren();
         List<ClusterOfVariables> otherChildren;
 		for (ClusterOfVariables child : children) {
-			List<TablePotential> potentials = new ArrayList<TablePotential>();
+			List<TablePotential> potentials = new ArrayList<>();
 			potentials.add(intermediateProduct);
-            otherChildren = new ArrayList<ClusterOfVariables>(children);
+            otherChildren = new ArrayList<>(children);
 			otherChildren.remove(child);
 			for (ClusterOfVariables otherChild : otherChildren) {
 				potentials.add(otherChild.getUpgoingMessage(storageLevel));
@@ -216,7 +215,7 @@ public abstract class ClusterOfVariables {
 	 */
 	private TablePotential getIntermediateProduct() {
 		// adds the prior potentials and evidence potentials
-		List<TablePotential> potentials = new ArrayList<TablePotential>();
+		List<TablePotential> potentials = new ArrayList<>();
 		potentials.addAll(priorPotentials);
 		potentials.addAll(evidencePotentials);
 		// downgoingMessage is null for root clusters
@@ -242,11 +241,11 @@ public abstract class ClusterOfVariables {
 		// this message is the product of the intermediateProduct multiplied
 		// by the upgoing messages from its other children
 		List<ClusterOfVariables> children = getChildren();
-        List<TablePotential> potentials = new ArrayList<TablePotential>();
+        List<TablePotential> potentials = new ArrayList<>();
 		if (intermediateProduct != null) {
 			potentials.add(intermediateProduct);
 		}
-        List<ClusterOfVariables> otherChildren = new ArrayList<ClusterOfVariables>(children);
+        List<ClusterOfVariables> otherChildren = new ArrayList<>(children);
 		otherChildren.remove(child);
 		for (ClusterOfVariables otherChild : otherChildren) {
 			potentials.add(otherChild.getUpgoingMessage(storageLevel));
@@ -263,7 +262,7 @@ public abstract class ClusterOfVariables {
 			return posteriorPotential;
 		}
 		// adds the prior potentials and evidence potentials
-		List<TablePotential> potentials = new ArrayList<TablePotential>(priorPotentials);
+		List<TablePotential> potentials = new ArrayList<>(priorPotentials);
 		potentials.addAll(evidencePotentials);
 		// recursively invokes collectEvidence on its children
 		// and add the collected potentials
@@ -361,7 +360,7 @@ public abstract class ClusterOfVariables {
 		}
 		out.append("} - ");
         if ((separatorVariables != null) && (!separatorVariables.isEmpty())) {
-			out.append(((separatorVariables.size() == 1) ? "Separator" : "Separators") + ": {");
+			out.append((separatorVariables.size() == 1) ? "Separator" : "Separators").append(": {");
 			for (int i = 0; i < separatorVariables.size(); i++) {
 				out.append(separatorVariables.get(i).getName());
 				if (i < separatorVariables.size() - 1) {
@@ -379,7 +378,7 @@ public abstract class ClusterOfVariables {
 			out.append(" - ");
 		}
         if (priorPotentials != null && !priorPotentials.isEmpty()) {
-			out.append("Prior potentials (" + priorPotentials.size() + "): ");
+			out.append("Prior potentials (").append(priorPotentials.size()).append("): ");
 			for (int i = 0; i < priorPotentials.size(); i++) {
 				out.append(priorPotentials.get(i).toShortString());
 				if (i < priorPotentials.size() - 1) {
