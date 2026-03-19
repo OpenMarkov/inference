@@ -405,10 +405,12 @@ public class CEBaseOperations {
             }
         }
         
-        // Get possible interventions (effectiveness_i > effectiveness_[sigma0])
+        // Get possible interventions (effectiveness_i strictly greater than effectiveness_[sigma0],
+        // using approximate equality to avoid spurious intervals from floating-point rounding errors)
         boolean[] possibleInterventions = new boolean[strategyTrees.length];
         for (int i = 0; i < strategyTrees.length; i++) {
-            if (effectivities[i] > effectivities[sigmaIminus1]) {
+            if (effectivities[i] > effectivities[sigmaIminus1]
+                    && !DiscretePotentialOperations.almostEqual(effectivities[i], effectivities[sigmaIminus1])) {
                 possibleInterventions[i] = true;
             }
         }
