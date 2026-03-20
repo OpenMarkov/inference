@@ -38,7 +38,8 @@ import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Set;
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.stream.Collectors;
 
 public class DANOperations {
@@ -103,7 +104,7 @@ public class DANOperations {
                 
                 if (nonRestrictedStates.isEmpty()) {
                     // Remove destination originalNode and its descendants!
-                    Stack<Node> disposableNodes = new Stack<>();
+                    Deque<Node> disposableNodes = new ArrayDeque<>();
                     disposableNodes.push(destinationNode);
                     while (!disposableNodes.isEmpty()) {
                         Node disposableNode = disposableNodes.pop();
@@ -563,8 +564,8 @@ public class DANOperations {
     
     public static List<Variable> getVariablesObservedByFirstDecision(ProbNet dan) {
         ProbNet idCopy = dan.copy(); // Copy influence diagram
-        Stack<Variable> decisions = BasicOperations.getSequenceOfDecisions(idCopy);
-        Node decisionNode = dan.getNode(decisions.lastElement());
+        Deque<Variable> decisions = BasicOperations.getSequenceOfDecisions(idCopy);
+        Node decisionNode = dan.getNode(decisions.peekLast());
         // Get nodes of the decision parents
         return dan.getParents(decisionNode).stream()
                   .map(Node::getVariable)
