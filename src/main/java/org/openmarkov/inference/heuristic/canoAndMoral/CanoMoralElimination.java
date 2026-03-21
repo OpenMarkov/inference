@@ -143,9 +143,9 @@ public class CanoMoralElimination extends EliminationHeuristic {
             }
         }
         
-        // 4. Expand seed recursively
-        Set<Node> maxClique = null;
-        long maxCliqueSize = 0;
+        // 4. Expand seed recursively; if no expansion is possible, the seed itself is the maximal clique
+        Set<Node> maxClique = seed;
+        long maxCliqueSize = getCliqueSize(seed);
         for (Node node : candidates) {
             Set<Node> expandedSeed = new HashSet<Node>(seed);
             expandedSeed.add(node);
@@ -156,7 +156,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
                 maxClique = maxCliqueCandidate;
             }
         }
-        
+
         return maxClique;
     }
     
@@ -201,21 +201,17 @@ public class CanoMoralElimination extends EliminationHeuristic {
         Set<Node> allNodes = new HashSet<Node>(neighbors);
         allNodes.add(centerNode);
         
-        //TODO: The following code sets maximalCliques to a new empty ArrayList, meaning most of the following code
-        // is unreachable.
-        
         // Set of maximal cliques
         List<Set<Node>> maximalCliques = new ArrayList<Set<Node>>();
-        
+
         for (int numCandidate = 0; numCandidate < candidateCliques.size(); numCandidate++) {
             Set<Node> maximalClique = getMaxClique(candidateCliques.get(numCandidate), allNodes);
-            // Check if this maximal clique is already included in the maximal cliques collection
+            // Add only if not already subsumed by an existing maximal clique
             int numMaximalCliques = maximalCliques.size();
             int i;
             for (i = 0; i < numMaximalCliques && !maximalCliques.get(i).containsAll(maximalClique); i++) {
-            
             }
-            if (i < numMaximalCliques) {
+            if (i == numMaximalCliques) {
                 maximalCliques.add(maximalClique);
             }
         }
