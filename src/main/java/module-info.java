@@ -23,4 +23,5 @@ open module org.openmarkov.inference {
 	exports org.openmarkov.inference.algorithm.variableElimination.tasks;
 	exports org.openmarkov.inference.decisiontree.operation;
 	exports org.openmarkov.inference.heuristic.minimalFillIn;
+	exports org.openmarkov.inference.heuristic.weightedMinFill;
 }
