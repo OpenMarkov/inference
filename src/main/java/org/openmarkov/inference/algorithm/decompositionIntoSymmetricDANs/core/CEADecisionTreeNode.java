@@ -56,7 +56,7 @@ public class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
 	public String formatUtility(DecimalFormat df, boolean addSlashPrefixIfItAddsContent) {
 		CEP cep = getUtility();
 		String str;
-		if (cep.getNumIntervals() == 1) {
+		if (cep.hasStrategyTrees() && cep.getNumIntervals() == 1) {
 			str = "";
 			if (addSlashPrefixIfItAddsContent) {
 				str += " /";
