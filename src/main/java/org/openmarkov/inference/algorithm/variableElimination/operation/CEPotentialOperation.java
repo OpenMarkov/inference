@@ -11,9 +11,9 @@ import org.openmarkov.core.exception.CostEffectivenessException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.model.network.CEP;
-import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.Criterion.CECriterion;
 import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.UtilityFunctionComputer;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
@@ -66,7 +66,7 @@ public class CEPotentialOperation {
      */
     public static List<Node> getUtilitiesWithoutChildren(List<Node> utilityNodes) {
         
-        ArrayList<Node> utilityNodesWithoutChildren = new ArrayList<Node>();
+        ArrayList<Node> utilityNodesWithoutChildren = new ArrayList<>();
         for (Node utilityNode : utilityNodes) {
             if (utilityNode.getNumChildren() == 0) {
                 utilityNodesWithoutChildren.add(utilityNode);
@@ -104,8 +104,8 @@ public class CEPotentialOperation {
             if (utilityNode.isSuperValueNode()) {
                 TablePotential potential;
                 try {
-                    potential = utilityNode.getUtilityFunction();
-                    List<Potential> potentials = new ArrayList<Potential>();
+                    potential = UtilityFunctionComputer.computeUtilityFunction(utilityNode);
+                    List<Potential> potentials = new ArrayList<>();
                     potentials.add(potential);
                     utilityNode.setPotentials(potentials);
                     removeUtilityParents(utilityNode, influenceDiagram);
@@ -156,11 +156,11 @@ public class CEPotentialOperation {
                                                                           GTablePotential gPotential) {
         
         // Create returning potential
-        ArrayList<Variable> gVariables = new ArrayList<Variable>(gPotential.getVariables());
-        ArrayList<Variable> pVariables = new ArrayList<Variable>(potential.getVariables());
-        HashSet<Variable> variablesSet = new LinkedHashSet<Variable>(gVariables);
+        ArrayList<Variable> gVariables = new ArrayList<>(gPotential.getVariables());
+        ArrayList<Variable> pVariables = new ArrayList<>(potential.getVariables());
+        HashSet<Variable> variablesSet = new LinkedHashSet<>(gVariables);
         variablesSet.addAll(pVariables);
-        ArrayList<Variable> variablesResult = new ArrayList<Variable>(variablesSet);
+        ArrayList<Variable> variablesResult = new ArrayList<>(variablesSet);
         
         int numVariablesResult = variablesResult.size();
         //		GTablePotential result = new GTablePotential(variablesResult, PotentialRole.UTILITY);
@@ -267,18 +267,18 @@ public class CEPotentialOperation {
             TablePotential probabilityPotential, GTablePotential utilityPotential, Variable variableToRemove) {
         
         // Create returning potential
-        List<Variable> utilityVariables = new ArrayList<Variable>(utilityPotential.getVariables());
-        List<Variable> probabilityVariables = new ArrayList<Variable>(probabilityPotential.getVariables());
-        HashSet<Variable> variablesResultSet = new LinkedHashSet<Variable>(utilityVariables);
+        List<Variable> utilityVariables = new ArrayList<>(utilityPotential.getVariables());
+        List<Variable> probabilityVariables = new ArrayList<>(probabilityPotential.getVariables());
+        HashSet<Variable> variablesResultSet = new LinkedHashSet<>(utilityVariables);
         variablesResultSet
                 .addAll(probabilityVariables); // All the set of variables contained in gPotential and variableToRemove
         variablesResultSet.remove(variableToRemove); // Except variableToRemove
         
-        List<Variable> referenceVariables = new ArrayList<Variable>(variablesResultSet.size() + 1);
+        List<Variable> referenceVariables = new ArrayList<>(variablesResultSet.size() + 1);
         referenceVariables.add(variableToRemove); // Put variableToRemove in the first place
         referenceVariables.addAll(variablesResultSet);  // Then the remaining.
         
-        List<Variable> variablesResult = new ArrayList<Variable>(variablesResultSet);
+        List<Variable> variablesResult = new ArrayList<>(variablesResultSet);
         // Finally, this is the result
         //		result = new GTablePotential(variablesResult, PotentialRole.UTILITY);
         GTablePotential result = new GTablePotential(variablesResult, PotentialRole.UNSPECIFIED);
@@ -299,7 +299,7 @@ public class CEPotentialOperation {
         
         // Variables for weighted average
         int numStatesVariableToRemove = variableToRemove.getNumStates();
-        List<CEP> partitions = new ArrayList<CEP>(numStatesVariableToRemove);
+        List<CEP> partitions = new ArrayList<>(numStatesVariableToRemove);
         double[] probabilities = new double[numStatesVariableToRemove];
         
         int i = 0;
@@ -371,7 +371,7 @@ public class CEPotentialOperation {
         List<Node> costAndEffectivenessNodes = influenceDiagram.getNodes(NodeType.UTILITY);
         
         // Get parents of cost and effectiveness potentials
-        HashSet<Node> parents = new HashSet<Node>();
+        HashSet<Node> parents = new HashSet<>();
         for (Node costAndEffecivenessNode : costAndEffectivenessNodes) {
             parents.addAll(costAndEffecivenessNode.getParents());
         }
@@ -414,9 +414,9 @@ public class CEPotentialOperation {
                                                                                 TablePotential effectivenessPotential, double lambdaMin, double lambdaMax) {
         
         // Gets the union of the variables of cost and effectiveness potential
-        ArrayList<Variable> costVariables = new ArrayList<Variable>(costPotential.getVariables());
-        ArrayList<Variable> costAndEffectivenessVariables = new ArrayList<Variable>(costVariables);
-        ArrayList<Variable> effectivenessVariables = new ArrayList<Variable>(effectivenessPotential.getVariables());
+        ArrayList<Variable> costVariables = new ArrayList<>(costPotential.getVariables());
+        ArrayList<Variable> costAndEffectivenessVariables = new ArrayList<>(costVariables);
+        ArrayList<Variable> effectivenessVariables = new ArrayList<>(effectivenessPotential.getVariables());
         for (Variable effectivenessVariable : effectivenessVariables) {
             if (!costAndEffectivenessVariables.contains(effectivenessVariable)) {
                 costAndEffectivenessVariables.add(effectivenessVariable);
@@ -424,7 +424,7 @@ public class CEPotentialOperation {
         }
         
         // Get cost and effectiveness potential
-        GTablePotential gPotential = new GTablePotential(new ArrayList<Variable>(costAndEffectivenessVariables),
+        GTablePotential gPotential = new GTablePotential(new ArrayList<>(costAndEffectivenessVariables),
                                                          PotentialRole.UNSPECIFIED);
         //    			new ArrayList<Variable>(costAndEffectivenessVariables), PotentialRole.UTILITY);
         double cost, effectiveness;
@@ -478,7 +478,7 @@ public class CEPotentialOperation {
      */
     private static TablePotential getCostPotential(ProbNet influenceDiagram) {
         List<Variable> variables = influenceDiagram.getVariables();
-        ArrayList<TablePotential> costPotentials = new ArrayList<TablePotential>();
+        ArrayList<TablePotential> costPotentials = new ArrayList<>();
         for (Variable variable : variables) {
             if (CEBaseOperations.isCostVariable(variable)) {
                 Collection<Potential> potentialsVariable = influenceDiagram.getPotentials(variable);
@@ -504,7 +504,7 @@ public class CEPotentialOperation {
      */
     private static TablePotential getEffectivenessPotential(ProbNet influenceDiagram) {
         List<Variable> variables = influenceDiagram.getVariables();
-        ArrayList<TablePotential> effectivenessPotentials = new ArrayList<TablePotential>();
+        ArrayList<TablePotential> effectivenessPotentials = new ArrayList<>();
         for (Variable variable : variables) {
             if (CEBaseOperations.isEffectivenessVariable(variable)) {
                 Collection<Potential> potentialsVariable = influenceDiagram.getPotentials(variable);
@@ -534,17 +534,17 @@ public class CEPotentialOperation {
             throws CostEffectivenessException.PartitionsAndProbabilitiesHaveDifferentSizes {
         
         // create returning potential
-        ArrayList<Variable> potentialVariables = new ArrayList<Variable>(cepsPotential.getVariables());
+        ArrayList<Variable> potentialVariables = new ArrayList<>(cepsPotential.getVariables());
         int numVariables = potentialVariables.size();
         potentialVariables.remove(variableToDelete);
         GTablePotential marginalized = new GTablePotential(potentialVariables, cepsPotential.getPotentialRole());
         
         // create a fictitious potential with variables: decision + remainder
-        ArrayList<Variable> fictitiousVariables = new ArrayList<Variable>();
+        ArrayList<Variable> fictitiousVariables = new ArrayList<>();
         fictitiousVariables.add(variableToDelete);
         fictitiousVariables.addAll(potentialVariables);
         // restore variablesPotential
-        potentialVariables = new ArrayList<Variable>(cepsPotential.getVariables());
+        potentialVariables = new ArrayList<>(cepsPotential.getVariables());
         
         // gets information about variable received: position and num options
         int variablePosition = potentialVariables.indexOf(variableToDelete);
@@ -560,7 +560,7 @@ public class CEPotentialOperation {
         
         int incremented;
         do {
-            ArrayList<CEP> partitions = new ArrayList<CEP>();
+            ArrayList<CEP> partitions = new ArrayList<>();
             for (int i = 0; i < numVariableOptions; i++) {// cross same decision
                 // get partitions of a configuration
                 partitions.add((CEP) cepsPotential.elementTable.get(potentialPosition));
@@ -700,7 +700,7 @@ public class CEPotentialOperation {
     public static GTablePotential ceMaximize(GTablePotential potential, Variable decision) {
         // Generate result potential
         // Get variables
-        ArrayList<Variable> resultPotentialVariables = new ArrayList<Variable>(potential.getVariables());
+        ArrayList<Variable> resultPotentialVariables = new ArrayList<>(potential.getVariables());
         resultPotentialVariables.remove(decision);
         GTablePotential resultPotential = new GTablePotential(resultPotentialVariables, PotentialRole.UNSPECIFIED);
         
@@ -708,9 +708,9 @@ public class CEPotentialOperation {
         // Create the order potential that imposes the order to be followed
         // creating the result potential.
         // Create variables. First: decision; Second: result potential variables
-        ArrayList<Variable> potentialVariables = new ArrayList<Variable>(potential.getVariables());
+        ArrayList<Variable> potentialVariables = new ArrayList<>(potential.getVariables());
         int numVariables = potentialVariables.size();
-        ArrayList<Variable> orderVariables = new ArrayList<Variable>(numVariables);
+        ArrayList<Variable> orderVariables = new ArrayList<>(numVariables);
         orderVariables.add(decision);
         orderVariables.addAll(resultPotentialVariables);
         TablePotential orderPotential = new TablePotential(orderVariables, null);
@@ -724,7 +724,7 @@ public class CEPotentialOperation {
         
         int incrementedVariable;
         do {
-            ArrayList<CEP> partitions = new ArrayList<CEP>();
+            ArrayList<CEP> partitions = new ArrayList<>();
             for (int i = 0; i < numDecisionOptions; i++) {// cross same decision
                 // get partitions of a configuration
                 partitions.add((CEP) potential.elementTable.get(potentialPosition));
