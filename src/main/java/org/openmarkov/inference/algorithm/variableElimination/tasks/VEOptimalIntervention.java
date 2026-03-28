@@ -19,6 +19,7 @@ import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.NoMixedParents;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
+import org.openmarkov.core.model.network.potential.StrategicTablePotential;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
@@ -63,22 +64,29 @@ public class VEOptimalIntervention implements OptimalIntervention {
 	@Override public StrategyTree getOptimalIntervention()
             throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		TablePotential utility = veEvaluation.getUtility();
-		StrategyTree[] strategyTrees = utility.strategyTrees;
+		StrategicTablePotential strategic;
+		if (utility instanceof StrategicTablePotential stp) {
+			strategic = stp;
+		} else {
+			// Wrap in a StrategicTablePotential so we can assign strategyTrees
+			strategic = new StrategicTablePotential(utility.getVariables(), utility.getPotentialRole(), utility.values);
+		}
+		StrategyTree[] strategyTrees = strategic.strategyTrees;
 		// Create strategy tree if it is empty
 		if ((strategyTrees==null)||(strategyTrees.length==0)) {
 			List<Variable> decisions = BasicOperations.getAnAdmissibleOrderOfDecisions(probNet);
             if (!decisions.isEmpty()) {
 			Variable lastVar = decisions.get(decisions.size()-1);
-			StrategyTree auxST = new StrategyTree(lastVar,lastVar.getStates());			
+			StrategyTree auxST = new StrategyTree(lastVar,lastVar.getStates());
 				for (int i=decisions.size()-2;i>=0;i--) {
 					lastVar = decisions.get(i);
 					auxST = new StrategyTree(lastVar, Arrays.asList(lastVar.getStates()), auxST);
 				}
-				utility.strategyTrees = new StrategyTree[1];
-				utility.strategyTrees[0] = auxST;				
+				strategic.strategyTrees = new StrategyTree[1];
+				strategic.strategyTrees[0] = auxST;
 			}
 		}
-		return utility.strategyTrees[0];
+		return strategic.strategyTrees[0];
 	}
 
 	/**

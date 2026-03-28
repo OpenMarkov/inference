@@ -21,6 +21,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.StrategicTablePotential;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
@@ -43,7 +44,7 @@ import java.util.List;
  *
  * @author mluque
  * @author fjdiez
- * @author marias
+ * @author Manuel Arias
  * @author jperez-martin
  * @author artasom
  */
@@ -109,7 +110,8 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 		if (variableEliminationCore == null) {
 			resolve();
 		}
-		return variableEliminationCore.getUtility().strategyTrees[0];
+		TablePotential utility = variableEliminationCore.getUtility();
+		return ((StrategicTablePotential) utility).strategyTrees[0];
 	}
 
 	@Override public HashMap<Variable, Potential> getOptimalPolicies()

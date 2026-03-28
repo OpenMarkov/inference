@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.variableElimination.operation;
 
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.StrategicTablePotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
 import java.util.ArrayList;
@@ -16,6 +17,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * @author Manuel Arias
+ */
 public class VariableEliminationOperations {
 
 	/**
@@ -56,13 +60,7 @@ public class VariableEliminationOperations {
 	 * @return if the TablePotential contains one or more interventions.
 	 */
 	public static boolean containsInterventions(TablePotential tablePotential) {
-		boolean containsInterventions = false;
-		if (tablePotential.strategyTrees != null) {
-			for (int i = 0; !containsInterventions && i < tablePotential.strategyTrees.length; i++) {
-				containsInterventions |= tablePotential.strategyTrees[i] != null;
-			}
-		}
-		return containsInterventions;
+		return tablePotential.hasInterventions();
 	}
 
 	/**
@@ -88,8 +86,7 @@ public class VariableEliminationOperations {
 	 * @return
 	 */
 	public static boolean hasDecisionInIntervention(Variable decision, TablePotential tablePotential) {
-		return containsInterventions(tablePotential) && tablePotential.strategyTrees[0]
-				.hasInterventionForDecision(decision);
+		return tablePotential.hasInterventionForDecision(decision);
 	}
 
 }
