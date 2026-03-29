@@ -136,8 +136,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      *
      * @param markovNet {@code ProbNet}.
      * @param heuristic {@code EliminationHeuristic}.
-     *
-     * @throws DoEditException DoEditException
      */
     protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic);
     

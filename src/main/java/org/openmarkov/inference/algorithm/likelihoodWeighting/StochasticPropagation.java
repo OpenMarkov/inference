@@ -106,8 +106,6 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
      * stores the samples in the variable {@code samples} .
      *
      * @return the approximate posterior value(s) for each variable of interest.
-     * @throws IncompatibleEvidenceException When postResolutionEvidence contradicts preResolutionEvidence, or
-     * if all the samples are weighted as 0. It could mean that the evidence case is very specific.
      */
     @Override
     public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeightIsZero, NonProjectablePotentialException {
