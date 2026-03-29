@@ -24,6 +24,14 @@ public class ChanceVariableElimination {
 	TablePotential marginalProbability;
 	List<TablePotential> utilityPotentials;
 
+	/**
+	 * Eliminates a chance variable by marginalizing (summing out) probability potentials and
+	 * computing expected utility for each criterion.
+	 *
+	 * @param variableToDelete       the chance variable to sum out
+	 * @param probPotentials         probability potentials that depend on the variable
+	 * @param inputUtilityPotentials utility potentials that depend on the variable
+	 */
 	public ChanceVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials,
                                      List<TablePotential> inputUtilityPotentials) {
 
@@ -73,6 +81,13 @@ public class ChanceVariableElimination {
 		}
 	}
 
+	/**
+	 * Checks whether any value in the given potential falls outside the valid probability
+	 * range [0, 1].
+	 *
+	 * @param pot the table potential to check (may be {@code null})
+	 * @return {@code true} if any value is outside [0, 1], {@code false} otherwise
+	 */
 	public static boolean hasIncorrectProbability(TablePotential pot) {
 		boolean isCorrect = true;
 		if (pot != null) {

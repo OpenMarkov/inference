@@ -29,6 +29,11 @@ import org.openmarkov.inference.algorithm.variableElimination.tasks.VariableElim
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Evaluates temporal (dynamic) networks by processing each time slice sequentially.
+ * For each slice, the utility potentials are evaluated using variable elimination,
+ * producing a utility potential per time slice plus an atemporal utility component.
+ */
 public class TemporalEvaluation extends VariableElimination {
     
     private VariableEliminationCore variableEliminationCore = null;

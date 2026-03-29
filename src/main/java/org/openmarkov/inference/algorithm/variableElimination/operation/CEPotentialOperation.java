@@ -33,6 +33,10 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 
+/**
+ * Operations on cost-effectiveness potentials (CEP). Provides methods for combining,
+ * marginalizing, and maximizing cost-effectiveness partitions during influence diagram evaluation.
+ */
 public class CEPotentialOperation {
     
     private final static int COST = 0;
@@ -60,9 +64,11 @@ public class CEPotentialOperation {
     }
     
     /**
-     * @param utilityNodes Utility nodes without parents
+     * Filters a list of utility nodes to return only those that have no child nodes
+     * (i.e., leaf utility nodes in the network).
      *
-     * @return A list of utility nodes without parents.
+     * @param utilityNodes the utility nodes to filter
+     * @return a list containing only utility nodes without children
      */
     public static List<Node> getUtilitiesWithoutChildren(List<Node> utilityNodes) {
         

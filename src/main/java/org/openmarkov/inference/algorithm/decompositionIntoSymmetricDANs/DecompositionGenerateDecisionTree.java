@@ -16,6 +16,10 @@ import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.ceanaly
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.evaluation.DANDecisionTreeEvaluation;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.evaluation.IDDecisionTreeEvaluation;
 
+/**
+ * Generates a decision tree from a probabilistic network (ID or DAN) by decomposing it
+ * into symmetric sub-problems. Supports both unicriterion and cost-effectiveness analysis.
+ */
 public class DecompositionGenerateDecisionTree implements GenerateDecisionTree {
 	
 	private ProbNet probNet;

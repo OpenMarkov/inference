@@ -32,6 +32,10 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
+ * Base operations for cost-effectiveness analysis (CEA). Implements the core algorithms
+ * for maximizing cost-effectiveness partitions (CEPs) over decision variables, including
+ * deterministic CEA, dominance checks, and interval subdivision.
+ *
  * @author Manuel Arias
  */
 public class CEBaseOperations {

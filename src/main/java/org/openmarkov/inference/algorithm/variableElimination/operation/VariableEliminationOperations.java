@@ -18,14 +18,20 @@ import java.util.List;
 import java.util.Set;
 
 /**
+ * Utility methods for ordering and filtering potentials during variable elimination,
+ * particularly for handling strategy-tree interventions.
+ *
  * @author Manuel Arias
  */
 public class VariableEliminationOperations {
 
 	/**
-	 * @param utilityPotentialsVariable
-	 * @param decisionsUntilEnd
-	 * @return List of ordered TablePotentials
+	 * Orders utility potentials according to the partial order induced by the remaining
+	 * decisions. Potentials with interventions for earlier decisions come first.
+	 *
+	 * @param utilityPotentialsVariable the utility potentials to order
+	 * @param decisionsUntilEnd         the remaining decision variables in elimination order
+	 * @return a list of table potentials ordered by the partial order of decisions
 	 */
 	public static List<TablePotential> orderPotentialsByPartialOrder(List<TablePotential> utilityPotentialsVariable,
 			List<Variable> decisionsUntilEnd) {
@@ -56,17 +62,21 @@ public class VariableEliminationOperations {
 	}
 
 	/**
-	 * @param tablePotential
-	 * @return if the TablePotential contains one or more interventions.
+	 * Checks whether the given table potential contains strategy-tree interventions.
+	 *
+	 * @param tablePotential the potential to check
+	 * @return {@code true} if the potential has one or more interventions
 	 */
 	public static boolean containsInterventions(TablePotential tablePotential) {
 		return tablePotential.hasInterventions();
 	}
 
 	/**
-	 * @param decision
-	 * @param potentials
-	 * @return
+	 * Returns the subset of potentials that have a strategy-tree intervention for the given decision.
+	 *
+	 * @param decision   the decision variable to look for in interventions
+	 * @param potentials the collection of potentials to filter
+	 * @return potentials whose interventions reference the given decision
 	 */
 	public static Set<TablePotential> getPotentialsWithDecisionInIntervention(Variable decision,
 			Collection<TablePotential> potentials) {
@@ -81,9 +91,11 @@ public class VariableEliminationOperations {
 	}
 
 	/**
-	 * @param decision
-	 * @param tablePotential
-	 * @return
+	 * Checks whether the given potential has a strategy-tree intervention for the specified decision.
+	 *
+	 * @param decision       the decision variable to check
+	 * @param tablePotential the potential to inspect
+	 * @return {@code true} if the potential has an intervention for the decision
 	 */
 	public static boolean hasDecisionInIntervention(Variable decision, TablePotential tablePotential) {
 		return tablePotential.hasInterventionForDecision(decision);

@@ -120,7 +120,8 @@ public class VariableEliminationCore {
     // Methods
     
     /**
-     *
+     * Executes the variable elimination loop, repeatedly asking the heuristic for
+     * the next variable to eliminate until none remain.
      */
     private void performVariableElimination() throws DoEditException {
         while (true) {
@@ -131,11 +132,11 @@ public class VariableEliminationCore {
     }
     
     /**
-     * @param variableToDelete
+     * Eliminates a single variable from the Markov decision network. For chance variables,
+     * performs marginalization (sum out); for decision variables, performs maximization.
      *
-     * @throws PotentialOperationException
-     * @throws CostEffectivenessException
-     * @throws DoEditException
+     * @param variableToDelete the variable to eliminate
+     * @throws DoEditException if the node removal edit fails
      */
     @SuppressWarnings("rawtypes") private void eliminateVariable(Variable variableToDelete)
             throws DoEditException {
@@ -222,16 +223,19 @@ public class VariableEliminationCore {
     }
     
     /**
-     * @return {@code Map} with key = {@code Variable} and value = {@code Potential}
+     * Returns the optimal policies computed during variable elimination, one per decision variable.
+     *
+     * @return map from decision variable to its optimal policy potential
      */
     public Map<? extends Variable, ? extends Potential> getOptimalPolicies() {
         return optimalPolicies;
     }
     
     /**
-     * @param decisionVariable
+     * Returns the optimal policy for a specific decision variable.
      *
-     * @return The policy of {@code decisionVariable}. {@code Potential}
+     * @param decisionVariable the decision variable whose policy is requested
+     * @return the optimal policy potential, or {@code null} if not computed
      */
     public Potential getOptimalPolicy(Variable decisionVariable) {
         return optimalPolicies.get(decisionVariable);
@@ -239,7 +243,11 @@ public class VariableEliminationCore {
     
     
     /**
-     * @return TablePotential
+     * Returns the global expected utility after variable elimination. In unicriterion mode,
+     * sums all remaining utility potentials; in bicriteria mode, returns a
+     * {@link GTablePotential} of cost-effectiveness partitions.
+     *
+     * @return the global utility potential
      */
     public TablePotential getUtility() {
         List<Potential> utilityPotentials = markovDecisionNetwork.getAdditivePotentials();
@@ -269,7 +277,10 @@ public class VariableEliminationCore {
     
     
     /**
-     * @return {@code TablePotential}
+     * Legacy version of {@link #getUtility()}. Retained for backward compatibility.
+     *
+     * @return the global utility potential
+     * @deprecated use {@link #getUtility()} instead
      */
     public TablePotential getUtilityOld() {
         List<Potential> utilityPotentials = markovDecisionNetwork.getAdditivePotentials();
@@ -313,11 +324,12 @@ public class VariableEliminationCore {
     }
     
     /**
-     * Common code of the two constructors.
+     * Common code of the two constructors. Initializes the network, heuristic,
+     * optimal-policies map, and lambda bounds.
      *
-     * @param markovDecisionNetwork {@code ProbNet}
-     * @param heuristic             {@code EliminationHeuristic}
-     * @param isUnicriterion
+     * @param markovDecisionNetwork the Markov decision network to solve
+     * @param heuristic             the elimination heuristic to determine variable order
+     * @param isUnicriterion        {@code true} for single-criterion analysis, {@code false} for cost-effectiveness
      */
     private void initialize(ProbNet markovDecisionNetwork, EliminationHeuristic heuristic, boolean isUnicriterion) {
         

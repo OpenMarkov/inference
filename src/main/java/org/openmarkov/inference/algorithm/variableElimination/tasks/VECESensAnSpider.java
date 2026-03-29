@@ -25,9 +25,13 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
+ * Sensitivity analysis spider diagram for cost-effectiveness models. For each uncertain
+ * parameter, systematically samples the parameter over its uncertainty interval and performs
+ * a cost-effectiveness analysis at each sample point.
+ *
  * @author jperez-martin
  */
-public class VECESensAnSpider extends VariableElimination  {	
+public class VECESensAnSpider extends VariableElimination  {
 	
 	private Collection<GTablePotential> ceaResults = null;	
 	private int iterations;
@@ -87,22 +91,37 @@ public class VECESensAnSpider extends VariableElimination  {
 	}
 	
 	/**
-	 * 
-	 * @param decisionSelected
+	 * Sets the decision variable for the cost-effectiveness analysis.
+	 *
+	 * @param decisionSelected the decision variable to condition on
 	 */
-	//@Override ????????
 	public void setDecisionVariable(Variable decisionSelected) {
 		this.decisionVariable = decisionSelected;
 	}		
 	
+	/**
+	 * Sets the number of sample points (iterations) along the uncertainty interval.
+	 *
+	 * @param numSimulations number of iterations
+	 */
 	public void setNumIterations(int numSimulations) {
 		this.iterations = numSimulations;
 	}
 	
+	/**
+	 * Sets the uncertain parameters to be varied in the sensitivity analysis.
+	 *
+	 * @param uncertainParameters the uncertain parameters to analyze
+	 */
 	public void setUncertainParameters(List<UncertainParameter> uncertainParameters) {
 		this.uncertainParameters = uncertainParameters;
 	}
 	
+	/**
+	 * Sets the axis variation mode that determines how the uncertainty interval is computed.
+	 *
+	 * @param axisVariation the axis variation strategy
+	 */
 	public void setAxisVariation(AxisVariation axisVariation) {
 		this.axisVariation = axisVariation;		
 	}

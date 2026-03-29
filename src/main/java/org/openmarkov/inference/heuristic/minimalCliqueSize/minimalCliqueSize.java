@@ -19,7 +19,9 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Hello world!
+ * Elimination heuristic that chooses the variable whose elimination creates the smallest
+ * clique (fewest variables). Ties are broken by the total potential size of the resulting clique.
+ * Based on U. Kjaerulff's proposal (1993).
  */
 public class minimalCliqueSize extends EliminationHeuristic {
 

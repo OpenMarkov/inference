@@ -47,7 +47,13 @@ public class StrategyManager {
     private int[] maximumOptions;     // Maximum option for each element
     
     
-    /** Constructs the startegy manager and initializes a random strategy **/
+    /**
+     * Constructs the strategy manager for a given expanded temporal network and initializes
+     * a random strategy. Orders nodes by time slice and builds the strategy encoding.
+     *
+     * @param probNet the expanded temporal probabilistic network
+     * @param horizon the furthest time slice index
+     */
     public StrategyManager(ProbNet probNet, int horizon) {
         this.horizon = horizon;
         orderedNodesBySlice = orderNodesBySlice(probNet);

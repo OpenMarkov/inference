@@ -31,6 +31,11 @@ import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Abstract base class for all inference tasks that use the variable elimination algorithm.
+ * Provides common preprocessing steps (network expansion, evidence extension, discretization,
+ * policy imposition) and a heuristic factory for determining variable elimination order.
+ */
 public abstract class VariableElimination extends InferenceAlgorithm {
 
 	/**
@@ -129,6 +134,17 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 		this.heuristicFactory = heuristicFactory;
 	}
 
+	/**
+	 * Creates an elimination heuristic instance by projecting the partial order of variables
+	 * and delegating to the configured heuristic factory.
+	 *
+	 * @param markovNetworkInference the Markov network used for inference
+	 * @param queryVariables         variables of interest (not to be eliminated)
+	 * @param evidenceVariables      observed variables from evidence
+	 * @param conditioningVariables  variables to condition on (kept in results)
+	 * @param variablesToEliminate   variables that should be eliminated
+	 * @return a configured elimination heuristic
+	 */
 	protected EliminationHeuristic heuristicFactory(ProbNet markovNetworkInference, List<Variable> queryVariables,
 			List<Variable> evidenceVariables, List<Variable> conditioningVariables,
 			List<Variable> variablesToEliminate) {

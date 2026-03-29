@@ -27,6 +27,16 @@ public class DecisionVariableElimination {
 	TablePotential utility;
 	TablePotential optimalPolicy;
     
+    /**
+     * Eliminates a decision variable by maximizing the total utility over the decision's states
+     * and computing the optimal policy.
+     *
+     * @param variableToDelete       the decision variable to eliminate
+     * @param probPotentials         probability potentials that depend on the variable
+     * @param inputUtilityPotentials utility potentials that depend on the variable
+     * @throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther if evidence is incompatible
+     * @throws NonProjectablePotentialException if a potential cannot be projected
+     */
     public DecisionVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials, List<TablePotential> inputUtilityPotentials) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
 		// all the potentials have the same criterion
 		TablePotential totalUtility = DiscretePotentialOperations.sum(inputUtilityPotentials);
@@ -51,14 +61,29 @@ public class DecisionVariableElimination {
 		}
 	}
 
+	/**
+	 * Returns the probability potential after projecting out the decision variable.
+	 *
+	 * @return the projected probability potential
+	 */
 	public TablePotential getProjectedProbability() {
 		return projectedProbability;
 	}
 
+	/**
+	 * Returns the maximized utility potential after eliminating the decision variable.
+	 *
+	 * @return the maximized utility potential
+	 */
 	public TablePotential getUtility() {
 		return utility;
 	}
 
+	/**
+	 * Returns the optimal policy (deterministic or stochastic) for the eliminated decision variable.
+	 *
+	 * @return the optimal policy potential, or {@code null} for cost-effectiveness analysis
+	 */
 	public TablePotential getOptimalPolicy() {
 		return optimalPolicy;
 	}
