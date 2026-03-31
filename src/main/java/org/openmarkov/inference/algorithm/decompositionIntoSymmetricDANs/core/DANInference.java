@@ -78,8 +78,8 @@ public abstract class DANInference {
      *          Third, it stores the resulting probability and utility potentials in the corresponding attributes.
      */
     protected void conditionEliminateChanceAndSetProbabilityAndUtility(ProbNet dan, Variable x) throws PotentialOperationException.DifferentSizesInPotentialsAndStates {
-        TablePotential conditionedProbabilityPotential = DiscretePotentialOperations.merge(x, childrenProbability);
-        TablePotential conditionedUtilityPotential = DiscretePotentialOperations.merge(x, childrenUtility);
+        TablePotential conditionedProbabilityPotential = (TablePotential) DiscretePotentialOperations.merge(x, childrenProbability);
+        TablePotential conditionedUtilityPotential = (TablePotential) DiscretePotentialOperations.merge(x, childrenUtility);
         eliminateChanceVariable(dan, x, conditionedProbabilityPotential, conditionedUtilityPotential);
     }
     
@@ -126,7 +126,7 @@ public abstract class DANInference {
     protected void conditionMaximizeAndSetProbabilityAndUtility(ProbNet dan, Variable d) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
         // We take the probability of any of the children, as it should be equal
         setProbability(childrenProbability.get(0));
-        TablePotential conditionedUtilityPotential = DiscretePotentialOperations.merge(d, childrenUtility);
+        TablePotential conditionedUtilityPotential = (TablePotential) DiscretePotentialOperations.merge(d, childrenUtility);
         maximizeAndSetUtility(dan, d, childrenProbability.get(0), conditionedUtilityPotential);
     }
     
