@@ -21,16 +21,13 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.StrategicTablePotential;
+import org.openmarkov.core.model.network.potential.StrategyCarrier;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.inference.algorithm.variableElimination.VariableEliminationCore;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 /**
  * Task: Evaluation
@@ -83,7 +80,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 		}
 
 		// Create heuristic instance
-		EliminationHeuristic heuristic = heuristicFactory(probNet, new ArrayList<Variable>(),
+		EliminationHeuristic heuristic = heuristicFactory(probNet, new ArrayList<>(),
 				getPreResolutionEvidence().getVariables(), getConditioningVariables(), variablesToEliminate);
 
 		variableEliminationCore = new VariableEliminationCore(markovNetworkInference, heuristic, true);
@@ -111,7 +108,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 			resolve();
 		}
 		TablePotential utility = variableEliminationCore.getUtility();
-		return ((StrategicTablePotential) utility).strategyTrees[0];
+		return ((StrategyCarrier) utility).getStrategyTrees()[0];
 	}
 
 	@Override public HashMap<Variable, Potential> getOptimalPolicies()
@@ -126,7 +123,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 		// Set uniform policy to those nodes without policy calculated by the inference algorithm (and without imposed policy)
 		for (Variable dec: probNet.getVariables(NodeType.DECISION)) {
 			if (!optimalPolicies.containsKey(dec) && !TaskUtilities.hasImposedPolicy(probNet, dec)) {
-				Potential pot = new UniformPotential(Arrays.asList(dec),PotentialRole.CONDITIONAL_PROBABILITY);
+				Potential pot = new UniformPotential(Collections.singletonList(dec),PotentialRole.CONDITIONAL_PROBABILITY);
 				optimalPolicies.put(dec, pot);
 			}
 		}

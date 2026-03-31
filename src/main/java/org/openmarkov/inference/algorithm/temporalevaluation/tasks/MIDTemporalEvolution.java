@@ -236,8 +236,8 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     @Override
     public HashMap<Variable, TablePotential> getTemporalEvolutionWithDiscount() {
         getTemporalEvolution();
-        posteriorValues.entrySet()
-                       .forEach(entry -> discountedPosteriorValues.put(entry.getKey(), applyDiscount(entry.getKey(), entry.getValue())));
+        posteriorValues.forEach((key, value) ->
+                discountedPosteriorValues.put(key, applyDiscount(key, value)));
         return discountedPosteriorValues;
     }
     
@@ -403,7 +403,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     private ProbNet buildAtemporalAndFirstSlice() {
         // With atemporal part analysed, we build then a markov network to analyse the first slice (slice zero)
         List<TablePotential> atemporalAndFirstSlicePotentials = new ArrayList<>();
-        atemporalAndFirstSlicePotentials.addAll(probabilityPotentialBySlice.get(0));
+        atemporalAndFirstSlicePotentials.addAll(probabilityPotentialBySlice.getFirst());
         // We add and keep all atemporal probability potentials because they could affect all the network
         atemporalAndFirstSlicePotentials.addAll(probabilityPotentialAtemporal);
         return probNet.buildMarkovDecisionNetwork(atemporalAndFirstSlicePotentials);
@@ -422,7 +422,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
             markovForInference.addPotential(utilityPotential);
         }
         // Create heuristic instance
-        EliminationHeuristic heuristic = heuristicFactory(markovForInference, new ArrayList<Variable>(),
+        EliminationHeuristic heuristic = heuristicFactory(markovForInference, new ArrayList<>(),
                                                           getPreResolutionEvidence().getVariables(), getConditioningVariables(),
                                                           markovForInference.getChanceAndDecisionVariables());
         VariableEliminationCore variableEliminationCore = new VariableEliminationCore(markovForInference, heuristic, isUnicriterion);
@@ -499,7 +499,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
             } catch (IndexOutOfBoundsException ignored) {
             }
         });
-        EliminationHeuristic heuristic = heuristicFactory(markovToEvaluate, new ArrayList<Variable>(),
+        EliminationHeuristic heuristic = heuristicFactory(markovToEvaluate, new ArrayList<>(),
                                                           getPreResolutionEvidence().getVariables(), conditioningVariables, previousVariables);
         VariableEliminationCore variableEliminationCore = new VariableEliminationCore(markovToEvaluate, heuristic, isUnicriterion);
         return variableEliminationCore.getMarkovDecisionNetwork();
@@ -610,7 +610,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         // 13/10/2022 only one conditioning decision variable
         TablePotential posteriorValue = variableEliminationCore.getProbability();
         //copied from org.openmarkov.inference.variableElimination.tasks.VEPropagation.InvokeVariableEliminationCore lines 220-236
-        if (posteriorValue.getVariables().get(0) != probabilityVariable) {
+        if (posteriorValue.getVariables().getFirst() != probabilityVariable) {
             // TODO - Comprobar este código
             List<Variable> orderedVariables = new ArrayList<>(Arrays.asList(probabilityVariable, conditioningDecision));
             posteriorValue = (TablePotential) posteriorValue.reorder(orderedVariables);
@@ -641,7 +641,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         // Get the discount rate
         double discountRate = 1.0 / (Math.pow((1.0 + discount), temporalUtility.getTimeSlice()));
         TablePotential discountedPotential = new TablePotential(utilityPotential);
-        discountedPotential.scalePotential(discountRate);
+        discountedPotential.scale(discountRate);
         return discountedPotential;
     }
     

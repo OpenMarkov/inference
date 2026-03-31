@@ -37,8 +37,8 @@ import java.util.List;
  */
 public class VEOptimalIntervention implements OptimalIntervention {
     
-    private VEEvaluation veEvaluation;
-	private ProbNet probNet;
+    private final VEEvaluation veEvaluation;
+	private final ProbNet probNet;
 
 	/**
 	 * @param probNet a network (usually containing decisions and utility nodes)
@@ -71,12 +71,12 @@ public class VEOptimalIntervention implements OptimalIntervention {
 			// Wrap in a StrategicTablePotential so we can assign strategyTrees
 			strategic = new StrategicTablePotential(utility.getVariables(), utility.getPotentialRole(), utility.values);
 		}
-		StrategyTree[] strategyTrees = strategic.strategyTrees;
+		StrategyTree[] strategyTrees = strategic.getStrategyTrees();
 		// Create strategy tree if it is empty
 		if ((strategyTrees==null)||(strategyTrees.length==0)) {
 			List<Variable> decisions = BasicOperations.getAnAdmissibleOrderOfDecisions(probNet);
             if (!decisions.isEmpty()) {
-			Variable lastVar = decisions.get(decisions.size()-1);
+			Variable lastVar = decisions.getLast();
 			StrategyTree auxST = new StrategyTree(lastVar,lastVar.getStates());
 				for (int i=decisions.size()-2;i>=0;i--) {
 					lastVar = decisions.get(i);
@@ -86,7 +86,7 @@ public class VEOptimalIntervention implements OptimalIntervention {
 				strategic.strategyTrees[0] = auxST;
 			}
 		}
-		return strategic.strategyTrees[0];
+		return strategic.getStrategyTrees()[0];
 	}
 
 	/**
