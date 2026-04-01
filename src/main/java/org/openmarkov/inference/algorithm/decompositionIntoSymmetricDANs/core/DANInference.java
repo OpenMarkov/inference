@@ -14,6 +14,9 @@ import org.openmarkov.core.exception.PotentialOperationException;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.AbstractIndexedPotential;
+import org.openmarkov.core.model.network.potential.GTablePotential;
+import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.inference.algorithm.variableElimination.ChanceVariableElimination;
@@ -35,15 +38,15 @@ public abstract class DANInference {
     
     protected ProbNet probNet;
     
-    protected TablePotential utility;
-    
-    
+    protected Potential utility;
+
+
     /**
      * These two attributes are used for storing the results of evaluating the children in a decomposition scheme
      * The i-th element of each list corresponds to the result of the evaluation of the i-th child
      */
     protected List<TablePotential> childrenProbability;
-    protected List<TablePotential> childrenUtility;
+    protected List<Potential> childrenUtility;
     
     public DANInference(ProbNet network, boolean isCEAnalysis2) {
         this.probNet = network.copy();
@@ -59,7 +62,7 @@ public abstract class DANInference {
         this.probability = probability;
     }
     
-    protected void setUtility(TablePotential util) {
+    protected void setUtility(Potential util) {
         if (util.getCriterion() == null) {
             util.setCriterion(this.probNet.getDecisionCriteria().get(0));
         }
@@ -77,9 +80,10 @@ public abstract class DANInference {
      *          Second, it marginalizes 'x' out of the resulting potentials of the first step.
      *          Third, it stores the resulting probability and utility potentials in the corresponding attributes.
      */
+    @SuppressWarnings("unchecked")
     protected void conditionEliminateChanceAndSetProbabilityAndUtility(ProbNet dan, Variable x) throws PotentialOperationException.DifferentSizesInPotentialsAndStates {
         TablePotential conditionedProbabilityPotential = (TablePotential) DiscretePotentialOperations.merge(x, childrenProbability);
-        TablePotential conditionedUtilityPotential = (TablePotential) DiscretePotentialOperations.merge(x, childrenUtility);
+        Potential conditionedUtilityPotential = (Potential) DiscretePotentialOperations.merge(x, (List<? extends AbstractIndexedPotential>)(List<?>) childrenUtility);
         eliminateChanceVariable(dan, x, conditionedProbabilityPotential, conditionedUtilityPotential);
     }
     
@@ -94,22 +98,29 @@ public abstract class DANInference {
      *                             "probability" and "utility" respectively.
      */
     protected void eliminateChanceVariable(ProbNet dan, Variable x, TablePotential probabilityPotential,
-                                           TablePotential utilityPotential) {
+                                           Potential utilityPotential) {
         ChanceVariableElimination elimination =
                 new ChanceVariableElimination(x, Arrays.asList(probabilityPotential),
                                               Arrays.asList(utilityPotential));
         setProbability(elimination.getMarginalProbability());
-        setUtility(DiscretePotentialOperations.sum(elimination.getUtilityPotentials()));
+        List<Potential> eliminatedUtilityPotentials = elimination.getUtilityPotentials();
+        if (eliminatedUtilityPotentials.size() == 1 && eliminatedUtilityPotentials.get(0) instanceof GTablePotential) {
+            setUtility(eliminatedUtilityPotentials.get(0));
+        } else {
+            @SuppressWarnings("unchecked")
+            List<TablePotential> utilityTablePotentials = (List<TablePotential>)(List<?>) eliminatedUtilityPotentials;
+            setUtility(DiscretePotentialOperations.sum(utilityTablePotentials));
+        }
     }
     
     protected void maximizeAndSetUtility(ProbNet dan, Variable rootDecision, TablePotential probability,
-                                         TablePotential conditionedUtilityPotential) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
+                                         Potential conditionedUtilityPotential) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         DecisionVariableElimination elimination = new DecisionVariableElimination(rootDecision, Arrays.asList(probability),
                                                                                   Arrays.asList(conditionedUtilityPotential));
         
-        TablePotential newUtilityPotential = elimination.getUtility();
+        Potential newUtilityPotential = elimination.getUtility();
         if (newUtilityPotential == null) {
-            newUtilityPotential = DiscretePotentialOperations.createZeroUtilityPotential(dan);
+            newUtilityPotential = (Potential) DiscretePotentialOperations.createZeroUtilityPotential(dan);
         }
         setProbability(elimination.getProjectedProbability());
         setUtility(newUtilityPotential);
@@ -123,10 +134,11 @@ public abstract class DANInference {
      *            probability and utility potentials in the corresponding
      *            attributes of the object.
      */
+    @SuppressWarnings("unchecked")
     protected void conditionMaximizeAndSetProbabilityAndUtility(ProbNet dan, Variable d) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
         // We take the probability of any of the children, as it should be equal
         setProbability(childrenProbability.get(0));
-        TablePotential conditionedUtilityPotential = (TablePotential) DiscretePotentialOperations.merge(d, childrenUtility);
+        Potential conditionedUtilityPotential = (Potential) DiscretePotentialOperations.merge(d, (List<? extends AbstractIndexedPotential>)(List<?>) childrenUtility);
         maximizeAndSetUtility(dan, d, childrenProbability.get(0), conditionedUtilityPotential);
     }
     
@@ -161,7 +173,7 @@ public abstract class DANInference {
         return probability;
     }
     
-    public TablePotential getUtility() {
+    public Potential getUtility() {
         return utility;
     }
     

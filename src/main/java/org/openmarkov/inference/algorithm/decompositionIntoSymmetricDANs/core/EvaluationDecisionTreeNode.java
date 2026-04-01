@@ -9,6 +9,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
 public class EvaluationDecisionTreeNode extends DecisionTreeNode<Double> {
@@ -42,8 +43,8 @@ public class EvaluationDecisionTreeNode extends DecisionTreeNode<Double> {
 	}
 
 	@Override
-	public void setOnlyValueForUtility(TablePotential tablePotential) {
-		this.setUtility(DANOperations.getOnlyValuePotential(tablePotential));
+	public void setOnlyValueForUtility(Potential tablePotential) {
+		this.setUtility(DANOperations.getOnlyValuePotential((TablePotential) tablePotential));
 	}
 
 	@Override

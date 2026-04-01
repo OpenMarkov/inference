@@ -50,7 +50,7 @@ public abstract class DANEvaluation implements Evaluation {
 	}
 
 	@Override public TablePotential getUtility() {
-		return inferenceProcess.getUtility();
+		return (TablePotential) inferenceProcess.getUtility();
 	}
 	
 	@Override

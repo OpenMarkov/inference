@@ -426,7 +426,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
                                                           getPreResolutionEvidence().getVariables(), getConditioningVariables(),
                                                           markovForInference.getChanceAndDecisionVariables());
         VariableEliminationCore variableEliminationCore = new VariableEliminationCore(markovForInference, heuristic, isUnicriterion);
-        atemporalUtility = variableEliminationCore.getUtility();
+        atemporalUtility = (TablePotential) variableEliminationCore.getUtility();
     }
     
     
@@ -468,7 +468,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         //What happens when slice <=firstSlice? It is ok for temporalVariable; but ByCriterion?
         if (firstSlice <= slice) {
             if (isUtility) {
-                TablePotential posteriorUtility = variableEliminationCore.getUtility();
+                TablePotential posteriorUtility = (TablePotential) variableEliminationCore.getUtility();
                 posteriorValues.put(temporalVariableSlice, posteriorUtility);
             } else {
                 if (getPreResolutionEvidence().contains(temporalVariableSlice)) {

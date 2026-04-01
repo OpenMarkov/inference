@@ -10,6 +10,7 @@ import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEAnalysis;
@@ -31,7 +32,7 @@ public class DANConditionalSymmetricInference extends DANInference {
         super(dan, isCEA);
         VariableElimination ver = null;
         TablePotential probability = null;
-        TablePotential utility = null;
+        Potential utility = null;
         boolean callInference = true;
         @ToCheck(reasonKind = ToCheck.ReasonKind.USER_EXPERIENCE,
                 reasonDescription = "Is this try catch intended to work like this?")

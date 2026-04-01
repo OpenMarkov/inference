@@ -9,6 +9,7 @@ package org.openmarkov.inference.algorithm.variableElimination;
 
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.GTablePotential;
+import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.inference.algorithm.variableElimination.operation.CEPotentialOperation;
@@ -22,7 +23,7 @@ import java.util.List;
 public class ChanceVariableElimination {
 
 	TablePotential marginalProbability;
-	List<TablePotential> utilityPotentials;
+	List<Potential> utilityPotentials;
 
 	/**
 	 * Eliminates a chance variable by marginalizing (summing out) probability potentials and
@@ -33,10 +34,17 @@ public class ChanceVariableElimination {
 	 * @param inputUtilityPotentials utility potentials that depend on the variable
 	 */
 	public ChanceVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials,
-                                     List<TablePotential> inputUtilityPotentials) {
+                                     List<Potential> inputUtilityPotentials) {
 
-		List<TablePotential> utilityPotentialsByCriterion = DiscretePotentialOperations
-				.sumByCriterion(inputUtilityPotentials);
+		boolean hasGTablePotential = inputUtilityPotentials.stream().anyMatch(p -> p instanceof GTablePotential);
+		List<Potential> utilityPotentialsByCriterion;
+		if (hasGTablePotential) {
+			utilityPotentialsByCriterion = new ArrayList<>(inputUtilityPotentials);
+		} else {
+			@SuppressWarnings("unchecked")
+			List<TablePotential> tablePotentials = (List<TablePotential>)(List<?>) inputUtilityPotentials;
+			utilityPotentialsByCriterion = new ArrayList<>(DiscretePotentialOperations.sumByCriterion(tablePotentials));
+		}
 
 		utilityPotentials = new ArrayList<>();
 
@@ -68,14 +76,14 @@ public class ChanceVariableElimination {
 			}
 
 			// eliminate the chance variable as in the unicriterion case
-			for (TablePotential utilityPotential : utilityPotentialsByCriterion) {
+			for (Potential utilityPotential : utilityPotentialsByCriterion) {
 				if (utilityPotential instanceof GTablePotential) {
 					utilityPotentials.add(CEPotentialOperation
 							.multiplyAndMarginalize(conditionalProbability, (GTablePotential) utilityPotential,
 									variableToDelete));
 				} else {
 					utilityPotentials.add(DiscretePotentialOperations
-							.multiplyAndMarginalize(conditionalProbability, utilityPotential, variableToDelete));
+							.multiplyAndMarginalize(conditionalProbability, (TablePotential) utilityPotential, variableToDelete));
 				}
 			}
 		}
@@ -110,7 +118,7 @@ public class ChanceVariableElimination {
 	/**
 	 * @return a utility potential for each criterion
 	 */
-	public List<TablePotential> getUtilityPotentials() {
+	public List<Potential> getUtilityPotentials() {
 		return utilityPotentials;
 	}
 

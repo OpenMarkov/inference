@@ -11,10 +11,13 @@ import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.GTablePotential;
+import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.potential.operation.MaxOutVariable;
 import org.openmarkov.inference.algorithm.variableElimination.operation.CEPotentialOperation;
+
+import java.util.List;
 
 import java.util.List;
 
@@ -24,7 +27,7 @@ import java.util.List;
 public class DecisionVariableElimination {
 
 	TablePotential projectedProbability;
-	TablePotential utility;
+	Potential utility;
 	TablePotential optimalPolicy;
     
     /**
@@ -37,9 +40,16 @@ public class DecisionVariableElimination {
      * @throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther if evidence is incompatible
      * @throws NonProjectablePotentialException if a potential cannot be projected
      */
-    public DecisionVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials, List<TablePotential> inputUtilityPotentials) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
+    public DecisionVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials, List<Potential> inputUtilityPotentials) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
 		// all the potentials have the same criterion
-		TablePotential totalUtility = DiscretePotentialOperations.sum(inputUtilityPotentials);
+		Potential totalUtility;
+		if (inputUtilityPotentials.size() == 1 && inputUtilityPotentials.get(0) instanceof GTablePotential) {
+			totalUtility = inputUtilityPotentials.get(0);
+		} else {
+			@SuppressWarnings("unchecked")
+			List<TablePotential> tablePotentials = (List<TablePotential>)(List<?>) inputUtilityPotentials;
+			totalUtility = DiscretePotentialOperations.sum(tablePotentials);
+		}
         TablePotential jointProbability;
 
 		if (!probPotentials.isEmpty()) {
@@ -55,7 +65,7 @@ public class DecisionVariableElimination {
 			utility = CEPotentialOperation.ceMaximize((GTablePotential) totalUtility, variableToDelete);
 		} else {
 			MaxOutVariable max = new MaxOutVariable(variableToDelete,
-					DiscretePotentialOperations.createUnityProbabilityPotential(), totalUtility);
+					DiscretePotentialOperations.createUnityProbabilityPotential(), (TablePotential) totalUtility);
 			utility = max.getUtility();
 			optimalPolicy = max.getPolicy();
 		}
@@ -75,7 +85,7 @@ public class DecisionVariableElimination {
 	 *
 	 * @return the maximized utility potential
 	 */
-	public TablePotential getUtility() {
+	public Potential getUtility() {
 		return utility;
 	}
 

@@ -99,7 +99,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 		if (variableEliminationCore == null) {
 			resolve();
 		}
-		return variableEliminationCore.getUtility();
+		return (TablePotential) variableEliminationCore.getUtility();
 	}
 
 	@Override public StrategyTree getOptimalStrategyTree()
@@ -107,7 +107,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 		if (variableEliminationCore == null) {
 			resolve();
 		}
-		TablePotential utility = variableEliminationCore.getUtility();
+		TablePotential utility = (TablePotential) variableEliminationCore.getUtility();
 		return ((StrategyCarrier) utility).getStrategyTrees()[0];
 	}
 

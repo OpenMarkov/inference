@@ -9,6 +9,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.GTablePotential;
+import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
 /**
@@ -41,7 +42,7 @@ public class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
 	}
 
 	@Override
-	public void setOnlyValueForUtility(TablePotential tablePotential) {
+	public void setOnlyValueForUtility(Potential tablePotential) {
 		setUtility(DANOperations.getOnlyValuePotentialCEP((GTablePotential) tablePotential));
 	}
 

@@ -152,9 +152,9 @@ public class VariableEliminationCore {
             probPotentials.add((TablePotential) potential);
             markovDecisionNetwork.removePotential(potential);
         }
-        List<TablePotential> utilityPotentials = new ArrayList<>();
+        List<Potential> utilityPotentials = new ArrayList<>();
         for (Potential potential : markovDecisionNetwork.getUtilityPotentials(variableToDelete)) {
-            utilityPotentials.add((TablePotential) potential);
+            utilityPotentials.add(potential);
             markovDecisionNetwork.removePotential(potential);
         }
         RemoveNodeEdit removeNodeEdit = new RemoveNodeEdit(markovDecisionNetwork, variableToDelete);
@@ -166,7 +166,7 @@ public class VariableEliminationCore {
             for (Potential potential : elimination.getUtilityPotentials()) {
                 markovDecisionNetwork.addPotential(potential);
             }
-            
+
         } else {
             try {
                 DecisionVariableElimination elimination = new DecisionVariableElimination(variableToDelete, probPotentials, utilityPotentials);
@@ -249,12 +249,12 @@ public class VariableEliminationCore {
      *
      * @return the global utility potential
      */
-    public TablePotential getUtility() {
+    public Potential getUtility() {
         List<Potential> utilityPotentials = markovDecisionNetwork.getAdditivePotentials();
         int numUtilityPotentials = utilityPotentials.size();
         if (!isUnicriterion) {
             if (numUtilityPotentials == 1) {
-                TablePotential firstPotential = (TablePotential) utilityPotentials.get(0);
+                Potential firstPotential = utilityPotentials.get(0);
                 return firstPotential instanceof GTablePotential ? firstPotential : createCEPPotential();
             }
             return createCEPPotential();
@@ -282,10 +282,10 @@ public class VariableEliminationCore {
      * @return the global utility potential
      * @deprecated use {@link #getUtility()} instead
      */
-    public TablePotential getUtilityOld() {
+    public Potential getUtilityOld() {
         List<Potential> utilityPotentials = markovDecisionNetwork.getAdditivePotentials();
-        
-        TablePotential utility;
+
+        Potential utility;
         if (utilityPotentials.isEmpty()) {
             utility = isUnicriterion ? new TablePotential(null, PotentialRole.UNSPECIFIED) : createCEPPotential();
             utility.setCriterion(new Criterion()); // Set this potential as additive with the "Default" criterion type.
@@ -298,7 +298,7 @@ public class VariableEliminationCore {
                 }
                 utility = DiscretePotentialOperations.sum(utilityTablePotentials);
             } else {
-                utility = thereIsCEPPotential ? (TablePotential) utilityPotentials.get(0) : createCEPPotential();
+                utility = thereIsCEPPotential ? utilityPotentials.get(0) : createCEPPotential();
             }
         }
         return utility;

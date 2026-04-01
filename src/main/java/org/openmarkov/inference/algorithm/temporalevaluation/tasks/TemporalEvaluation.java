@@ -45,8 +45,8 @@ public class TemporalEvaluation extends VariableElimination {
     private List<TablePotential> probabilityPotentialAtemporal;
     
     // Resulting utilities
-    private List<TablePotential> utilityPotentialsPerSlice = null;
-    private TablePotential atemporalUtility = null;
+    private List<Potential> utilityPotentialsPerSlice = null;
+    private Potential atemporalUtility = null;
     
     private boolean isUnicriterion;
     
@@ -255,14 +255,14 @@ public class TemporalEvaluation extends VariableElimination {
     }
     
     // ------- GETTERS (TO OBTAIN THE RESULTS OF THE ANALYSIS) -----
-    public List<TablePotential> getUtilityPotentialsPerSlice() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
+    public List<Potential> getUtilityPotentialsPerSlice() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         if (utilityPotentialsPerSlice == null || utilityPotentialsPerSlice.isEmpty()) {
             resolve();
         }
         return utilityPotentialsPerSlice;
     }
     
-    public TablePotential getAtemporalUtility() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
+    public Potential getAtemporalUtility() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         if (atemporalUtility == null) {
             resolve();
         }
