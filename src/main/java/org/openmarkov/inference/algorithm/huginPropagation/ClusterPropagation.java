@@ -87,12 +87,12 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
                 projectedPotentials.add(potential);
             } else if (potential.isAdditive()) {
                 // It is a utility potential
-                if (potential.values[0] != 0) {
+                if (potential.getValues()[0] != 0) {
                     projectedPotentials.add(potential);
                 }
             } else {
                 // It is a probability potential
-                if (potential.values[0] != 1) {
+                if (potential.getValues()[0] != 1) {
                     projectedPotentials.add(potential);
                 }
             }

@@ -202,7 +202,7 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
 
             TablePotential posteriorProbability = new TablePotential(PotentialRole.JOINT_PROBABILITY,
                     variablesOfInterest.get(i));
-            posteriorProbability.values = accumulatedValues;
+            posteriorProbability.setValues(accumulatedValues);
             posteriorValues.put(variablesOfInterest.get(i), posteriorProbability);
         }
 

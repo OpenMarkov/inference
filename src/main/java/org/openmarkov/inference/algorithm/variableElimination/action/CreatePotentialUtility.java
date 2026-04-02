@@ -64,7 +64,7 @@ public class CreatePotentialUtility {
             // Cost and effectiveness potentials are constants, so also the cost-effectiveness potential
             gPotential.elementTable.add(new CEP.CEPBuilder()
                                                 .thresholdBounds(lambdaMin, lambdaMax)
-                                                .build(null, costPotential.values[0], effectivenessPotential.values[0]));
+                                                .build(null, costPotential.getValues()[0], effectivenessPotential.getValues()[0]));
         } else {
             int[] dimensionsResult = gPotential.getDimensions();
             
@@ -82,7 +82,7 @@ public class CreatePotentialUtility {
             for (int i = 0; i < tableSize; i++) {
                 CEP partition = new CEP.CEPBuilder()
                         .thresholdBounds(lambdaMin, lambdaMax)
-                        .build(null, costPotential.values[positions[0]], effectivenessPotential.values[positions[1]]);
+                        .build(null, costPotential.getValues()[positions[0]], effectivenessPotential.getValues()[positions[1]]);
                 gPotential.elementTable.add(partition);
                 // calculate next position using accumulated offsets
                 increasedVariable = 0;

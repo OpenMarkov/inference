@@ -72,12 +72,12 @@ public class HuginPropagationTest {
         // A -> B
         TablePotential abPotential = new TablePotential(PotentialRole.CONDITIONAL_PROBABILITY, variables.get(1),
                 variables.get(0));
-        abPotential.values = new double[] { 0.7, 0.3, 0.2, 0.8 }; // States (a,b) -> +a+b, +a-b, -a+b, -a-b
+        abPotential.setValues(new double[] { 0.7, 0.3, 0.2, 0.8 }); // States (a,b) -> +a+b, +a-b, -a+b, -a-b
         testNet.addPotential(abPotential);
         // A -> C
         TablePotential acPotential = new TablePotential(PotentialRole.CONDITIONAL_PROBABILITY, variables.get(2),
                 variables.get(0));
-        acPotential.values = new double[] { 0.6, 0.4, 0.25, 0.75 };
+        acPotential.setValues(new double[] { 0.6, 0.4, 0.25, 0.75 });
         testNet.addPotential(acPotential);
         // B, C -> D
         TablePotential bcdPotential = new TablePotential(PotentialRole.CONDITIONAL_PROBABILITY, variables.get(3),
@@ -89,12 +89,12 @@ public class HuginPropagationTest {
         // States (b,c,d) -> 	+b+c+d, +b+c-d, +b-c+d, +b-c-d
         //						-b+c+d, -b+c-d, -b-c+d, -b-c-d
         // All this comments are to understand the order of the nest values
-        bcdPotential.values = new double[] { 0.1, 0.9, 0.01, 0.99, 0.7, 0.3, 0.6, 0.4 };
+        bcdPotential.setValues(new double[] { 0.1, 0.9, 0.01, 0.99, 0.7, 0.3, 0.6, 0.4 });
         testNet.addPotential(bcdPotential);
         // C -> E
         TablePotential cePotential = new TablePotential(PotentialRole.CONDITIONAL_PROBABILITY, variables.get(4),
                 variables.get(2));
-        cePotential.values = new double[] { 0.6, 0.4, 0.25, 0.75 };
+        cePotential.setValues(new double[] { 0.6, 0.4, 0.25, 0.75 });
         testNet.addPotential(cePotential);
         return testNet;
     }
@@ -179,43 +179,43 @@ public class HuginPropagationTest {
                 // test probabilities
                 Variable A = probNet.getVariable("VisitToAsia");
                 TablePotential tpA = posteriorProbabilities.get(A);
-                assertEquals(tpA.values[0], 0.9900, maxError);
-                assertEquals(tpA.values[1], 0.0100, maxError);
+                assertEquals(tpA.getValues()[0], 0.9900, maxError);
+                assertEquals(tpA.getValues()[1], 0.0100, maxError);
 
                 Variable S = probNet.getVariable("Smoker");
                 TablePotential tpS = posteriorProbabilities.get(S);
-                assertEquals(tpS.values[0], 0.5, maxError);
-                assertEquals(tpS.values[1], 0.5, maxError);
+                assertEquals(tpS.getValues()[0], 0.5, maxError);
+                assertEquals(tpS.getValues()[1], 0.5, maxError);
 
                 Variable T = probNet.getVariable("Tuberculosis");
                 TablePotential tpT = posteriorProbabilities.get(T);
-                assertEquals(tpT.values[0], 0.9896, maxError);
-                assertEquals(tpT.values[1], 0.0104, maxError);
+                assertEquals(tpT.getValues()[0], 0.9896, maxError);
+                assertEquals(tpT.getValues()[1], 0.0104, maxError);
 
                 Variable L = probNet.getVariable("LungCancer");
                 TablePotential tpL = posteriorProbabilities.get(L);
-                assertEquals(tpL.values[0], 0.945, maxError);
-                assertEquals(tpL.values[1], 0.055, maxError);
+                assertEquals(tpL.getValues()[0], 0.945, maxError);
+                assertEquals(tpL.getValues()[1], 0.055, maxError);
 
                 Variable B = probNet.getVariable("Bronchitis");
                 TablePotential tpB = posteriorProbabilities.get(B);
-                assertEquals(tpB.values[0], 0.55, maxError);
-                assertEquals(tpB.values[1], 0.45, maxError);
+                assertEquals(tpB.getValues()[0], 0.55, maxError);
+                assertEquals(tpB.getValues()[1], 0.45, maxError);
 
                 Variable E = probNet.getVariable("TuberculosisOrCancer");
                 TablePotential tpE = posteriorProbabilities.get(E);
-                assertEquals(tpE.values[0], 0.935172, maxError);
-                assertEquals(tpE.values[1], 0.064828, maxError);
+                assertEquals(tpE.getValues()[0], 0.935172, maxError);
+                assertEquals(tpE.getValues()[1], 0.064828, maxError);
 
                 Variable X = probNet.getVariable("X-ray");
                 TablePotential tpX = posteriorProbabilities.get(X);
-                assertEquals(tpX.values[0], 0.8897096, maxError);
-                assertEquals(tpX.values[1], 0.1102904, maxError);
+                assertEquals(tpX.getValues()[0], 0.8897096, maxError);
+                assertEquals(tpX.getValues()[1], 0.1102904, maxError);
 
                 Variable D = probNet.getVariable("Dyspnea");
                 TablePotential tpD = posteriorProbabilities.get(D);
-                assertEquals(tpD.values[0], 0.5640294, maxError);
-                assertEquals(tpD.values[1], 0.4359706, maxError);
+                assertEquals(tpD.getValues()[0], 0.5640294, maxError);
+                assertEquals(tpD.getValues()[1], 0.4359706, maxError);
             }
         }
     
@@ -246,38 +246,38 @@ public class HuginPropagationTest {
                 // test probabilities
                 Variable A = probNet.getVariable("VisitToAsia");
                 TablePotential tpA = posteriorProbabilities.get(A);
-                assertEquals(tpA.values[0], 0.9868, maxError);
-                assertEquals(tpA.values[1], 0.0132, maxError);
+                assertEquals(tpA.getValues()[0], 0.9868, maxError);
+                assertEquals(tpA.getValues()[1], 0.0132, maxError);
 
                 Variable S = probNet.getVariable("Smoker");
                 TablePotential tpS = posteriorProbabilities.get(S);
-                assertEquals(tpS.values[0], 0.3122, maxError);
-                assertEquals(tpS.values[1], 0.6878, maxError);
+                assertEquals(tpS.getValues()[0], 0.3122, maxError);
+                assertEquals(tpS.getValues()[1], 0.6878, maxError);
 
                 Variable T = probNet.getVariable("Tuberculosis");
                 TablePotential tpT = posteriorProbabilities.get(T);
-                assertEquals(tpT.values[0], 0.9076, maxError);
-                assertEquals(tpT.values[1], 0.0924, maxError);
+                assertEquals(tpT.getValues()[0], 0.9076, maxError);
+                assertEquals(tpT.getValues()[1], 0.0924, maxError);
 
                 Variable L = probNet.getVariable("LungCancer");
                 TablePotential tpL = posteriorProbabilities.get(L);
-                assertEquals(tpL.values[0], 0.5113, maxError);
-                assertEquals(tpL.values[1], 0.4887, maxError);
+                assertEquals(tpL.getValues()[0], 0.5113, maxError);
+                assertEquals(tpL.getValues()[1], 0.4887, maxError);
 
                 Variable B = probNet.getVariable("Bronchitis");
                 TablePotential tpB = posteriorProbabilities.get(B);
-                assertEquals(tpB.values[0], 0.4937, maxError);
-                assertEquals(tpB.values[1], 0.5063, maxError);
+                assertEquals(tpB.getValues()[0], 0.4937, maxError);
+                assertEquals(tpB.getValues()[1], 0.5063, maxError);
 
                 Variable E = probNet.getVariable("TuberculosisOrCancer");
                 TablePotential tpE = posteriorProbabilities.get(E);
-                assertEquals(tpE.values[0], 0.4240, maxError);
-                assertEquals(tpE.values[1], 0.5760, maxError);
+                assertEquals(tpE.getValues()[0], 0.4240, maxError);
+                assertEquals(tpE.getValues()[1], 0.5760, maxError);
 
                 Variable D = probNet.getVariable("Dyspnea");
                 TablePotential tpD = posteriorProbabilities.get(D);
-                assertEquals(tpD.values[0], 0.3592, maxError);
-                assertEquals(tpD.values[1], 0.6408, maxError);
+                assertEquals(tpD.getValues()[0], 0.3592, maxError);
+                assertEquals(tpD.getValues()[1], 0.6408, maxError);
             }
         }
     }

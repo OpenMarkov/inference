@@ -12,7 +12,7 @@ import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
-import org.openmarkov.inference.algorithm.variableElimination.operation.CEPotentialOperation;
+import org.openmarkov.inference.algorithm.variableElimination.operation.CEAlgebra;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,7 +57,7 @@ public class ChanceVariableElimination {
 			TablePotential conditionalProbability = DiscretePotentialOperations
 					.divide(jointProbability, marginalProbability);
 			//Set to 0 every NaN cell in conditionalProbability
-			double[] conditionalProbabilityValues = conditionalProbability.values;
+			double[] conditionalProbabilityValues = conditionalProbability.getValues();
 			for (int i = 0; i < conditionalProbabilityValues.length; i++) {
 				if (Double.isNaN(conditionalProbabilityValues[i])) {
 					conditionalProbabilityValues[i] = 0.0;
@@ -78,7 +78,7 @@ public class ChanceVariableElimination {
 			// eliminate the chance variable as in the unicriterion case
 			for (Potential utilityPotential : utilityPotentialsByCriterion) {
 				if (utilityPotential instanceof GTablePotential) {
-					utilityPotentials.add(CEPotentialOperation
+					utilityPotentials.add(CEAlgebra
 							.multiplyAndMarginalize(conditionalProbability, (GTablePotential) utilityPotential,
 									variableToDelete));
 				} else {
@@ -99,7 +99,7 @@ public class ChanceVariableElimination {
 	public static boolean hasIncorrectProbability(TablePotential pot) {
 		boolean isCorrect = true;
 		if (pot != null) {
-			double[] values = pot.values;
+			double[] values = pot.getValues();
 			for (int i = 0; i < values.length && isCorrect; i++) {
 				double value = values[i];
 				isCorrect = value >= 0.0 && value <= 1.0;

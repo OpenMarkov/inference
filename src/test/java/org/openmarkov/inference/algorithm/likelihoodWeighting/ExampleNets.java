@@ -45,7 +45,7 @@ class ExampleNets {
 		variables.add(new Variable("A", 2));
 
 		TablePotential aPotential = new TablePotential(PotentialRole.JOINT_PROBABILITY, variables.get(0));
-		aPotential.values = new double[] { 0.750001, 0.249999 };
+		aPotential.setValues(new double[] { 0.750001, 0.249999 });
 		one.addPotential(aPotential);
 
 		return one;
@@ -73,11 +73,11 @@ class ExampleNets {
 
 		// Potentials
 		TablePotential aPotential = new TablePotential(PotentialRole.JOINT_PROBABILITY, variables.get(0));
-		aPotential.values = new double[] { 0.5, 0.5 };
+		aPotential.setValues(new double[] { 0.5, 0.5 });
 		two.addPotential(aPotential);
 		TablePotential abPotential = new TablePotential(PotentialRole.CONDITIONAL_PROBABILITY, variables.get(1),
 				variables.get(0));
-		abPotential.values = new double[] { 0.93, 0.07, 0.1, 0.9 };
+		abPotential.setValues(new double[] { 0.93, 0.07, 0.1, 0.9 });
 		two.addPotential(abPotential);
 
 		return two;
@@ -116,12 +116,12 @@ class ExampleNets {
 		// A -> B
 		TablePotential abPotential = new TablePotential(PotentialRole.CONDITIONAL_PROBABILITY, variables.get(1),
 				variables.get(0));
-		abPotential.values = new double[] { 0.8, 0.2, 0.3, 0.7 }; // States (a,b) -> +a+b, +a-b, -a+b, -a-b
+		abPotential.setValues(new double[] { 0.8, 0.2, 0.3, 0.7 }); // States (a,b) -> +a+b, +a-b, -a+b, -a-b
 		testNet.addPotential(abPotential);
 		// A -> C
 		TablePotential acPotential = new TablePotential(PotentialRole.CONDITIONAL_PROBABILITY, variables.get(2),
 				variables.get(0));
-		acPotential.values = new double[] { 0.75, 0.25, 0.4, 0.6 };
+		acPotential.setValues(new double[] { 0.75, 0.25, 0.4, 0.6 });
 		testNet.addPotential(acPotential);
 		// B, C -> D
 		TablePotential bcdPotential = new TablePotential(PotentialRole.CONDITIONAL_PROBABILITY, variables.get(3),
@@ -134,12 +134,12 @@ class ExampleNets {
 
 		// As an example, the states assigned to the bcd potential are in the following order:
 		// States (b,c,d) -> 	+b+c+d, +b+c-d, +b-c+d, +b-c-d, -b+c+d, -b+c-d, -b-c+d, -b-c-d
-		bcdPotential.values = new double[] {0.4, 0.6, 0.3, 0.7, 0.99, 0.01, 0.9, 0.1 };
+		bcdPotential.setValues(new double[] {0.4, 0.6, 0.3, 0.7, 0.99, 0.01, 0.9, 0.1 });
 		testNet.addPotential(bcdPotential);
 		// C -> E
 		TablePotential cePotential = new TablePotential(PotentialRole.CONDITIONAL_PROBABILITY, variables.get(4),
 				variables.get(2));
-		cePotential.values = new double[] { 0.75, 0.25, 0.4, 0.6 };
+		cePotential.setValues(new double[] { 0.75, 0.25, 0.4, 0.6 });
 		testNet.addPotential(cePotential);
 		return testNet;
 	}
@@ -189,43 +189,43 @@ class ExampleNets {
 		// Potentials
 		TablePotential potX_ray = new TablePotential(Arrays.asList(varX_ray, varTuberculosisOrCancer),
 				PotentialRole.CONDITIONAL_PROBABILITY);
-		potX_ray.values = new double[] { 0.95, 0.05, 0.02, 0.98 };
+		potX_ray.setValues(new double[] { 0.95, 0.05, 0.02, 0.98 });
 		nodeX_ray.setPotential(potX_ray);
 
 		TablePotential potBronchitis = new TablePotential(Arrays.asList(varBronchitis, varSmoker),
 				PotentialRole.CONDITIONAL_PROBABILITY);
-		potBronchitis.values = new double[] { 0.7, 0.3, 0.4, 0.6 };
+		potBronchitis.setValues(new double[] { 0.7, 0.3, 0.4, 0.6 });
 		nodeBronchitis.setPotential(potBronchitis);
 
 		TablePotential potDyspnea = new TablePotential(
 				Arrays.asList(varDyspnea, varTuberculosisOrCancer, varBronchitis),
 				PotentialRole.CONDITIONAL_PROBABILITY);
-		potDyspnea.values = new double[] { 0.9, 0.1, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9 };
+		potDyspnea.setValues(new double[] { 0.9, 0.1, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9 });
 		nodeDyspnea.setPotential(potDyspnea);
 
 		TablePotential potVisitToAsia = new TablePotential(Arrays.asList(varVisitToAsia),
 				PotentialRole.CONDITIONAL_PROBABILITY);
-		potVisitToAsia.values = new double[] { 0.99, 0.01 };
+		potVisitToAsia.setValues(new double[] { 0.99, 0.01 });
 		nodeVisitToAsia.setPotential(potVisitToAsia);
 
 		TablePotential potSmoker = new TablePotential(Arrays.asList(varSmoker), PotentialRole.CONDITIONAL_PROBABILITY);
-		potSmoker.values = new double[] { 0.5, 0.5 };
+		potSmoker.setValues(new double[] { 0.5, 0.5 });
 		nodeSmoker.setPotential(potSmoker);
 
 		TablePotential potLungCancer = new TablePotential(Arrays.asList(varLungCancer, varSmoker),
 				PotentialRole.CONDITIONAL_PROBABILITY);
-		potLungCancer.values = new double[] { 0.99, 0.01, 0.9, 0.1 };
+		potLungCancer.setValues(new double[] { 0.99, 0.01, 0.9, 0.1 });
 		nodeLungCancer.setPotential(potLungCancer);
 
 		TablePotential potTuberculosis = new TablePotential(Arrays.asList(varTuberculosis, varVisitToAsia),
 				PotentialRole.CONDITIONAL_PROBABILITY);
-		potTuberculosis.values = new double[] { 0.99, 0.01, 0.95, 0.05 };
+		potTuberculosis.setValues(new double[] { 0.99, 0.01, 0.95, 0.05 });
 		nodeTuberculosis.setPotential(potTuberculosis);
 
 		TablePotential potTuberculosisOrCancer = new TablePotential(
 				Arrays.asList(varTuberculosisOrCancer, varLungCancer, varTuberculosis),
 				PotentialRole.CONDITIONAL_PROBABILITY);
-		potTuberculosisOrCancer.values = new double[] { 1, 0, 0, 1, 0, 1, 0, 1 };
+		potTuberculosisOrCancer.setValues(new double[] { 1, 0, 0, 1, 0, 1, 0, 1 });
 		nodeTuberculosisOrCancer.setPotential(potTuberculosisOrCancer);
 
 		// [ibermejo or fjdiez]

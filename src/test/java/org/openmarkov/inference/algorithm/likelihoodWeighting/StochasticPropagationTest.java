@@ -127,8 +127,8 @@ public class StochasticPropagationTest {
 
             // Assertion
             Variable A = oneNet.getVariable("A");
-            assertEquals(results.get(A).values[0], 0.750001, maxError);
-            assertEquals(results.get(A).values[1], 0.249999, maxError);
+            assertEquals(results.get(A).getValues()[0], 0.750001, maxError);
+            assertEquals(results.get(A).getValues()[1], 0.249999, maxError);
         }
 
 	}
@@ -188,23 +188,23 @@ public class StochasticPropagationTest {
             // Assertions
             if (findings.equals(noFindings)) {
                 Variable A = twoNet.getVariable("A");
-                assertEquals(results.get(A).values[0], 0.5, maxError);
-                assertEquals(results.get(A).values[1], 0.5, maxError);
+                assertEquals(results.get(A).getValues()[0], 0.5, maxError);
+                assertEquals(results.get(A).getValues()[1], 0.5, maxError);
 
                 Variable B = twoNet.getVariable("B");
-                assertEquals(results.get(B).values[0], 0.515, maxError);
-                assertEquals(results.get(B).values[1], 0.485, maxError);
+                assertEquals(results.get(B).getValues()[0], 0.515, maxError);
+                assertEquals(results.get(B).getValues()[1], 0.485, maxError);
 
             } else if (findings.equals(oneFinding)) {
                 Variable A = twoNet.getVariable("A");
-                assertEquals(results.get(A).values[0], 0.072, maxError);
-                assertEquals(results.get(A).values[1], 0.928, maxError);
+                assertEquals(results.get(A).getValues()[0], 0.072, maxError);
+                assertEquals(results.get(A).getValues()[1], 0.928, maxError);
 
             } else if (findings.equals(oneOtherFinding)) {
 
                 Variable B = twoNet.getVariable("B");
-                assertEquals(results.get(B).values[0], 0.1, maxError);
-                assertEquals(results.get(B).values[1], 0.9, maxError);
+                assertEquals(results.get(B).getValues()[0], 0.1, maxError);
+                assertEquals(results.get(B).getValues()[1], 0.9, maxError);
 
             }
         }
@@ -276,64 +276,64 @@ public class StochasticPropagationTest {
             // Assertions
             if (findings.equals(noFindings)) {
                 Variable A = bigNet.getVariable("A");
-                assertEquals(results.get(A).values[0], 0.5, maxError);
-                assertEquals(results.get(A).values[1], 0.5, maxError);
+                assertEquals(results.get(A).getValues()[0], 0.5, maxError);
+                assertEquals(results.get(A).getValues()[1], 0.5, maxError);
 
                 Variable B = bigNet.getVariable("B");
-                assertEquals(results.get(B).values[0], 0.55, maxError);
-                assertEquals(results.get(B).values[1], 0.45, maxError);
+                assertEquals(results.get(B).getValues()[0], 0.55, maxError);
+                assertEquals(results.get(B).getValues()[1], 0.45, maxError);
 
                 Variable C = bigNet.getVariable("C");
-                assertEquals(results.get(C).values[0], 0.575, maxError);
-                assertEquals(results.get(C).values[1], 0.425, maxError);
+                assertEquals(results.get(C).getValues()[0], 0.575, maxError);
+                assertEquals(results.get(C).getValues()[1], 0.425, maxError);
 
                 Variable D = bigNet.getVariable("D");
-                assertEquals(results.get(D).values[0], 0.625, maxError);
-                assertEquals(results.get(D).values[1], 0.375, maxError);
+                assertEquals(results.get(D).getValues()[0], 0.625, maxError);
+                assertEquals(results.get(D).getValues()[1], 0.375, maxError);
 
                 Variable E = bigNet.getVariable("E");
-                assertEquals(results.get(E).values[0], 0.601, maxError);
-                assertEquals(results.get(E).values[1], 0.399, maxError);
+                assertEquals(results.get(E).getValues()[0], 0.601, maxError);
+                assertEquals(results.get(E).getValues()[1], 0.399, maxError);
 
             } else if (findings.equals(oneFinding)) {
                 Variable B = bigNet.getVariable("B");
-                assertEquals(results.get(B).values[0], 0.3, maxError);
-                assertEquals(results.get(B).values[1], 0.7, maxError);
+                assertEquals(results.get(B).getValues()[0], 0.3, maxError);
+                assertEquals(results.get(B).getValues()[1], 0.7, maxError);
 
                 Variable C = bigNet.getVariable("C");
-                assertEquals(results.get(C).values[0], 0.4, maxError);
-                assertEquals(results.get(C).values[1], 0.6, maxError);
+                assertEquals(results.get(C).getValues()[0], 0.4, maxError);
+                assertEquals(results.get(C).getValues()[1], 0.6, maxError);
 
                 Variable D = bigNet.getVariable("D");
-                assertEquals(results.get(D).values[0], 0.757, maxError);
-                assertEquals(results.get(D).values[1], 0.243, maxError);
+                assertEquals(results.get(D).getValues()[0], 0.757, maxError);
+                assertEquals(results.get(D).getValues()[1], 0.243, maxError);
 
                 Variable E = bigNet.getVariable("E");
-                assertEquals(results.get(E).values[0], 0.54, maxError);
-                assertEquals(results.get(E).values[1], 0.46, maxError);
+                assertEquals(results.get(E).getValues()[0], 0.54, maxError);
+                assertEquals(results.get(E).getValues()[1], 0.46, maxError);
 
 
             } else if (findings.equals(twoFindings)) {
                 Variable A = bigNet.getVariable("A");
-                assertEquals(results.get(A).values[0], 0.728, maxError);
-                assertEquals(results.get(A).values[1], 0.272, maxError);
+                assertEquals(results.get(A).getValues()[0], 0.728, maxError);
+                assertEquals(results.get(A).getValues()[1], 0.272, maxError);
 
                 Variable B = bigNet.getVariable("B");
-                assertEquals(results.get(B).values[0], 0.951, maxError);
-                assertEquals(results.get(B).values[1], 0.049, maxError);
+                assertEquals(results.get(B).getValues()[0], 0.951, maxError);
+                assertEquals(results.get(B).getValues()[1], 0.049, maxError);
 
                 Variable C = bigNet.getVariable("C");
-                assertEquals(results.get(C).values[0], 0.723, maxError);
-                assertEquals(results.get(C).values[1], 0.277, maxError);
+                assertEquals(results.get(C).getValues()[0], 0.723, maxError);
+                assertEquals(results.get(C).getValues()[1], 0.277, maxError);
 
             } else if (findings.equals(threeFindings)) {
                 Variable B = bigNet.getVariable("B");
-                assertEquals(results.get(B).values[0], 0.3, maxError);
-                assertEquals(results.get(B).values[1], 0.7, maxError);
+                assertEquals(results.get(B).getValues()[0], 0.3, maxError);
+                assertEquals(results.get(B).getValues()[1], 0.7, maxError);
 
                 Variable D = bigNet.getVariable("D");
-                assertEquals(results.get(D).values[0], 0.813, maxError);
-                assertEquals(results.get(D).values[1], 0.187, maxError);
+                assertEquals(results.get(D).getValues()[0], 0.813, maxError);
+                assertEquals(results.get(D).getValues()[1], 0.187, maxError);
 
             }
         }
@@ -384,43 +384,43 @@ public class StochasticPropagationTest {
 
             Variable A = asiaNet.getVariable("VisitToAsia");
             TablePotential tpA = results.get(A);
-            assertEquals(tpA.values[0], 0.9900, maxError);
-            assertEquals(tpA.values[1], 0.0100, maxError);
+            assertEquals(tpA.getValues()[0], 0.9900, maxError);
+            assertEquals(tpA.getValues()[1], 0.0100, maxError);
 
             Variable S = asiaNet.getVariable("Smoker");
             TablePotential tpS = results.get(S);
-            assertEquals(tpS.values[0], 0.5, maxError);
-            assertEquals(tpS.values[1], 0.5, maxError);
+            assertEquals(tpS.getValues()[0], 0.5, maxError);
+            assertEquals(tpS.getValues()[1], 0.5, maxError);
 
             Variable T = asiaNet.getVariable("Tuberculosis");
             TablePotential tpT = results.get(T);
-            assertEquals(tpT.values[0], 0.9896, maxError);
-            assertEquals(tpT.values[1], 0.0104, maxError);
+            assertEquals(tpT.getValues()[0], 0.9896, maxError);
+            assertEquals(tpT.getValues()[1], 0.0104, maxError);
 
             Variable L = asiaNet.getVariable("LungCancer");
             TablePotential tpL = results.get(L);
-            assertEquals(tpL.values[0], 0.945, maxError);
-            assertEquals(tpL.values[1], 0.055, maxError);
+            assertEquals(tpL.getValues()[0], 0.945, maxError);
+            assertEquals(tpL.getValues()[1], 0.055, maxError);
 
             Variable B = asiaNet.getVariable("Bronchitis");
             TablePotential tpB = results.get(B);
-            assertEquals(tpB.values[0], 0.55, maxError);
-            assertEquals(tpB.values[1], 0.45, maxError);
+            assertEquals(tpB.getValues()[0], 0.55, maxError);
+            assertEquals(tpB.getValues()[1], 0.45, maxError);
 
             Variable E = asiaNet.getVariable("TuberculosisOrCancer");
             TablePotential tpE = results.get(E);
-            assertEquals(tpE.values[0], 0.935172, maxError);
-            assertEquals(tpE.values[1], 0.064828, maxError);
+            assertEquals(tpE.getValues()[0], 0.935172, maxError);
+            assertEquals(tpE.getValues()[1], 0.064828, maxError);
 
             Variable X = asiaNet.getVariable("X-ray");
             TablePotential tpX = results.get(X);
-            assertEquals(tpX.values[0], 0.8897096, maxError);
-            assertEquals(tpX.values[1], 0.1102904, maxError);
+            assertEquals(tpX.getValues()[0], 0.8897096, maxError);
+            assertEquals(tpX.getValues()[1], 0.1102904, maxError);
 
             Variable D = asiaNet.getVariable("Dyspnea");
             TablePotential tpD = results.get(D);
-            assertEquals(tpD.values[0], 0.5640294, maxError);
-            assertEquals(tpD.values[1], 0.4359706, maxError);
+            assertEquals(tpD.getValues()[0], 0.5640294, maxError);
+            assertEquals(tpD.getValues()[1], 0.4359706, maxError);
 
 
             // One finding: X_Ray = yes
@@ -438,38 +438,38 @@ public class StochasticPropagationTest {
 
             // Variable A: "VisitToAsia"
             tpA = results.get(A);
-            assertEquals(tpA.values[0], 0.9868, maxError);
-            assertEquals(tpA.values[1], 0.0132, maxError);
+            assertEquals(tpA.getValues()[0], 0.9868, maxError);
+            assertEquals(tpA.getValues()[1], 0.0132, maxError);
 
             // Variable S: "Smoker"
             tpS = results.get(S);
-            assertEquals(tpS.values[0], 0.3122, maxError);
-            assertEquals(tpS.values[1], 0.6878, maxError);
+            assertEquals(tpS.getValues()[0], 0.3122, maxError);
+            assertEquals(tpS.getValues()[1], 0.6878, maxError);
 
             // Variable T: "Tuberculosis"
             tpT = results.get(T);
-            assertEquals(tpT.values[0], 0.9076, maxError);
-            assertEquals(tpT.values[1], 0.0924, maxError);
+            assertEquals(tpT.getValues()[0], 0.9076, maxError);
+            assertEquals(tpT.getValues()[1], 0.0924, maxError);
 
             // Variable L: "LungCancer"
             tpL = results.get(L);
-            assertEquals(tpL.values[0], 0.5113, maxError);
-            assertEquals(tpL.values[1], 0.4887, maxError);
+            assertEquals(tpL.getValues()[0], 0.5113, maxError);
+            assertEquals(tpL.getValues()[1], 0.4887, maxError);
 
             // Variable B: "Bronchitis"
             tpB = results.get(B);
-            assertEquals(tpB.values[0], 0.4937, maxError);
-            assertEquals(tpB.values[1], 0.5063, maxError);
+            assertEquals(tpB.getValues()[0], 0.4937, maxError);
+            assertEquals(tpB.getValues()[1], 0.5063, maxError);
 
             // Variable E: "TuberculosisOrCancer"
             tpE = results.get(E);
-            assertEquals(tpE.values[0], 0.4240, maxError);
-            assertEquals(tpE.values[1], 0.5760, maxError);
+            assertEquals(tpE.getValues()[0], 0.4240, maxError);
+            assertEquals(tpE.getValues()[1], 0.5760, maxError);
 
             // Variable D: "Dyspnea"
             tpD = results.get(D);
-            assertEquals(tpD.values[0], 0.3592, maxError);
-            assertEquals(tpD.values[1], 0.6408, maxError);
+            assertEquals(tpD.getValues()[0], 0.3592, maxError);
+            assertEquals(tpD.getValues()[1], 0.6408, maxError);
         }
 
 
@@ -499,7 +499,7 @@ public class StochasticPropagationTest {
 
             double[] potentialValues = new double[variable.getStates().length];
             potentialValues[finding] = 1;
-            potential.values = potentialValues;
+            potential.setValues(potentialValues);
 
             orderedPropagationResult.put(variable, potential);
         }

@@ -69,7 +69,7 @@ public class VEOptimalIntervention implements OptimalIntervention {
 			strategic = stp;
 		} else {
 			// Wrap in a StrategicTablePotential so we can assign strategyTrees
-			strategic = new StrategicTablePotential(utility.getVariables(), utility.getPotentialRole(), utility.values);
+			strategic = new StrategicTablePotential(utility.getVariables(), utility.getPotentialRole(), utility.getValues());
 		}
 		StrategyTree[] strategyTrees = strategic.getStrategyTrees();
 		// Create strategy tree if it is empty

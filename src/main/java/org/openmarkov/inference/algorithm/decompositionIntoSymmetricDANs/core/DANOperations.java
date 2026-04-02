@@ -376,7 +376,7 @@ public class DANOperations {
                             newVarsPotential.add(conditionedVariable);
                             newVarsPotential.addAll(potentialProjectedFromTreeADD.getVariables());
                             newPotential = new ExactDistrPotential(newVarsPotential, PotentialRole.UNSPECIFIED,
-                                                                   potentialProjectedFromTreeADD.values);
+                                                                   potentialProjectedFromTreeADD.getValues());
                         } else {
                             newPotential = potentialProjectedFromTreeADD;
                         }

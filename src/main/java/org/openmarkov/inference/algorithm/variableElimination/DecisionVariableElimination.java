@@ -15,7 +15,7 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.potential.operation.MaxOutVariable;
-import org.openmarkov.inference.algorithm.variableElimination.operation.CEPotentialOperation;
+import org.openmarkov.inference.algorithm.variableElimination.operation.CEAlgebra;
 
 import java.util.List;
 
@@ -62,7 +62,7 @@ public class DecisionVariableElimination {
 
 		// maximize the utility potentials
 		if (totalUtility instanceof GTablePotential) {
-			utility = CEPotentialOperation.ceMaximize((GTablePotential) totalUtility, variableToDelete);
+			utility = CEAlgebra.ceMaximize((GTablePotential) totalUtility, variableToDelete);
 		} else {
 			MaxOutVariable max = new MaxOutVariable(variableToDelete,
 					DiscretePotentialOperations.createUnityProbabilityPotential(), (TablePotential) totalUtility);

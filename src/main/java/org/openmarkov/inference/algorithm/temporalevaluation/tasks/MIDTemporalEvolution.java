@@ -370,7 +370,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
             
             if (probNet.getNode(potentialVariable).getNodeType() == NodeType.UTILITY) {
                 // If the utility potential is a constant potential and it's value it is equals to zero we don't needs it
-                if (!projectedPotential.getVariables().isEmpty() || projectedPotential.values[0] != 0) {
+                if (!projectedPotential.getVariables().isEmpty() || projectedPotential.getValues()[0] != 0) {
                     // We need to distinguish between atemporal and temporal potentials
                     if (potentialVariable.isTemporal()) {
                         // Add the potential to the potentials by slice array
@@ -382,7 +382,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
                 }
             } else {
                 // If the probability potential is a constant potential and it's value it is equals to one we don't needs it
-                if (!projectedPotential.getVariables().isEmpty() || projectedPotential.values[0] != 1) {
+                if (!projectedPotential.getVariables().isEmpty() || projectedPotential.getValues()[0] != 1) {
                     // Same logic as for utility potentials
                     if (potentialVariable.isTemporal()) {
                         probabilityPotentialBySlice.get(potentialVariable.getTimeSlice()).add(projectedPotential);

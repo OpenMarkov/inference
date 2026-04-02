@@ -24,7 +24,7 @@ public abstract class DANEvaluation implements Evaluation {
 	public static boolean hasIncorrectProbability(TablePotential pot) {
 		boolean isCorrect = true;
 		if (pot != null) {
-			double[] values = pot.values;
+			double[] values = pot.getValues();
 			for (int i = 0; i < values.length && isCorrect; i++) {
 				double value = values[i];
 				isCorrect = value >= 0.0 && value <= 1.0;
@@ -36,7 +36,7 @@ public abstract class DANEvaluation implements Evaluation {
 	public static boolean containsValue(TablePotential pot, double v) {
 		boolean containsValue = false;
 		if (pot != null) {
-			double[] values = pot.values;
+			double[] values = pot.getValues();
 			for (int i = 0; i < values.length && !containsValue; i++) {
 				containsValue = values[i] == v;
 			}
