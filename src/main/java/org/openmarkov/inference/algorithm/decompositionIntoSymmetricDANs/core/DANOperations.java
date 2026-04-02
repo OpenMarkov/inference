@@ -331,8 +331,8 @@ public class DANOperations {
      * @param variable decision variable
      * @param state    state of the decision
      *
-     * @throws IncompatibleEvidenceException
-     * @throws NonProjectablePotentialException
+     * @throws IncompatibleEvidenceException if the evidence is incompatible with the network
+     * @throws NonProjectablePotentialException if the potential cannot be projected
      */
     private static void projectPotentials(ProbNet probNet, Variable variable, State state)
             throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
@@ -400,7 +400,7 @@ public class DANOperations {
     }
     
     /**
-     * @param probNet
+     * @param probNet the prob net
      *
      * @return List of always observed variables
      */
@@ -415,7 +415,7 @@ public class DANOperations {
     }
     
     /**
-     * @param probNet
+     * @param probNet the prob net
      *
      * @return List of asymmetric observed variables (The A's variables given
      * that the link A-&gt;B has restrictions)
@@ -457,8 +457,8 @@ public class DANOperations {
     }
     
     /**
-     * @param variables
-     * @param dan
+     * @param variables the variables
+     * @param dan the dan
      *
      * @return A variable of 'variables' of 'dan' that has no ancestors belonging to 'variables'
      */
@@ -536,9 +536,9 @@ public class DANOperations {
     
     
     /**
-     * @param dan
-     * @param conditioningVariablesList
-     * @param evidenceCase
+     * @param dan the dan
+     * @param conditioningVariablesList the conditioning variables list
+     * @param evidenceCase the evidence case
      * @param isDAN                     if true is DAN, otherwise is ID
      *
      * @return the list variables observed from the beginning
@@ -597,12 +597,12 @@ public class DANOperations {
     }
     
     /**
-     * @param network
+     * @param network the network
      *
      * @return Transforms an evidence case to the set of variables in network. This method is necessary in case the evidence
      * of 'evidenceCase' has variables whose names appear in 'network', but in different Variable objects.
      *
-     * @throws IncompatibleEvidenceException
+     * @throws IncompatibleEvidenceException if the evidence is incompatible with the network
      */
     static EvidenceCase translateEvidenceTo(ProbNet network, EvidenceCase evidenceCase) throws IncompatibleEvidenceException.FindingVariableIsMissingAState, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         if (evidenceCase == null) return null;

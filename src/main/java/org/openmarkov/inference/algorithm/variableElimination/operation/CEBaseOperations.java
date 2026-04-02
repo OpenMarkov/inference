@@ -369,11 +369,11 @@ public class CEBaseOperations {
     /**
      * Algorithm 1: creates a CEP given a set of interventions with its costs and effectivities
      *
-     * @param strategyTrees
-     * @param costs
-     * @param effectivities
-     * @param minThreshold
-     * @param maxThreshold
+     * @param strategyTrees the strategy trees
+     * @param costs the costs
+     * @param effectivities the effectivities
+     * @param minThreshold the min threshold
+     * @param maxThreshold the max threshold
      *
      * @return A Cost-Effectiveness Partition.
      * The size of arrays should be the same for all the arrays.
@@ -673,7 +673,7 @@ public class CEBaseOperations {
      *
      * @return boolean
      *
-     * @throws CostEffectivenessException
+     * @throws CostEffectivenessException if cost effectiveness occurs
      */
     public static boolean samePotentials(Potential firstPotential, Potential secondPotential)
             throws CostEffectivenessException.PotentialsMustBeOfSameType {

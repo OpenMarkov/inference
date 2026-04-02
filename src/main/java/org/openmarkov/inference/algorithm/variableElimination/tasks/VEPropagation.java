@@ -206,12 +206,12 @@ public class VEPropagation extends VariableElimination implements Propagation {
     }
     
     /**
-     * @param preprocessedNetwork
-     * @param variableOfInterest
+     * @param preprocessedNetwork the preprocessed network
+     * @param variableOfInterest the variable of interest
      *
-     * @return
+     * @return the result
      *
-     * @throws IncompatibleEvidenceException
+     * @throws IncompatibleEvidenceException if the evidence is incompatible with the network
      */
     private ProbNet pruneNetwork(ProbNet preprocessedNetwork, Variable variableOfInterest)
             throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {

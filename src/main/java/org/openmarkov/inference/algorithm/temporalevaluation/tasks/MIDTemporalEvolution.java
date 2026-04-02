@@ -156,7 +156,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      *
      * @param probNet probNet containing temporalVariable
      *
-     * @throws NotEvaluableNetworkException
+     * @throws NotEvaluableNetworkException if the network cannot be evaluated
      */
     public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
         //ProbNet is copied in class InferenceAlgorithm

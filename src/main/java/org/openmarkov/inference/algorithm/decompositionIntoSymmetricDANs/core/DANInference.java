@@ -89,8 +89,8 @@ public abstract class DANInference {
     
     /**
      * @param dan                  Network
-     * @param x
-     * @param probabilityPotential
+     * @param x the index
+     * @param probabilityPotential the probability potential
      * @param utilityPotential     It eliminates the variable 'x' from the sets of 'probability'
      *                             and 'utility' potentials (as in a variable-elimination
      *                             scheme). The result of the method are a probability and
@@ -127,7 +127,7 @@ public abstract class DANInference {
     }
     
     /**
-     * @param dan
+     * @param dan the dan
      * @param d   First, it conditions on 'd' the sets 'probabilityPotentials'
      *            and 'utilityPotentials'. Second, it maximizes over 'd' the
      *            resulting potentials. Third, it stores the resulting

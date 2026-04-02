@@ -34,7 +34,7 @@ public class VESensAnPlot implements SensAnPlot {
 
 	/**
 	 * @param probNet The network used in the inference
-	 * @throws NotEvaluableNetworkException
+	 * @throws NotEvaluableNetworkException if the network cannot be evaluated
 	 */
 	public VESensAnPlot(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter uncertainParameter,
 			AxisVariation axisVariation, int numberOfIntervals)

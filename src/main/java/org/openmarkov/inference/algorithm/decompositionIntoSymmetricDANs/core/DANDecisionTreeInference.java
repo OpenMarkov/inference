@@ -154,7 +154,7 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
      * Looks for the super value node. If there is none, it creates it.
      *
      * @param probNet network
-     * @param isCEA
+     * @param isCEA the is cea
      *
      * @return supervalue node
      * TODO: Please, do not remove this method. It was implemented by Iñigo, when the structure of super-value nodes was managed differently in the decision tree GUI.
@@ -270,12 +270,12 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
     
     
     /**
-     * @param dan
-     * @param evidenceCase
-     * @param maximumTreeDepth
-     * @param childTreeDepth
-     * @param x
-     * @param state
+     * @param dan the dan
+     * @param evidenceCase the evidence case
+     * @param maximumTreeDepth the maximum tree depth
+     * @param childTreeDepth the child tree depth
+     * @param x the index
+     * @param state the state
      *
      * @throws NotEvaluableNetworkException This method (1) executes a recursive (child) evaluation with
      *                                      parameters 'dan', 'evidenceCase, 'maximumTreeDepth' and

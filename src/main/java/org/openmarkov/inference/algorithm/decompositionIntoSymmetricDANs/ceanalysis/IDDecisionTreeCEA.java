@@ -18,13 +18,13 @@ public class IDDecisionTreeCEA extends DANDecisionTreeCEA {
 	}
 
 	/**
-	 * @param probNet
+	 * @param probNet the prob net
 	 * @param depth                     Number of levels expanded in the decision
 	 *                                  tree (the rest of levels are summarized as
 	 *                                  utilities in the leaves)
-	 * @param computeDecisionTreeForGUI
-	 * @param evidence
-	 * @throws NotEvaluableNetworkException
+	 * @param computeDecisionTreeForGUI the compute decision tree for gui
+	 * @param evidence the evidence
+	 * @throws NotEvaluableNetworkException if the network cannot be evaluated
 	 */
 	public IDDecisionTreeCEA(ProbNet probNet, int depth, boolean computeDecisionTreeForGUI, EvidenceCase evidence)
             throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates {

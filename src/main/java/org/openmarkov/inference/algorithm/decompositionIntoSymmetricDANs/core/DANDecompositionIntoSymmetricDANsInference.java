@@ -90,7 +90,7 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
     
     /**
      * @param dan                   ProbNet corresponding to a Decision Analysis Network (DAN)
-     * @param conditioningVariables
+     * @param conditioningVariables the conditioning variables
      * @param evidenceCase          This method (1) executes a recursive (child) evaluation with
      *                              parameters 'dan', 'conditioningVariables', and 'evidenceCase',
      *                              (2) adds the results of the child evaluation to the attributes
