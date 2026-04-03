@@ -151,7 +151,67 @@ public class DANOperations {
         if (originalNode.getNodeType() == NodeType.DECISION) {
             instantiatedNet.removeNode(instantiatedNet.getNode(originalNode.getVariable()));
         }
+        // Prune chance nodes whose probability distribution became all-zero after projection.
+        // This happens when a variable is not relevant in this branch (e.g., not revealed).
+        pruneZeroProbabilityChanceNodes(instantiatedNet);
         return instantiatedNet;
+    }
+
+    /**
+     * Removes chance nodes with all-zero probability distributions and their dependent descendants.
+     * A chance variable with P=[0,...,0] indicates it's irrelevant in this branch of the DAN
+     * (e.g., a variable that is not revealed for the current decision state).
+     */
+    private static void pruneZeroProbabilityChanceNodes(ProbNet net) {
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (Node node : new ArrayList<>(net.getNodes(NodeType.CHANCE))) {
+                if (hasAllZeroProbability(node)) {
+                    // Remove this node and its descendants (same logic as restriction pruning)
+                    Deque<Node> disposableNodes = new ArrayDeque<>();
+                    disposableNodes.push(node);
+                    while (!disposableNodes.isEmpty()) {
+                        Node disposableNode = disposableNodes.pop();
+                        if (disposableNode.getNodeType() != NodeType.DECISION
+                                || !ProbNetOperations.hasPredecessorDecision(disposableNode, net)) {
+                            for (Node descendant : net.getChildren(disposableNode)) {
+                                disposableNodes.push(descendant);
+                            }
+                            if (disposableNode.getNodeType() != NodeType.UTILITY
+                                    || net.getNodes(NodeType.UTILITY).size() > 1) {
+                                net.removeNode(disposableNode);
+                            } else {
+                                replaceUtilityPotentialWithZero(net, disposableNode);
+                            }
+                        }
+                    }
+                    changed = true;
+                    break; // restart iteration since the node list changed
+                }
+            }
+        }
+    }
+
+    private static boolean hasAllZeroProbability(Node node) {
+        if (node.getNodeType() != NodeType.CHANCE) {
+            return false;
+        }
+        List<Potential> potentials = node.getPotentials();
+        if (potentials == null || potentials.isEmpty()) {
+            return false;
+        }
+        Potential potential = potentials.get(0);
+        if (potential instanceof TablePotential tablePotential) {
+            double[] values = tablePotential.getValues();
+            for (double v : values) {
+                if (v != 0.0) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
     }
     
     
