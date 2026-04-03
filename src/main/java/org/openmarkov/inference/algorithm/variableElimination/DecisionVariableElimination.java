@@ -19,8 +19,6 @@ import org.openmarkov.inference.algorithm.variableElimination.operation.CEAlgebr
 
 import java.util.List;
 
-import java.util.List;
-
 /**
  * Class used to maximize a set of potentials for a decision variable
  */

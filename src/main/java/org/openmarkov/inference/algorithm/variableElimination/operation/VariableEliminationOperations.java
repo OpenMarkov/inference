@@ -8,7 +8,6 @@
 package org.openmarkov.inference.algorithm.variableElimination.operation;
 
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.StrategicTablePotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
 import java.util.ArrayList;

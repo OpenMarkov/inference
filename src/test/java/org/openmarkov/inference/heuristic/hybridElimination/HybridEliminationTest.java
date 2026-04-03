@@ -14,8 +14,7 @@ package org.openmarkov.inference.heuristic.hybridElimination;
 import org.openmarkov.core.model.network.ProbNet;
 //import org.openmarkov.inference.variableElimination.VariableElimination;
 //import org.openmarkov.io.probmodel.PGMXReader;
-        
-        import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 
 public class HybridEliminationTest { // extends InferenceAlgorithmBNTest {
     private ProbNet probNet1;

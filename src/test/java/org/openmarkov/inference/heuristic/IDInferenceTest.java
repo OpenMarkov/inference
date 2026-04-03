@@ -7,10 +7,6 @@
 
 package org.openmarkov.inference.heuristic;
 
-import org.openmarkov.inference.algorithm.variableElimination.tasks.VariableElimination;
-
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
 public class IDInferenceTest {
     
     //todo: Most code in here cannot even compile due to changes

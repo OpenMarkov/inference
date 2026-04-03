@@ -7,7 +7,6 @@
 
 package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
-import org.openmarkov.core.exception.CostEffectivenessException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.PotentialOperationException;
