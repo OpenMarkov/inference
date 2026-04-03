@@ -36,7 +36,7 @@ import java.util.Stack;
  * This class implements an algorithm to create a Hugin tree from a Markov
  * network.
  *
- * @author marias
+ * @author Manuel Arias
  * @author fjdiez
  * @version 1.0
  * @see ClusterForest

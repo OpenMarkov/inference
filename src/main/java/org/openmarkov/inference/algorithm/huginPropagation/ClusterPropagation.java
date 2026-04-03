@@ -34,7 +34,7 @@ import java.util.List;
  * {@code ClusterForest} given a {@code ProbNet} and to obtain the
  * individual and join probabilities of a set of variables.
  *
- * @author marias
+ * @author Manuel Arias
  * @author fjdiez
  * @version 1.0
  * @since OpenMarkov 1.0

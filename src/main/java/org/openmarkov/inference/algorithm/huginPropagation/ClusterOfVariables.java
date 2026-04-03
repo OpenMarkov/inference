@@ -24,7 +24,7 @@ import java.util.List;
  * This is in general a hypernode, in the sense that it contains a set of
  * variables, and each of these variables is represented by a {@code Node}.
  *
- * @author marias
+ * @author Manuel Arias
  * @author fjdiez
  */
 public abstract class ClusterOfVariables {

@@ -21,7 +21,7 @@ import java.util.List;
  * openmarkov.inference.ClusterOfVariables is in method
  * openmarkov.inference.ClusterOfVariables#distributeEvidence
  *
- * @author marias
+ * @author Manuel Arias
  * @author fjdiez
  */
 public class HuginClique extends ClusterOfVariables {

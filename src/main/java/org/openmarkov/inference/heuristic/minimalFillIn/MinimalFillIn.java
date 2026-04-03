@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * Chooses the node that adds less links in network when eliminated.
  *
- * @author marias
+ * @author Manuel Arias
  */
 public class MinimalFillIn extends EliminationHeuristic {
 
