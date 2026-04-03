@@ -28,8 +28,8 @@ import java.util.List;
  * @author jperez-martin
  */
 public class VESensAnMap implements SensAnMap {
-	private HashMap<UncertainParameter, TablePotential> uncertainParametersPotentials;
-	private ProbNet probNet;
+	private final HashMap<UncertainParameter, TablePotential> uncertainParametersPotentials;
+	private final ProbNet probNet;
 
 	public VESensAnMap(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter hUncertainParameter,
 			AxisVariation hAxisVariation, UncertainParameter vUncertainParameter, AxisVariation vAxisVariation,

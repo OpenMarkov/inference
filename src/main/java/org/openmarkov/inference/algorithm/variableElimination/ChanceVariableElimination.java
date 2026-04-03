@@ -22,8 +22,8 @@ import java.util.List;
  */
 public class ChanceVariableElimination {
 
-	TablePotential marginalProbability;
-	List<Potential> utilityPotentials;
+	final TablePotential marginalProbability;
+	final List<Potential> utilityPotentials;
 
 	/**
 	 * Eliminates a chance variable by marginalizing (summing out) probability potentials and

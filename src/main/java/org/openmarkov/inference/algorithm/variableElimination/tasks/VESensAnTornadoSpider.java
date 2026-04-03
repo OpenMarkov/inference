@@ -34,9 +34,9 @@ public class VESensAnTornadoSpider implements SensAnTornadoSpider {
      * Potentials of each {@code UncertainParameter } conditioned on a dummy
 	 * variable
 	 */
-	private HashMap<UncertainParameter, TablePotential> uncertainParametersPotentials;
-	private ProbNet probNet;
-	private HashMap<UncertainParameter, DomainInterval> sampledInterval;
+	private final HashMap<UncertainParameter, TablePotential> uncertainParametersPotentials;
+	private final ProbNet probNet;
+	private final HashMap<UncertainParameter, DomainInterval> sampledInterval;
 
 	
 

@@ -54,11 +54,11 @@ public class HuginForest extends ClusterForest {
      * implemented as a {@code HashMap} using the first separator variable
 	 * as a key.
 	 */
-	protected Map<Variable, List<HuginClique>> orphanCliques;
+	protected final Map<Variable, List<HuginClique>> orphanCliques;
 	/**
      * Used to build the {@code ClusterForest}.
 	 */
-	protected ProbNet markovNet;
+	protected final ProbNet markovNet;
 
 
 	// Constructors

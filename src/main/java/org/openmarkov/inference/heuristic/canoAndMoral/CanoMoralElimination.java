@@ -34,12 +34,12 @@ public class CanoMoralElimination extends EliminationHeuristic {
     /**
      * Stores a copy of the {@code Node} {@code Graph}
      */
-    private ProbNet graph;
+    private final ProbNet graph;
     
     /**
      * Localize each {@code Node} in the {@code Graph} given a {@code Variable}
      */
-    private List<Set<Node>> listOfSetsOfNodes;
+    private final List<Set<Node>> listOfSetsOfNodes;
     
     // Constructor
     public CanoMoralElimination(ProbNet probNet, List<List<Variable>> variablesToEliminate) {

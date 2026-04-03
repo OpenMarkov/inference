@@ -30,7 +30,7 @@ import java.util.List;
 public class FileElimination extends EliminationHeuristic {
 
 	// Attributes
-	protected List<List<Variable>> fileVariables;
+	protected final List<List<Variable>> fileVariables;
 
 	// Constructor
 

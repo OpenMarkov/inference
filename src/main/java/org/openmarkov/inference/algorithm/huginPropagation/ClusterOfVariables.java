@@ -35,7 +35,7 @@ public abstract class ClusterOfVariables {
 	/**
 	 * Used to form the cluster's name.
 	 */
-	protected static String clusterNamePrefix = "Cluster.";
+	protected static final String clusterNamePrefix = "Cluster.";
 	/**
      * Variables in common with another {@code ClusterOfVariables}.
 	 */
@@ -47,12 +47,12 @@ public abstract class ClusterOfVariables {
 	/**
 	 * Potentials whose variables are all in the cluster.
 	 */
-	protected List<TablePotential> priorPotentials;
+	protected final List<TablePotential> priorPotentials;
 	/**
      * An {@code evidencePotential} has only one variable with a
 	 * probability of 1.0 one and only one state and 0.0 in the others.
 	 */
-	protected List<TablePotential> evidencePotentials;
+	protected final List<TablePotential> evidencePotentials;
 	/**
 	 * Resulting potential of multiplying prior and evidence potentials by the
 	 * messages received from all its neighbors.
@@ -61,7 +61,7 @@ public abstract class ClusterOfVariables {
 	/**
 	 * Variables in this cluster
 	 */
-	protected List<Variable> variables;
+	protected final List<Variable> variables;
 	/**
 	 * Message created in the collect evidence phase, it goes from children to
 	 * parents with the separator variables.
@@ -73,7 +73,7 @@ public abstract class ClusterOfVariables {
 	 */
 	protected TablePotential downgoingMessage = null;
 	protected int clusterSize = 0;
-    private ClusterForest clusterForest;
+    private final ClusterForest clusterForest;
 
 	// Constructor
 

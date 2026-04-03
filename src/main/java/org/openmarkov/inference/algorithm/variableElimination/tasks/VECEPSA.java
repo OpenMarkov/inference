@@ -124,7 +124,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
     
     private class Simulation implements Callable<GTablePotential> {
         
-        ProbNet probNet;
+        final ProbNet probNet;
         
         Simulation(ProbNet probNet) {
             super();

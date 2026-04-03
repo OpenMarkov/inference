@@ -26,7 +26,7 @@ import java.util.List;
  */
 public class HuginClique extends ClusterOfVariables {
 	// Attributes
-	protected static String clusterNamePrefix = "Clique.";
+	protected static final String clusterNamePrefix = "Clique.";
 	// Constructor
 
 	/**

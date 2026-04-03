@@ -30,11 +30,11 @@ public class StrategyManager {
     private List<List<Node>> orderedNodesBySlice;
     
     // The next three lists has the same length.
-    private List<Node> decisionNodes; // This holds the node
-    private int[] nStates;            // This its number of states
-    private int[] nParentConfigs;    // This its number of parent configurations
+    private final List<Node> decisionNodes; // This holds the node
+    private final int[] nStates;            // This its number of states
+    private final int[] nParentConfigs;    // This its number of parent configurations
     
-    private int horizon; // The further slice index
+    private final int horizon; // The further slice index
     
     /**
      * This variable holds the current strategy of the strategy manager.
@@ -44,7 +44,7 @@ public class StrategyManager {
      * of the first decision comes the parent configurations of the second one, and so on.
      **/
     private int[] options;
-    private int[] maximumOptions;     // Maximum option for each element
+    private final int[] maximumOptions;     // Maximum option for each element
     
     
     /**

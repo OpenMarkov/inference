@@ -29,8 +29,8 @@ import java.util.List;
  */
 public class VESensAnPlot implements SensAnPlot {
 
-	private HashMap<UncertainParameter, TablePotential> uncertainParametersPotentials;
-	private ProbNet probNet;
+	private final HashMap<UncertainParameter, TablePotential> uncertainParametersPotentials;
+	private final ProbNet probNet;
 
 	/**
 	 * @param probNet The network used in the inference

@@ -29,7 +29,7 @@ import java.util.List;
 public class TimeSliceElimination extends EliminationHeuristic {
 
 	private int currentIndex;
-	private List<List<List<Variable>>> variablesToEliminateInSlices;
+	private final List<List<List<Variable>>> variablesToEliminateInSlices;
 
 	public TimeSliceElimination(ProbNet probNet, List<List<Variable>> variablesToEliminate) {
 		super(probNet, variablesToEliminate);

@@ -28,12 +28,12 @@ import java.util.Map;
 public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	// Attributes
 	protected int numClusters;
-	protected List<ClusterOfVariables> rootClusters;
+	protected final List<ClusterOfVariables> rootClusters;
 	/**
      * this {@code Map} stores the smallest cluster containing each
 	 * variable.
 	 */
-	protected Map<Variable, ClusterOfVariables> variables2Clusters;
+	protected final Map<Variable, ClusterOfVariables> variables2Clusters;
 
 	// Constructors
 

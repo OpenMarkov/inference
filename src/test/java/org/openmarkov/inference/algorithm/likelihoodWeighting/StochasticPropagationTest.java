@@ -35,8 +35,8 @@ public class StochasticPropagationTest {
 
 	private ProbNet defaultNet;
 	private double maxError; // Maximum error allowed when comparing to exact result
-	private int DEFAULT_SAMPLE_SIZE = 10000;
-	private long seed = 10071856; // Tesla was born
+	private final int DEFAULT_SAMPLE_SIZE = 10000;
+	private final long seed = 10071856; // Tesla was born
 
     private StochasticPropagation algorithm; // A place to put the algorithm instance that tests need
 	public enum AlgorithmName {LIKELIHOOD_WEIGHTING, LOGIC_SAMPLING} // Algorithms implemented

@@ -28,12 +28,12 @@ public class MinimalFillIn extends EliminationHeuristic {
 	/**
      * Stores a copy of the {@code Node} {@code Graph}
 	 */
-	private ProbNet probNetCopy;
+	private final ProbNet probNetCopy;
 
 	/**
      * Localize each {@code Node} in the {@code Graph} given a {@code Variable}
 	 */
-	private HashMap<Variable, Node> variablesNodes;
+	private final HashMap<Variable, Node> variablesNodes;
 
 	// Constructor
 	public MinimalFillIn(ProbNet probNet, List<List<Variable>> variablesToEliminate) {

@@ -32,7 +32,7 @@ import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.Decompo
  */
 public class DecisionTreeManagerImpl implements DecisionTreeManager {
 
-    private GenerateDecisionTreeTaskFactory taskFactory;
+    private final GenerateDecisionTreeTaskFactory taskFactory;
 
     public DecisionTreeManagerImpl() {
         this(new DecompositionGenerateDecisionTreeTaskFactory());

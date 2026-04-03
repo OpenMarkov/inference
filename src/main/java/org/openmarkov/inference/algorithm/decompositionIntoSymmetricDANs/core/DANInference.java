@@ -29,14 +29,14 @@ import java.util.List;
 public abstract class DANInference {
     
     
-    boolean isCEAnalysis;
+    final boolean isCEAnalysis;
     
     /**
      * These two attributes are the result of the evaluation
      */
     protected TablePotential probability;
     
-    protected ProbNet probNet;
+    protected final ProbNet probNet;
     
     protected Potential utility;
 
@@ -45,8 +45,8 @@ public abstract class DANInference {
      * These two attributes are used for storing the results of evaluating the children in a decomposition scheme
      * The i-th element of each list corresponds to the result of the evaluation of the i-th child
      */
-    protected List<TablePotential> childrenProbability;
-    protected List<Potential> childrenUtility;
+    protected final List<TablePotential> childrenProbability;
+    protected final List<Potential> childrenUtility;
     
     public DANInference(ProbNet network, boolean isCEAnalysis2) {
         this.probNet = network.copy();

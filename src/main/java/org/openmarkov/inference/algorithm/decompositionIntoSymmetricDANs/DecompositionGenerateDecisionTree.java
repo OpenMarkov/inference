@@ -22,10 +22,10 @@ import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.evaluat
  */
 public class DecompositionGenerateDecisionTree implements GenerateDecisionTree {
 	
-	private ProbNet probNet;
+	private final ProbNet probNet;
 	EvidenceCase preresolutionEvidence;
-	private int depth;
-	private boolean isUnicriterion;
+	private final int depth;
+	private final boolean isUnicriterion;
 
 	@Override
 	public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) {
