@@ -46,27 +46,54 @@ public class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
 	}
 
 	/**
-	 * If the CEP has only one interval, it returns a string with the cost and effectiveness 
-	 * of that interval. Otherwise, it returns an empty string.
+	 * Returns a string with the cost and effectiveness of the CEP intervals.
+	 * For a single interval, shows "Cost=X / Effectiveness=Y".
+	 * For multiple intervals, shows each interval with its threshold range.
 	 * @param df DecimalFormat to format the cost and effectiveness values.
 	 * @param addSlashPrefixIfItAddsContent If true, a slash is added at
-	 * the beginning of the string if the CEP has only one interval.
+	 * the beginning of the string.
 	 */
 	@Override
 	public String formatUtility(DecimalFormat df, boolean addSlashPrefixIfItAddsContent) {
 		CEP cep = getUtility();
-		String str;
-		if (cep.hasStrategyTrees() && cep.getNumIntervals() == 1) {
-			str = "";
-			if (addSlashPrefixIfItAddsContent) {
-				str += " /";
-			}
-			str += " Cost=" + df.format(cep.getCost(0));
-			str += " / Effectiveness=" + df.format(cep.getEffectiveness(0));
-		} else {
-			str = " ";
+		if (!cep.hasStrategyTrees()) {
+			return " ";
 		}
-		return str;
+		StringBuilder str = new StringBuilder();
+		if (addSlashPrefixIfItAddsContent) {
+			str.append(" /");
+		}
+		int numIntervals = cep.getNumIntervals();
+		if (numIntervals == 1) {
+			str.append(" Cost=").append(df.format(cep.getCost(0)));
+			str.append(" / Effectiveness=").append(df.format(cep.getEffectiveness(0)));
+		} else {
+			double[] thresholds = cep.getThresholds();
+			for (int i = 0; i < numIntervals; i++) {
+				if (i > 0) {
+					str.append(" |");
+				}
+				str.append(" λ∈[");
+				if (i == 0) {
+					str.append(df.format(cep.getMinThreshold()));
+				} else {
+					str.append(df.format(thresholds[i - 1]));
+				}
+				str.append(",");
+				if (i == numIntervals - 1) {
+					if (cep.getMaxThreshold() == Double.POSITIVE_INFINITY) {
+						str.append("∞");
+					} else {
+						str.append(df.format(cep.getMaxThreshold()));
+					}
+				} else {
+					str.append(df.format(thresholds[i]));
+				}
+				str.append("): C=").append(df.format(cep.getCost(i)));
+				str.append("/E=").append(df.format(cep.getEffectiveness(i)));
+			}
+		}
+		return str.toString();
 	}
 
 }
