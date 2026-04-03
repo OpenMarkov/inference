@@ -64,8 +64,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     public ClusterPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
         super(probNet);
         this.probNet = probNet.copy();
-        PNESupport pNESupport = probNet.getPNESupport();
-        this.pNESupport = pNESupport;
+        this.pNESupport = probNet.getPNESupport();
         netCompiled = false;
         isEvidencePropagated = false;
     }
@@ -98,10 +97,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
             }
             
         }
-        
-        ProbNet markovNetworkInference = network.buildMarkovDecisionNetwork(projectedPotentials);
-        
-        return markovNetworkInference;
+
+        return network.buildMarkovDecisionNetwork(projectedPotentials);
     }
     
     // Constructor
@@ -174,11 +171,11 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
             propagateProbabilities();
         }
         // gets the posterior probability of each variable
-        List<Variable> variablesNoEvidence = new ArrayList<Variable>(variablesOfInterest);
+        List<Variable> variablesNoEvidence = new ArrayList<>(variablesOfInterest);
         variablesNoEvidence.removeAll(evidence.getVariables());
         for (Variable variable : variablesOfInterest) {
             ClusterOfVariables cluster = clusterForest.getCluster(variable);
-            List<Variable> variablesToKeep = new ArrayList<Variable>(1);
+            List<Variable> variablesToKeep = new ArrayList<>(1);
             variablesToKeep.add(variable);
             individualProbabilities.put(variable, DiscretePotentialOperations
                     .marginalize(cluster.getPosteriorPotential(storageLevel), variablesToKeep));
@@ -198,7 +195,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     /**
-     * /**
      * Creates the {@code clusterForest}, introduces evidence and calls
      * {@code collectEvidence} in all the root clusters
      *
