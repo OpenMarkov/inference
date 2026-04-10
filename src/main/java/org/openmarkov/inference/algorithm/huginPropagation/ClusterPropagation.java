@@ -7,7 +7,6 @@
 
 package org.openmarkov.inference.algorithm.huginPropagation;
 
-import org.openmarkov.core.action.base.PNESupport;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
@@ -18,7 +17,6 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.EvidencePotentials;
-import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
@@ -349,29 +347,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     public String toString() {
-        StringBuilder buffer = new StringBuilder(this.getClass().getSimpleName() + "\n");
-        buffer.append("Storage level: " + storageLevel + "\n");
-        /*
-         * if (heuristic != null) { buffer.append("Elimination heuristic: " +
-         * heuristic.getClass().getSimpleName() + ". "); } else {
-         * buffer.append("No elimination heuristic. "); }
-         */
-        if (netCompiled) {
-            buffer.append("Net compiled.");
-        } else {
-            buffer.append("Net not compiled.");
-        }
-        return buffer.toString();
-    }
-    
-    public static Potential getOptimizedPolicy(Variable decisionVariable) {
-        // TODO Auto-generated method stub
-        return null;
-    }
-    
-    public static Potential getExpectedUtilities(Variable decisionVariable) {
-        // TODO Auto-generated method stub
-        return null;
+        return this.getClass()
+                   .getSimpleName() + "\n" + "Storage level: " + storageLevel + "\n" + (netCompiled ? "Net compiled." : "Net not compiled.");
     }
     
     /**

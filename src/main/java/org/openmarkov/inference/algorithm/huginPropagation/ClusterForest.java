@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Represent a tree of {@code ClustersOfVariable}.
@@ -129,24 +130,23 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
      * @return {@code String}
 	 */
 	public String toString() {
-        StringBuilder out = new StringBuilder();
-		out.append("Root cluster");
+		String out = "Root cluster";
 		if (rootClusters.size() > 1) {
-			out.append("s");
+			out += "s";
 		}
-		out.append(":");
-
-		for (ClusterOfVariables cluster : rootClusters) {
-			out.append("\n  " + cluster.toString());
-		}
-		out.append("\nNodes (" + getNodes().size() + "):");
-		for (ClusterOfVariables clique : getNodes()) {
-			out.append("\n  " + clique.toString());
-		}
-		out.append("\nLinks (" + getLinks().size() + "):");
-		for (Link<ClusterOfVariables> link : getLinks()) {
-            out.append("\n  " + link.getFrom().getName() + " -> " + link.getTo().getName());
-		}
-		return out.toString();
+		out += ":" + rootClusters.stream()
+								 .map(ClusterOfVariables::toString)
+								 .map(stringified -> "\n  " + stringified)
+								 .collect(Collectors.joining())
+				+ "\nNodes (" + getNodes().size() + "):" + getNodes().stream()
+																	 .map(ClusterOfVariables::toString)
+																	 .map(stringified -> "\n  " + stringified)
+																	 .collect(Collectors.joining())
+				+ "\nLinks (" + getLinks().size() + "):" + getLinks().stream()
+																	 .map(link -> "\n  " + link.getFrom()
+																							   .getName() + " -> " + link.getTo()
+																														 .getName())
+																	 .collect(Collectors.joining());
+		return out;
 	}
 }
