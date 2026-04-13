@@ -9,47 +9,60 @@ package org.openmarkov.inference.algorithm;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.annotation.InferenceManager;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.inference.algorithm.variableElimination.tasks.VariableElimination;
+import org.openmarkov.core.testTags.TestSpeed;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 
+/**
+ * @author Manuel Arias
+ */
 public class InferenceManagerTest {
-    private final static String VariableEliminationName = "VariableElimination";
     private InferenceManager inferenceManager;
     private ProbNet probNet;
-    
+
     @BeforeEach public void setUp() {
         inferenceManager = new InferenceManager();
         probNet = new ProbNet();
     }
-    
-    // TODO - Check InferenceManager Class and this test (remove it or change to tasks logic?)
+
+    @Tag(TestSpeed.FAST)
     @Test
-    @Disabled("VariableElimination is no a concrete algorithm, but an Abstract class, therefore no concrete algorithm is named VariableElimination")
-    public void testGetInferenceAlgorithms() {
+    public void testGetInferenceAlgorithmNames() {
         List<String> algorithmNames = inferenceManager.getInferenceAlgorithmNames(probNet);
-        assertTrue(algorithmNames.contains(VariableEliminationName));
+        assertFalse(algorithmNames.isEmpty(),
+                "There should be at least one registered inference algorithm");
+        // LikelihoodWeighting and LogicSampling are always available
+        assertTrue(algorithmNames.contains("LikelihoodWeighting"),
+                "LikelihoodWeighting should be registered");
+        assertTrue(algorithmNames.contains("LogicSampling"),
+                "LogicSampling should be registered");
     }
-    
-    @Disabled("VariableElimination is no a concrete algorithm, but an Abstract class, therefore no concrete algorithm is named VariableElimination")
+
+    // getInferenceAlgorithmByName requires a static checkEvaluability method
+    // that no algorithm currently implements (HuginPropagation has it commented out).
+    @Disabled("No algorithm implements checkEvaluability — InferenceManager.getInferenceAlgorithmByName always throws NoSuchMethodException")
+    @Tag(TestSpeed.FAST)
     @Test
-    public void testGetInferenceAlgorithmsByName() throws org.openmarkov.core.exception.NotEvaluableNetworkException, NoSuchMethodException {
-        InferenceAlgorithm algorithm = inferenceManager.getInferenceAlgorithmByName(VariableEliminationName, probNet);
-        assertNotNull(algorithm);
+    public void testGetInferenceAlgorithmByName() throws Exception {
+        InferenceAlgorithm lw = inferenceManager.getInferenceAlgorithmByName(
+                "LikelihoodWeighting", probNet);
+        assertNotNull(lw, "Should be able to instantiate LikelihoodWeighting by name");
     }
-    
-    @Disabled("VariableElimination is not exported via annotation, and therefore, the InferenceManager cannot find any VariableElimination class")
+
+    // getDefaultInferenceAlgorithm tries to find "VariableElimination" by name,
+    // but VariableElimination is abstract and not registered via @InferenceAnnotation.
+    @Disabled("InferenceManager.getDefaultInferenceAlgorithm references 'VariableElimination' which is not registered")
     @Test
-    public void testGetDefaultInferenceAlgorithm() throws org.openmarkov.core.exception.NotEvaluableNetworkException {
+    public void testGetDefaultInferenceAlgorithm() {
         InferenceAlgorithm algorithm = inferenceManager.getDefaultInferenceAlgorithm(probNet);
         assertNotNull(algorithm);
-        assertEquals(algorithm.getClass(), VariableElimination.class);
     }
 }
