@@ -16,6 +16,9 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -29,13 +32,15 @@ import java.util.concurrent.Future;
  * @author jperez-martin
  */
 public class VECEPSA extends VariableElimination implements CE_PSA {
-    
+
+    private static final Logger logger = LogManager.getLogger(VECEPSA.class);
+
     private Collection<GTablePotential> ceaResults;
-    
+
     private int progress;
-    
+
     private boolean useMultithreading;
-    
+
     private int numSimulations;
     
     private Variable decisionVariable;
@@ -70,9 +75,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
                     }
                     success = true;
                 } catch (InterruptedException | ExecutionException e) {
-                    System.out.println("WARNING: PSA failed with " + numThreads + " threads.");
-                    e.printStackTrace();
-                    System.out.println(e.getMessage());
+                    logger.warn("PSA failed with {} threads: {}", numThreads, e.getMessage(), e);
                     results.clear();
                     numThreads /= 2;
                 }

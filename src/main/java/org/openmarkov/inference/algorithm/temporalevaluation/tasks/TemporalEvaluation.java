@@ -215,7 +215,7 @@ public class TemporalEvaluation extends VariableElimination {
         for (int i = 1; i <= numberOfSlices; i++) {
             Runtime r = Runtime.getRuntime();
             r.gc();
-            System.out.println("Cycle" + i);
+            LogManager.getLogger().debug("Cycle {}", i);
             // Add probabilities of the new slice
             for (TablePotential probabilityPontial : probabilityPotentialBySlice.get(i)) {
                 markovNetworkInference.addPotential(probabilityPontial);

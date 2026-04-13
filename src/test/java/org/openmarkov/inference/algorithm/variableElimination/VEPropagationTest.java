@@ -131,6 +131,98 @@ public class VEPropagationTest {
 
 	@Tag(TestSpeed.FAST)
 	@Test
+	public void testAsiaAllPriorsExact() throws Exception {
+		ProbNet probNet = TestNetworks.buildAsia();
+		VEPropagation propagation = new VEPropagation(probNet);
+		propagation.setVariablesOfInterest(probNet.getVariables());
+
+		HashMap<Variable, TablePotential> posteriors = propagation.getPosteriorValues();
+
+		assertProbability(posteriors, probNet, "VisitToAsia", 0, 0.99);
+		assertProbability(posteriors, probNet, "Smoker", 0, 0.50);
+		assertProbability(posteriors, probNet, "Tuberculosis", 0, 0.9896);
+		assertProbability(posteriors, probNet, "LungCancer", 0, 0.945);
+		assertProbability(posteriors, probNet, "Bronchitis", 0, 0.55);
+		assertProbability(posteriors, probNet, "TuberculosisOrCancer", 0, 0.935172);
+		assertProbability(posteriors, probNet, "X-ray", 0, 0.8897096);
+		assertProbability(posteriors, probNet, "Dyspnea", 0, 0.5640294);
+	}
+
+	@Tag(TestSpeed.FAST)
+	@Test
+	public void testAsiaWithXRayEvidence() throws Exception {
+		ProbNet probNet = TestNetworks.buildAsia();
+		VEPropagation propagation = new VEPropagation(probNet);
+		propagation.setVariablesOfInterest(probNet.getVariables());
+
+		EvidenceCase evidence = new EvidenceCase();
+		Variable xray = probNet.getVariable("X-ray");
+		evidence.addFinding(new Finding(xray, 1));
+		propagation.setPostResolutionEvidence(evidence);
+
+		HashMap<Variable, TablePotential> posteriors = propagation.getPosteriorValues();
+
+		// Known posteriors with X-ray=yes evidence
+		assertProbability(posteriors, probNet, "VisitToAsia", 0, 0.9868);
+		assertProbability(posteriors, probNet, "Smoker", 0, 0.3122);
+		assertProbability(posteriors, probNet, "Tuberculosis", 0, 0.9076);
+		assertProbability(posteriors, probNet, "LungCancer", 0, 0.5113);
+		assertProbability(posteriors, probNet, "Bronchitis", 0, 0.4937);
+		assertProbability(posteriors, probNet, "TuberculosisOrCancer", 0, 0.4240);
+		assertProbability(posteriors, probNet, "Dyspnea", 0, 0.3592);
+	}
+
+	@Tag(TestSpeed.FAST)
+	@Test
+	public void testAsiaWithMultipleEvidence() throws Exception {
+		ProbNet probNet = TestNetworks.buildAsia();
+		VEPropagation propagation = new VEPropagation(probNet);
+		propagation.setVariablesOfInterest(probNet.getVariables());
+
+		// Evidence: Smoker=yes AND Dyspnea=yes
+		EvidenceCase evidence = new EvidenceCase();
+		evidence.addFinding(new Finding(probNet.getVariable("Smoker"), 1));
+		evidence.addFinding(new Finding(probNet.getVariable("Dyspnea"), 1));
+		propagation.setPostResolutionEvidence(evidence);
+
+		HashMap<Variable, TablePotential> posteriors = propagation.getPosteriorValues();
+
+		// Evidence variables should be deterministic
+		assertProbability(posteriors, probNet, "Smoker", 1, 1.0);
+		assertProbability(posteriors, probNet, "Dyspnea", 1, 1.0);
+
+		// All remaining posteriors should still sum to 1
+		for (var entry : posteriors.entrySet()) {
+			double[] values = entry.getValue().getValues();
+			double sum = 0;
+			for (double v : values) sum += v;
+			assertEquals(1.0, sum, TOLERANCE,
+					"Probabilities of " + entry.getKey().getName() + " should sum to 1");
+		}
+	}
+
+	@Tag(TestSpeed.FAST)
+	@Test
+	public void testDiamondPropagation() throws Exception {
+		ProbNet probNet = TestNetworks.buildDiamond();
+		VEPropagation propagation = new VEPropagation(probNet);
+		propagation.setVariablesOfInterest(probNet.getVariables());
+
+		HashMap<Variable, TablePotential> posteriors = propagation.getPosteriorValues();
+
+		assertEquals(4, posteriors.size(), "Should return posteriors for all 4 variables");
+		assertProbability(posteriors, probNet, "A", 0, 0.5);
+
+		// P(B=b0) = P(B=b0|A=a0)*P(A=a0) + P(B=b0|A=a1)*P(A=a1)
+		//         = 0.8*0.5 + 0.3*0.5 = 0.55
+		assertProbability(posteriors, probNet, "B", 0, 0.55);
+
+		// P(C=c0) = 0.6*0.5 + 0.1*0.5 = 0.35
+		assertProbability(posteriors, probNet, "C", 0, 0.35);
+	}
+
+	@Tag(TestSpeed.FAST)
+	@Test
 	public void testSubsetOfVariablesOfInterest() throws Exception {
 		ProbNet probNet = TestNetworks.buildAsia();
 		VEPropagation propagation = new VEPropagation(probNet);

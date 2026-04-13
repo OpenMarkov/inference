@@ -18,6 +18,8 @@ import org.openmarkov.core.model.network.modelUncertainty.AxisVariation;
 import org.openmarkov.core.model.network.modelUncertainty.SystematicSampling;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainParameter;
 import org.openmarkov.core.model.network.potential.GTablePotential;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -32,8 +34,10 @@ import java.util.List;
  * @author jperez-martin
  */
 public class VECESensAnSpider extends VariableElimination  {
-	
-	private Collection<GTablePotential> ceaResults = null;	
+
+	private static final Logger logger = LogManager.getLogger(VECESensAnSpider.class);
+
+	private Collection<GTablePotential> ceaResults = null;
 	private int iterations;
 	private Variable decisionVariable;	
 	private List<UncertainParameter> uncertainParameters;	
@@ -68,7 +72,7 @@ public class VECESensAnSpider extends VariableElimination  {
 			for (int i = 0; i <= (iterations+1); ++i) {
 				ProbNet net = SystematicSampling.networkSample(probnet, uncertainParameter, hMin, hMax,
 					iterations, iterationVariableName, i);
-                System.out.println(net.getPotentials());
+                logger.debug("Potentials: {}", net.getPotentials());
                 CEAnalysis veEvaluation = new VECEAnalysis(net);
 				veEvaluation.setPreResolutionEvidence(getPreResolutionEvidence());
 				veEvaluation.setDecisionVariable(this.decisionVariable);
