@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.action.core.RemoveNodeEdit;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.testTags.TestSpeed;
@@ -71,7 +72,9 @@ public class MinimalCliqueSizeTest {
 		// It should be among the first variables eliminated.
 		Variable first = heuristic.getVariableToDelete();
 		assertNotNull(first);
-		int cliqueSize = probNet.getNode(first).getNeighbors().size() + 1;
+		Node firstNode = probNet.getNode(first);
+		assertNotNull(firstNode, "Node should exist in the network for " + first.getName());
+		int cliqueSize = firstNode.getNeighbors().size() + 1;
 		assertTrue(cliqueSize <= 3,
 				"First eliminated variable should have a small clique (got size " + cliqueSize + ")");
 	}
