@@ -173,7 +173,8 @@ public class VariableEliminationCore {
                 markovDecisionNetwork.addPotential(elimination.getProjectedProbability());
                 markovDecisionNetwork.addPotential(elimination.getUtility());
                 optimalPolicies.put(variableToDelete, elimination.getOptimalPolicy());
-            } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
+            } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther |
+                     NonProjectablePotentialException e) {
                 throw new DoEditException.CannotDoEditException(e);
             }
         }

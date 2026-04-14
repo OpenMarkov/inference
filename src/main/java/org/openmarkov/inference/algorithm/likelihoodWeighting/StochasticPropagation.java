@@ -62,7 +62,7 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
     private HashMap<Variable,TablePotential> lastPosteriorValues;
     
     
-    StochasticPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+    StochasticPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         super(probNet);
         // Order the variables ancestrally
         this.sortedVariables = ProbNetOperations.sortTopologically(probNet, probNet.getVariables());

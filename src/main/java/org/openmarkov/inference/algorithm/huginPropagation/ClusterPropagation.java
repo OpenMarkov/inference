@@ -59,7 +59,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      *
      * @throws NotEvaluableNetworkException notEvaluableNetworkException
      */
-    public ClusterPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+    public ClusterPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         super(probNet);
         this.probNet = probNet.copy();
         this.pNESupport = probNet.getPNESupport();
@@ -144,7 +144,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     @Override
-    public HashMap<Variable, TablePotential> getPosteriorValues() throws NonProjectablePotentialException {
+    public HashMap<Variable, TablePotential> getPosteriorValues() throws CannotNormalizePotentialException, NonProjectablePotentialException {
         return getPosteriorValues(probNet.getVariables());
     }
     
@@ -157,7 +157,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * @return A {@code HashMap} with a potential for each variable
      * identified by the variable name
      */
-    public HashMap<Variable, TablePotential> getPosteriorValues(List<Variable> variablesOfInterest) {
+    public HashMap<Variable, TablePotential> getPosteriorValues(List<Variable> variablesOfInterest) throws NonProjectablePotentialException, CannotNormalizePotentialException {
         // to be returned
         HashMap<Variable, TablePotential> individualProbabilities = new HashMap<>();
         
@@ -202,7 +202,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
      * {@code variablesOfInterest} join probability table.
      * {@code Potential}
      */
-    public TablePotential getJointProbability(List<Variable> variables) {
+    public TablePotential getJointProbability(List<Variable> variables) throws NonProjectablePotentialException, CannotNormalizePotentialException {
         if (!netCompiled) {
             compilePriorPotentials();
         }

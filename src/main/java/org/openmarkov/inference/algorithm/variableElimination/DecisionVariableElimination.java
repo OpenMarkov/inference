@@ -36,7 +36,6 @@ public class DecisionVariableElimination {
      * @param probPotentials         probability potentials that depend on the variable
      * @param inputUtilityPotentials utility potentials that depend on the variable
      * @throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther if evidence is incompatible
-     * @throws NonProjectablePotentialException if a potential cannot be projected
      */
     public DecisionVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials, List<Potential> inputUtilityPotentials) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
 		// all the potentials have the same criterion

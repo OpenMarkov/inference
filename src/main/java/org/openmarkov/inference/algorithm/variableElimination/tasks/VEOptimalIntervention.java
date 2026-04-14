@@ -44,7 +44,7 @@ public class VEOptimalIntervention implements OptimalIntervention {
 	 * @param probNet a network (usually containing decisions and utility nodes)
 	 * @throws NotEvaluableNetworkException if the network cannot be evaluated
 	 */
-    public VEOptimalIntervention(ProbNet probNet) throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NonProjectablePotentialException, ConstraintViolatedException {
+	public VEOptimalIntervention(ProbNet probNet) throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NonProjectablePotentialException, ConstraintViolatedException {
 		this(probNet, new EvidenceCase());
 	}
 
@@ -54,7 +54,7 @@ public class VEOptimalIntervention implements OptimalIntervention {
 	 * @throws NotEvaluableNetworkException if the network cannot be evaluated
 	 */
 	public VEOptimalIntervention(ProbNet network, EvidenceCase preResolutionEvidence)
-            throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NonProjectablePotentialException, ConstraintViolatedException {
+			throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NonProjectablePotentialException, ConstraintViolatedException {
 		probNet = network.copy();
 
 		veEvaluation = new VEEvaluation(network);

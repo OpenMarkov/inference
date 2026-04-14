@@ -33,7 +33,7 @@ public class VESensAnMap implements SensAnMap {
 
 	public VESensAnMap(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter hUncertainParameter,
 			AxisVariation hAxisVariation, UncertainParameter vUncertainParameter, AxisVariation vAxisVariation,
-                       int numberOfIntervals) throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NonProjectablePotentialException, ConstraintViolatedException {
+					   int numberOfIntervals) throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NonProjectablePotentialException, ConstraintViolatedException {
 		this(probNet, preResolutionEvidence, hUncertainParameter, hAxisVariation, vUncertainParameter, vAxisVariation,
 				numberOfIntervals, null);
 	}
@@ -41,7 +41,7 @@ public class VESensAnMap implements SensAnMap {
 	public VESensAnMap(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter hUncertainParameter,
 			AxisVariation hAxisVariation, UncertainParameter vUncertainParameter, AxisVariation vAxisVariation,
 			int numberOfIntervals, Variable decisionVariable)
-            throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NonProjectablePotentialException, ConstraintViolatedException {
+			throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NonProjectablePotentialException, ConstraintViolatedException {
 
 		this.probNet = probNet.copy();
 		uncertainParametersPotentials = new HashMap<>();

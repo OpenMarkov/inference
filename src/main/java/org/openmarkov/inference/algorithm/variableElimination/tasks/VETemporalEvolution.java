@@ -33,12 +33,12 @@ public class VETemporalEvolution extends VariableElimination implements Temporal
 	/**
 	 * @param network The network used in the inference
 	 */
-    public VETemporalEvolution(ProbNet network, Variable temporalVariable) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+	public VETemporalEvolution(ProbNet network, Variable temporalVariable) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
 		super(network);
 		this.temporalVariable = temporalVariable;
 	}
-    
-    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+	
+	private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException, CannotNormalizePotentialException {
 
 		this.probNet = TaskUtilities.expandNetwork(this.probNet, true);
 
@@ -67,7 +67,7 @@ public class VETemporalEvolution extends VariableElimination implements Temporal
 	}
 
 	@Override public HashMap<Variable, TablePotential> getTemporalEvolution()
-            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+			throws IncompatibleEvidenceException, ConstraintViolatedException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, CannotNormalizePotentialException {
 		if (temporalEvolution == null) {
 			resolve();
 		}

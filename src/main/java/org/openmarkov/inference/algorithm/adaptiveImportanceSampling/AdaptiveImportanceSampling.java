@@ -23,7 +23,7 @@ import java.util.List;
  * Currently a stub; the full implementation is pending.
  */
 public class AdaptiveImportanceSampling extends InferenceAlgorithm {
-    public AdaptiveImportanceSampling(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+    public AdaptiveImportanceSampling(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
 		super(probNet);
 	}
 

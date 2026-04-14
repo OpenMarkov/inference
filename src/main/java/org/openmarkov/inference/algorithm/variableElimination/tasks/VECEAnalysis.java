@@ -40,7 +40,7 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 	/**
 	 * @param network a symmetric network having at least two criteria (and usually decisions and utility nodes)
 	 */
-    public VECEAnalysis(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+	public VECEAnalysis(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
 		super(network);
 	}
     

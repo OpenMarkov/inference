@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.annotation.InferenceManager;
 import org.openmarkov.core.model.network.ProbNet;
@@ -61,7 +62,7 @@ public class InferenceManagerTest {
     // but VariableElimination is abstract and not registered via @InferenceAnnotation.
     @Disabled("InferenceManager.getDefaultInferenceAlgorithm references 'VariableElimination' which is not registered")
     @Test
-    public void testGetDefaultInferenceAlgorithm() {
+    public void testGetDefaultInferenceAlgorithm() throws NotEvaluableNetworkException {
         InferenceAlgorithm algorithm = inferenceManager.getDefaultInferenceAlgorithm(probNet);
         assertNotNull(algorithm);
     }

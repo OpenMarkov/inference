@@ -124,7 +124,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      *
      * @throws NotEvaluableNetworkException when there are no temporal variables
      */
-    private MIDTemporalEvolution(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
+    private MIDTemporalEvolution(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
         //ProbNet is copied in class InferenceAlgorithm
         //All decision nodes are added to conditioning variables
         super(probNet);
@@ -158,7 +158,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      *
      * @throws NotEvaluableNetworkException if the network cannot be evaluated
      */
-    public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
+    public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
         //ProbNet is copied in class InferenceAlgorithm
         //All decision nodes are added to conditioning variables
         this(probNet);
@@ -173,7 +173,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         forceUnicriterion();
     }
     
-    public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable, int numSlices) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
+    public MIDTemporalEvolution(ProbNet probNet, Variable temporalVariable, int numSlices) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
         //ProbNet is copied in class InferenceAlgorithm
         //All decision nodes are added to conditioning variables
         this(probNet, temporalVariable);
@@ -182,7 +182,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         
     }
     
-    public MIDTemporalEvolution(ProbNet originalProbNet, List<Node> aggregatedUtilities) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
+    public MIDTemporalEvolution(ProbNet originalProbNet, List<Node> aggregatedUtilities) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
         //ProbNet is copied in class InferenceAlgorithm
         //All decision nodes are added to conditioning variables
         this(originalProbNet);
@@ -199,7 +199,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     }
     
     
-    public MIDTemporalEvolution(ProbNet probNet, List<Node> aggregatedUtilities, int numSlices) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
+    public MIDTemporalEvolution(ProbNet probNet, List<Node> aggregatedUtilities, int numSlices) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.VariableIsNotTemporal, ConstraintViolatedException {
         this(probNet, aggregatedUtilities);
         this.numSlices = numSlices;
     }
@@ -275,8 +275,8 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
             commonPreprocessing();
             tableProjectAndClassifyPotentials(probNet, getPreResolutionEvidence());
             evaluate();
-        } catch (CannotNormalizePotentialException | NotAllNodesHavePoliciesException |
-                 NonProjectablePotentialException | IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
+        } catch (NotAllNodesHavePoliciesException | NonProjectablePotentialException |
+                 IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther | CannotNormalizePotentialException e) {
             //TODO: Maybe this can actually happen
             throw new UnreachableException(e);
         }
@@ -436,10 +436,8 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * @param slice            slice to be evaluated
      * @param markovToEvaluate Markov ProbNet to be evaluated
      *
-     * @throws NonProjectablePotentialException  if a deterministic potential fails to be created
-     * @
      */
-    private void evaluateSlice(int slice, ProbNet markovToEvaluate) throws NonProjectablePotentialException {
+    private void evaluateSlice(int slice, ProbNet markovToEvaluate) throws CannotNormalizePotentialException, NonProjectablePotentialException {
         ProbNet markovForInference = markovToEvaluate.copy();
         //Do variables change? I want to say a variable is removed and another added or it is only changed?. Supposing they not change.
         List<Variable> variablesToEliminate = markovForInference.getChanceAndDecisionVariables();
@@ -508,10 +506,8 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     /**
      * Computes the temporal evaluation of a probabilistic/utility node or a list of utility nodes depending on
      *
-     * @throws NonProjectablePotentialException  if a deterministic potential fails to be created
-     * @
      */
-    private void evaluate() throws NonProjectablePotentialException {
+    private void evaluate() throws CannotNormalizePotentialException, NonProjectablePotentialException {
         
         // First we evaluate the no temporal part of the network, for that we build a Markov network with atemporal
         // probability potentials.
@@ -575,10 +571,8 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      *
      * @return a deterministic @link{TablePotential} with "1" value for the State belonging to pre-resolution evidence.
      *
-     * @throws NonProjectablePotentialException if a deterministic potential fails to be created
      */
-    private TablePotential createDeterministicPotential(Variable variableOfInterest) throws
-            NonProjectablePotentialException {
+    private TablePotential createDeterministicPotential(Variable variableOfInterest) throws NonProjectablePotentialException {
         // We have to create a potential for each variable of interest that belongs to the evidence
         
         DeltaPotential deltaPotential = new DeltaPotential(Collections.singletonList(variableOfInterest),
@@ -606,7 +600,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * @
      */
     private TablePotential computePosteriorProbability(VariableEliminationCore variableEliminationCore, Variable
-            probabilityVariable) {
+            probabilityVariable) throws CannotNormalizePotentialException {
         // 13/10/2022 only one conditioning decision variable
         TablePotential posteriorValue = variableEliminationCore.getProbability();
         //copied from org.openmarkov.inference.variableElimination.tasks.VEPropagation.InvokeVariableEliminationCore lines 220-236

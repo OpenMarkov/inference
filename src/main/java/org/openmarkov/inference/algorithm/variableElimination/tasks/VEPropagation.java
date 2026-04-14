@@ -73,13 +73,13 @@ public class VEPropagation extends VariableElimination implements Propagation {
      *
      * @throws NotEvaluableNetworkException Constructor
      */
-    public VEPropagation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+    public VEPropagation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         super(network);
         probNet.getInferenceOptions().getMultiCriteriaOptions()
                .setMulticriteriaType(MulticriteriaOptions.Type.UNICRITERION);
     }
     
-    public VEPropagation(ProbNet network, HashMap<Variable, Potential> optimalPolicies) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+    public VEPropagation(ProbNet network, HashMap<Variable, Potential> optimalPolicies) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         super(network);
         probNet.getInferenceOptions().getMultiCriteriaOptions()
                .setMulticriteriaType(MulticriteriaOptions.Type.UNICRITERION);
@@ -87,7 +87,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
     }
     
     private void calculateOptimalPolicies(ProbNet probNet, EvidenceCase preResolutionEvidence, List<Node> decisionNodes)
-            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         // If there are any remaining decision nodes in the network, they do not have imposed policies
         if (TaskUtilities.hasDecisionsWithoutImposedPolicy(probNet)) {
             VEEvaluation veEvaluation = new VEEvaluation(probNet);
@@ -108,7 +108,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
         }
     }
     
-    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+    private void resolve() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException, CannotNormalizePotentialException {
         LogManager.getLogger(getClass()).trace("Resolving VEPropagation");
         posteriorValues = new HashMap<>();
         boolean isTemporal = !probNet.hasConstraintOfClass(OnlyAtemporalVariables.class);
@@ -163,8 +163,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
     
     // Methods
     
-    private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence, Variable variableOfInterest)
-            {
+    private void InvokeVariableEliminationCore(ProbNet network, EvidenceCase evidence, Variable variableOfInterest) throws CannotNormalizePotentialException {
         // Build list of variables to eliminate
         List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
         variablesToEliminate.remove(variableOfInterest);
@@ -230,7 +229,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
     }
     
     @Override public HashMap<Variable, TablePotential> getPosteriorValues()
-            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, ConstraintViolatedException, NotEvaluableNetworkException.NotApplicableNetwork, CannotNormalizePotentialException {
         if (posteriorValues == null) {
             resolve();
         }
