@@ -21,7 +21,7 @@ import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
-import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
+import org.openmarkov.inference.heuristic.rollout.RolloutElimination;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -342,8 +342,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     private static EliminationHeuristic heuristicFactory(ProbNet markovNetwork) {
         List<List<Variable>> variables = new ArrayList<>();
         variables.add(markovNetwork.getChanceAndDecisionVariables());
-        EliminationHeuristic heuristic = new MinimalFillIn(markovNetwork, variables);
-        return heuristic;
+        return new RolloutElimination(markovNetwork, variables);
     }
     
     public String toString() {

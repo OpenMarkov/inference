@@ -26,7 +26,7 @@ import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MIDType;
 import org.openmarkov.core.model.network.type.NetworkType;
-import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
+import org.openmarkov.inference.heuristic.rollout.RolloutElimination;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,7 +57,7 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 	public VariableElimination(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
 		super(network);
         
-        setHeuristicFactory((probNet, variables) -> new SimpleElimination(probNet, variables));
+        setHeuristicFactory((probNet, variables) -> new RolloutElimination(probNet, variables));
 	}
 
 	/**

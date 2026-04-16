@@ -280,6 +280,20 @@ public class RolloutElimination extends EliminationHeuristic {
         boolean[] active = new boolean[n];
         Arrays.fill(active, true);
 
+        // Mark which variables are eligible for elimination in this phase.
+        // When variablesToEliminate contains a single list (e.g., Bayesian networks),
+        // all variables are eligible. When it contains multiple lists (e.g., models
+        // with decisions such as influence diagrams, LIMIDs, or DANs), only the
+        // current phase's variables are eligible; the rest remain in the graph
+        // (affecting clique sizes) but cannot be eliminated during the simulation.
+        boolean[] eligible = new boolean[n];
+        for (Variable candidate : candidates) {
+            Integer idx = varToIdx.get(candidate);
+            if (idx != null) {
+                eligible[idx] = true;
+            }
+        }
+
         // Evaluate each candidate
         Variable best = null;
         double bestScore = Double.MAX_VALUE;
@@ -292,7 +306,7 @@ public class RolloutElimination extends EliminationHeuristic {
             // depth == 0: no rollout, just use base cost function (equivalent to base heuristic)
             double s = (depth == 0)
                     ? costFunction.cost(adj, active, idx, cardinalities)
-                    : rolloutScore(adj, active, idx, depth, cardinalities);
+                    : rolloutScore(adj, active, eligible, idx, depth, cardinalities);
             if (s < bestScore
                     || (s == bestScore && NAME_ORDER.compare(
                     candidate.getName(), best == null ? null : best.getName()) < 0)) {
@@ -344,13 +358,14 @@ public class RolloutElimination extends EliminationHeuristic {
      *
      * @param adj            current adjacency matrix (not mutated)
      * @param active         which indices are still present
+     * @param eligible       which indices may be eliminated (current phase)
      * @param x              candidate variable index
      * @param remainingDepth remaining tree expansion levels
      * @param cardinalities  number of states per variable
      * @return criterion score for the best completion starting with x
      */
-    private double rolloutScore(boolean[][] adj, boolean[] active, int x,
-                                int remainingDepth, int[] cardinalities) {
+    private double rolloutScore(boolean[][] adj, boolean[] active, boolean[] eligible,
+                                int x, int remainingDepth, int[] cardinalities) {
         double cliqueCost = cliqueCost(adj, active, x, cardinalities);
 
         boolean[][] adj2 = eliminate(adj, x);
@@ -360,16 +375,17 @@ public class RolloutElimination extends EliminationHeuristic {
         double subScore;
         if (remainingDepth <= 1) {
             // Leaf: complete greedily (greedyComplete mutates adj2/active2 — safe)
-            subScore = greedyComplete(adj2, active2, cardinalities);
+            subScore = greedyComplete(adj2, active2, eligible, cardinalities);
         } else {
             // Beam search: recurse on top-k candidates
-            int[] topK = findTopK(adj2, active2, cardinalities);
+            int[] topK = findTopK(adj2, active2, eligible, cardinalities);
             if (topK.length == 0) {
                 return criterion.combine(cliqueCost, criterion.identity());
             }
             subScore = Double.MAX_VALUE;
             for (int y : topK) {
-                double s = rolloutScore(adj2, active2, y, remainingDepth - 1, cardinalities);
+                double s = rolloutScore(adj2, active2, eligible, y,
+                        remainingDepth - 1, cardinalities);
                 subScore = Math.min(subScore, s);
             }
         }
@@ -377,22 +393,24 @@ public class RolloutElimination extends EliminationHeuristic {
     }
 
     /**
-     * Greedily eliminates all remaining active variables using the base cost function,
-     * accumulating the criterion score.
+     * Greedily eliminates all remaining eligible variables using the base cost
+     * function, accumulating the criterion score. Non-eligible variables remain
+     * in the graph and contribute to clique sizes but are never eliminated.
      * <p>
      * <strong>Mutates</strong> {@code adj} and {@code active} for efficiency (the caller
      * must not reuse them after this call).
      */
-    private double greedyComplete(boolean[][] adj, boolean[] active, int[] cardinalities) {
+    private double greedyComplete(boolean[][] adj, boolean[] active, boolean[] eligible,
+                                  int[] cardinalities) {
         int n = adj.length;
         double accumulated = criterion.identity();
 
         for (;;) {
-            // Find the variable with minimum cost
+            // Find the eligible variable with minimum cost
             int best = -1;
             double bestCost = Double.MAX_VALUE;
             for (int i = 0; i < n; i++) {
-                if (!active[i]) continue;
+                if (!active[i] || !eligible[i]) continue;
                 double c = costFunction.cost(adj, active, i, cardinalities);
                 if (c < bestCost) {
                     bestCost = c;
@@ -491,24 +509,25 @@ public class RolloutElimination extends EliminationHeuristic {
     }
 
     /**
-     * Finds the top-k variable indices by lowest base cost function value.
+     * Finds the top-k eligible variable indices by lowest base cost function value.
      */
-    private int[] findTopK(boolean[][] adj, boolean[] active, int[] cardinalities) {
+    private int[] findTopK(boolean[][] adj, boolean[] active, boolean[] eligible,
+                           int[] cardinalities) {
         int n = adj.length;
         double[] costs = new double[n];
-        int numActive = 0;
+        int numEligible = 0;
         for (int i = 0; i < n; i++) {
-            if (active[i]) {
+            if (active[i] && eligible[i]) {
                 costs[i] = costFunction.cost(adj, active, i, cardinalities);
-                numActive++;
+                numEligible++;
             } else {
                 costs[i] = Double.MAX_VALUE;
             }
         }
-        if (numActive == 0) {
+        if (numEligible == 0) {
             return new int[0];
         }
-        return topKIndices(costs, n, Math.min(beamWidth, numActive));
+        return topKIndices(costs, n, Math.min(beamWidth, numEligible));
     }
 
     /**
