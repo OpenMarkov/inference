@@ -13,10 +13,9 @@ import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.testTags.TestSpeed;
-import org.openmarkov.inference.heuristic.lookahead.LookaheadMinCliqueSize;
-import org.openmarkov.inference.heuristic.lookahead.LookaheadMinFill;
 import org.openmarkov.inference.heuristic.minimalCliqueSize.minimalCliqueSize;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
+import org.openmarkov.inference.heuristic.rollout.RolloutElimination;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 import org.openmarkov.inference.heuristic.weightedMinFill.WeightedMinFill;
 import org.openmarkov.inference.testutils.TestNetworks;
@@ -46,8 +45,7 @@ public class HeuristicComparisonTest {
 			new HeuristicEntry("MinimalFillIn", MinimalFillIn::new),
 			new HeuristicEntry("WeightedMinFill", WeightedMinFill::new),
 			new HeuristicEntry("minimalCliqueSize", minimalCliqueSize::new),
-			new HeuristicEntry("LookaheadMinFill", LookaheadMinFill::new),
-			new HeuristicEntry("LookaheadMinCliqueSize", LookaheadMinCliqueSize::new)
+			new HeuristicEntry("RolloutElimination", RolloutElimination::new)
 	);
 
 	@Tag(TestSpeed.FAST)

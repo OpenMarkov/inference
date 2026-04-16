@@ -25,5 +25,6 @@ open module org.openmarkov.inference {
 	exports org.openmarkov.inference.decisiontree.operation;
 	exports org.openmarkov.inference.heuristic.minimalFillIn;
 	exports org.openmarkov.inference.heuristic.weightedMinFill;
-	exports org.openmarkov.inference.heuristic.lookahead;
+	exports org.openmarkov.inference.heuristic.minimalCliqueSize;
+	exports org.openmarkov.inference.heuristic.rollout;
 }
