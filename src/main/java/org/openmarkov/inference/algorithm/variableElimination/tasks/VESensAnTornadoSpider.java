@@ -80,7 +80,7 @@ public class VESensAnTornadoSpider implements SensAnTornadoSpider {
             TablePotential globalUtility = veEvaluation.getUtility();
             
             if (decisionVariable != null && globalUtility != null) {
-                globalUtility = (TablePotential) globalUtility.reorder(conditioningVariables);
+                globalUtility = globalUtility.reorder(conditioningVariables);
             }
             
             uncertainParametersPotentials.put(uncertainParameter, globalUtility);

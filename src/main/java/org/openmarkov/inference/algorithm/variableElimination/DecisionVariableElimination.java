@@ -58,13 +58,16 @@ public class DecisionVariableElimination {
 		}
 
 		// maximize the utility potentials
-		if (totalUtility instanceof GTablePotential) {
-			utility = CEAlgebra.ceMaximize((GTablePotential) totalUtility, variableToDelete);
-		} else {
+		if (totalUtility instanceof GTablePotential gUtility) {
+			utility = CEAlgebra.ceMaximize(gUtility, variableToDelete);
+		} else if (totalUtility instanceof TablePotential tUtility) {
 			MaxOutVariable max = new MaxOutVariable(variableToDelete,
-					DiscretePotentialOperations.createUnityProbabilityPotential(), (TablePotential) totalUtility);
+					DiscretePotentialOperations.createUnityProbabilityPotential(), tUtility);
 			utility = max.getUtility();
 			optimalPolicy = max.getPolicy();
+		} else {
+			throw new IllegalStateException(
+					"Unsupported utility potential type in decision VE: " + totalUtility.getClass().getSimpleName());
 		}
 	}
 

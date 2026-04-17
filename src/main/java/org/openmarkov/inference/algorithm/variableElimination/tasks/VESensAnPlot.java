@@ -71,7 +71,7 @@ public class VESensAnPlot implements SensAnPlot {
         TablePotential globalUtility = veEvaluation.getUtility();
         
         if (decisionVariable != null && globalUtility != null) {
-            globalUtility = (TablePotential) globalUtility.reorder(variablesConditioning);
+            globalUtility = globalUtility.reorder(variablesConditioning);
 
         }
         

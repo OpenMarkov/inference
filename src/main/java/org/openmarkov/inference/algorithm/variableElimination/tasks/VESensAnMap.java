@@ -73,7 +73,7 @@ public class VESensAnMap implements SensAnMap {
 		TablePotential globalUtility = null;
             globalUtility = veEvaluation.getUtility();
             if (decisionVariable != null && globalUtility != null) {
-				globalUtility = (TablePotential) globalUtility.reorder(variablesConditioning);
+				globalUtility = globalUtility.reorder(variablesConditioning);
 			}
         uncertainParametersPotentials.put(hUncertainParameter, globalUtility);
 	}

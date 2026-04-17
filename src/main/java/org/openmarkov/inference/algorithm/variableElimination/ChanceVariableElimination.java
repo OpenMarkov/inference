@@ -72,18 +72,20 @@ public class ChanceVariableElimination {
 				}
 			}
             if (!conditionalProbability.getVariables().isEmpty()) {
-				conditionalProbability = (TablePotential) conditionalProbability.reorder(orderedVariables);
+				conditionalProbability = conditionalProbability.reorder(orderedVariables);
 			}
 
 			// eliminate the chance variable as in the unicriterion case
 			for (Potential utilityPotential : utilityPotentialsByCriterion) {
-				if (utilityPotential instanceof GTablePotential) {
+				if (utilityPotential instanceof GTablePotential gUtility) {
 					utilityPotentials.add(CEAlgebra
-							.multiplyAndMarginalize(conditionalProbability, (GTablePotential) utilityPotential,
-									variableToDelete));
-				} else {
+							.multiplyAndMarginalize(conditionalProbability, gUtility, variableToDelete));
+				} else if (utilityPotential instanceof TablePotential tUtility) {
 					utilityPotentials.add(DiscretePotentialOperations
-							.multiplyAndMarginalize(conditionalProbability, (TablePotential) utilityPotential, variableToDelete));
+							.multiplyAndMarginalize(conditionalProbability, tUtility, variableToDelete));
+				} else {
+					throw new IllegalStateException(
+							"Unsupported utility potential type in VE: " + utilityPotential.getClass().getSimpleName());
 				}
 			}
 		}
