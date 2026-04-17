@@ -55,20 +55,20 @@ public abstract class DANEvaluation implements Evaluation {
 	
 	@Override
 	public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) {
-		// TODO Auto-generated method stub
-		
+		throw new UnsupportedOperationException(
+				"setPreResolutionEvidence not implemented for " + getClass().getSimpleName());
 	}
 
 	@Override
 	public void setConditioningVariables(List<Variable> conditioningVariables) {
-		// TODO Auto-generated method stub
-		
+		throw new UnsupportedOperationException(
+				"setConditioningVariables not implemented for " + getClass().getSimpleName());
 	}
-	
+
 	@Override
 	public StrategyTree getOptimalStrategyTree() {
-		// TODO Auto-generated method stub
-		return null;
+		throw new UnsupportedOperationException(
+				"getOptimalStrategyTree not implemented for " + getClass().getSimpleName());
 	}
 
 

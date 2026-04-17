@@ -35,8 +35,8 @@ public class DecompositionGenerateDecisionTree implements GenerateDecisionTree {
 
 	@Override
 	public void setConditioningVariables(List<Variable> conditioningVariables) {
-		// TODO Auto-generated method stub
-		
+		throw new UnsupportedOperationException(
+				"setConditioningVariables not implemented for " + getClass().getSimpleName());
 	}
 	
 	/**

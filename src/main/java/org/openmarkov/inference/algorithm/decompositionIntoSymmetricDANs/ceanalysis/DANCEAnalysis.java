@@ -35,20 +35,20 @@ public abstract class DANCEAnalysis implements CEAnalysis {
 
 	@Override
 	public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) {
-		// TODO Auto-generated method stub
-		
+		throw new UnsupportedOperationException(
+				"setPreResolutionEvidence not implemented for " + getClass().getSimpleName());
 	}
 
 	@Override
 	public void setConditioningVariables(List<Variable> conditioningVariables) {
-		// TODO Auto-generated method stub
-		
+		throw new UnsupportedOperationException(
+				"setConditioningVariables not implemented for " + getClass().getSimpleName());
 	}
 
 	@Override
 	public void setDecisionVariable(Variable decisionVariable) {
-		// TODO Auto-generated method stub
-		
+		throw new UnsupportedOperationException(
+				"setDecisionVariable not implemented for " + getClass().getSimpleName());
 	}
 
 }

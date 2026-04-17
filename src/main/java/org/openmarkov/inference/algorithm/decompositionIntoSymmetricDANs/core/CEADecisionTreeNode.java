@@ -36,7 +36,8 @@ public class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
     
     @Override
     public boolean isBestDecision(DecisionTreeBranch treeBranch) {
-        // TODO Auto-generated method stub
+        // In cost-effectiveness analysis there is no single "best" decision:
+        // the optimal choice depends on the willingness-to-pay threshold.
         return false;
     }
     

@@ -89,11 +89,10 @@ import java.util.List;
 		return new HuginForest(markovNet, heuristic);
 	}
 
-	/// No optimal strategy for an algorithm that only works in BayesianNets. There is no specific Exception
+	/// Hugin propagation only applies to Bayesian networks, so there is no decision strategy.
     public static StrategyTree getOptimalStrategy() {
-		// TODO Auto-generated method stub. Delete?
-		// throw new NotImplementedException();
-		return null;
+		throw new UnsupportedOperationException(
+				"getOptimalStrategy not applicable to Hugin propagation (Bayesian networks only)");
 	}
 
 	@Override
