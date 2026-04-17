@@ -15,6 +15,7 @@ import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.CEUtilityPotential;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
@@ -248,32 +249,38 @@ public class VariableEliminationCore {
      * sums all remaining utility potentials; in bicriteria mode, returns a
      * {@link GTablePotential} of cost-effectiveness partitions.
      *
+     * <p>The return type is bounded to {@code Potential & CEUtilityPotential} so that
+     * callers receive a value that is simultaneously usable as a potential and as a
+     * cost-effectiveness carrier. Concretely the runtime type is always a
+     * {@link TablePotential} (unicriterion) or a {@link GTablePotential} (bicriteria).</p>
+     *
+     * @param <P> inferred potential type — bound to {@link Potential} and {@link CEUtilityPotential}
      * @return the global utility potential
      */
-    public Potential getUtility() {
+    @SuppressWarnings("unchecked")
+    public <P extends Potential & CEUtilityPotential> P getUtility() {
         List<Potential> utilityPotentials = markovDecisionNetwork.getAdditivePotentials();
         int numUtilityPotentials = utilityPotentials.size();
         if (!isUnicriterion) {
             if (numUtilityPotentials == 1) {
                 Potential firstPotential = utilityPotentials.get(0);
-                return firstPotential instanceof GTablePotential ? firstPotential : createCEPPotential();
+                return (P) (firstPotential instanceof GTablePotential ? firstPotential : createCEPPotential());
             }
-            return createCEPPotential();
+            return (P) createCEPPotential();
         }
         if (numUtilityPotentials == 0) {
             TablePotential utility = new TablePotential(null, PotentialRole.UNSPECIFIED);
             utility.setCriterion(new Criterion()); // Set this potential as additive with the "Default" criterion type.
-            return utility;
+            return (P) utility;
         }
         if (numUtilityPotentials == 1) {
-            return (TablePotential) utilityPotentials.get(0);
+            return (P) utilityPotentials.get(0);
         }
         List<TablePotential> utilityTablePotentials = new ArrayList<>();
         for (Potential potential : utilityPotentials) {
             utilityTablePotentials.add((TablePotential) potential);
         }
-        return DiscretePotentialOperations.sum(utilityTablePotentials);
-        
+        return (P) DiscretePotentialOperations.sum(utilityTablePotentials);
     }
     
     

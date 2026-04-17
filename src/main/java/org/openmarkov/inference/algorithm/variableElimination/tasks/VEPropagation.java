@@ -177,7 +177,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
         
         TablePotential posteriorValue;
         if (probNet.getNode(variableOfInterest).getNodeType() == NodeType.UTILITY) {
-            posteriorValue = (TablePotential) variableEliminationCore.getUtility();
+            posteriorValue = variableEliminationCore.getUtility();
             if (posteriorValue == null) {
                 posteriorValue = new TablePotential(Arrays.asList(variableOfInterest), PotentialRole.UNSPECIFIED);
             }
