@@ -177,7 +177,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
         
         TablePotential posteriorValue;
         if (probNet.getNode(variableOfInterest).getNodeType() == NodeType.UTILITY) {
-            posteriorValue = (TablePotential) variableEliminationCore.getUtility();
+            posteriorValue = variableEliminationCore.getUtility();
             if (posteriorValue == null) {
                 posteriorValue = new TablePotential(Arrays.asList(variableOfInterest), PotentialRole.UNSPECIFIED);
             }
@@ -192,7 +192,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
                     List<Variable> orderedVariables = new ArrayList<>();
                     orderedVariables.add(variableOfInterest);
                     orderedVariables.addAll(oldOrderVariables);
-                    posteriorValue = (TablePotential) posteriorValue.reorder(orderedVariables);
+                    posteriorValue = posteriorValue.reorder(orderedVariables);
                 }
                 // TODO - Realizar la normalización condicionada
                 if (getConditioningVariables() == null || getConditioningVariables().isEmpty()) {

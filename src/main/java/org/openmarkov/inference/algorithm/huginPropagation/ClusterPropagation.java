@@ -139,8 +139,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     public static TablePotential getGlobalUtility() {
-        // TODO Auto-generated method stub
-        return null;
+        throw new UnsupportedOperationException(
+                "getGlobalUtility not implemented for ClusterPropagation");
     }
     
     @Override

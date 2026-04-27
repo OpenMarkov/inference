@@ -426,7 +426,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
                                                           getPreResolutionEvidence().getVariables(), getConditioningVariables(),
                                                           markovForInference.getChanceAndDecisionVariables());
         VariableEliminationCore variableEliminationCore = new VariableEliminationCore(markovForInference, heuristic, isUnicriterion);
-        atemporalUtility = (TablePotential) variableEliminationCore.getUtility();
+        atemporalUtility = variableEliminationCore.getUtility();
     }
     
     
@@ -466,7 +466,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         //What happens when slice <=firstSlice? It is ok for temporalVariable; but ByCriterion?
         if (firstSlice <= slice) {
             if (isUtility) {
-                TablePotential posteriorUtility = (TablePotential) variableEliminationCore.getUtility();
+                TablePotential posteriorUtility = variableEliminationCore.getUtility();
                 posteriorValues.put(temporalVariableSlice, posteriorUtility);
             } else {
                 if (getPreResolutionEvidence().contains(temporalVariableSlice)) {
@@ -581,7 +581,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         //It can be induced evidence from parents
         TablePotential probPotential = (deltaPotential.tableProject(new EvidenceCase(), null));
         if (conditioningDecision != null) {
-            probPotential = (TablePotential) (probPotential).addVariable(conditioningDecision);
+            probPotential = probPotential.addVariable(conditioningDecision);
         }
         return probPotential;
     }
@@ -607,7 +607,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         if (posteriorValue.getVariables().getFirst() != probabilityVariable) {
             // TODO - Comprobar este código
             List<Variable> orderedVariables = new ArrayList<>(Arrays.asList(probabilityVariable, conditioningDecision));
-            posteriorValue = (TablePotential) posteriorValue.reorder(orderedVariables);
+            posteriorValue = posteriorValue.reorder(orderedVariables);
         }
         // TODO - Realizar la normalización condicionada
         if (getConditioningVariables() == null || getConditioningVariables().isEmpty()) {
