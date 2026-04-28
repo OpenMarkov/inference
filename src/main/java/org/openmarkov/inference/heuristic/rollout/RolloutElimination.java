@@ -188,18 +188,32 @@ public class RolloutElimination extends EliminationHeuristic {
 
     /**
      * Network sizes (active nodes remaining) above which the configured rollout
-     * {@code depth} is automatically capped, to keep per-call cost bounded.
+     * {@code depth} — and, for very large graphs, the entire rollout machinery —
+     * are automatically scaled down to keep per-call cost bounded.
      * <p>
-     * Rationale: per call to {@link #getVariableToDelete()} the cost is
-     * {@code O(n² · b^k · n · C)} ≈ {@code O(n⁴)} with default {@code k=1, b=3}
-     * and weighted-min-fill. Above ~{@value #DEPTH_CAP_TO_ONE_THRESHOLD} active
-     * nodes the cost of {@code k≥2} becomes impractical; above
-     * {@value #DEPTH_CAP_TO_ZERO_THRESHOLD} even {@code k=1} would exhaust the
-     * budget on every elimination step (the method is invoked {@code n} times),
-     * so rollout falls back to the greedy base policy.
+     * Rationale: with default {@code b=3, k=1} and {@code WEIGHTED_MIN_FILL},
+     * per-call cost is roughly {@code O(n^4)} (rollout score) and the method is
+     * invoked {@code n} times per inference. The empirical benchmarks behind the
+     * defaults covered networks up to ~111 variables; on heavily expanded
+     * temporal networks (thousands of nodes after slice expansion) this is
+     * unaffordable. The thresholds below progressively switch off the most
+     * expensive layers:
+     * <ul>
+     *   <li>{@code n ≥ DEPTH_CAP_TO_ONE_THRESHOLD}: any {@code depth ≥ 2}
+     *       reduced to {@code 1}.</li>
+     *   <li>{@code n ≥ DEPTH_CAP_TO_ZERO_THRESHOLD}: rollout disabled
+     *       ({@code depth = 0}), only the base cost function is used.</li>
+     *   <li>{@code n ≥ SIMPLE_ELIMINATION_THRESHOLD}: even the base cost
+     *       function (which is itself {@code O(n^2)} for weighted-min-fill) is
+     *       replaced by a plain min-degree pick over the current adjacency
+     *       matrix — equivalent to {@code SimpleElimination} and {@code O(n)}
+     *       per candidate. The rollout improvement guarantee no longer holds in
+     *       this regime, but the alternative is no result at all.</li>
+     * </ul>
      */
-    public static final int DEPTH_CAP_TO_ONE_THRESHOLD  = 100;
-    public static final int DEPTH_CAP_TO_ZERO_THRESHOLD = 250;
+    public static final int DEPTH_CAP_TO_ONE_THRESHOLD     = 30;
+    public static final int DEPTH_CAP_TO_ZERO_THRESHOLD    = 60;
+    public static final int SIMPLE_ELIMINATION_THRESHOLD   = 200;
 
     private static final Comparator<String> NAME_ORDER =
             Comparator.nullsLast(Comparator.naturalOrder());
@@ -321,9 +335,14 @@ public class RolloutElimination extends EliminationHeuristic {
             }
         }
 
-        // Adapt depth to network size to keep per-call cost bounded. The cost grows
-        // roughly as O(n^3 · b^k); capping depth on large graphs prevents pathological
-        // running times on very large (e.g., heavily expanded temporal) networks.
+        // Adapt the heuristic to network size to keep per-call cost bounded. On
+        // very large graphs (typically heavily expanded temporal networks) the
+        // O(n^4) rollout score and even the O(n^2) weighted-min-fill cost
+        // function are unaffordable, so we progressively fall back to cheaper
+        // alternatives. See the *_THRESHOLD constants for the rationale.
+        if (n >= SIMPLE_ELIMINATION_THRESHOLD) {
+            return pickByMinDegree(candidates, varToIdx, adj, active);
+        }
         int effectiveDepth = depth;
         if (n >= DEPTH_CAP_TO_ZERO_THRESHOLD) {
             effectiveDepth = 0;
@@ -349,6 +368,35 @@ public class RolloutElimination extends EliminationHeuristic {
                     candidate.getName(), best == null ? null : best.getName()) < 0)) {
                 best = candidate;
                 bestScore = s;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Fast fallback for very large networks: picks the candidate with the
+     * fewest active neighbors in the current adjacency matrix (plain
+     * {@code SimpleElimination} behaviour). {@code O(n)} per candidate.
+     */
+    private Variable pickByMinDegree(List<Variable> candidates,
+                                     Map<Variable, Integer> varToIdx,
+                                     boolean[][] adj, boolean[] active) {
+        Variable best = null;
+        int bestDegree = Integer.MAX_VALUE;
+        int n = adj.length;
+        for (Variable candidate : candidates) {
+            Integer idx = varToIdx.get(candidate);
+            if (idx == null) continue;
+            int degree = 0;
+            boolean[] row = adj[idx];
+            for (int i = 0; i < n; i++) {
+                if (row[i] && active[i]) degree++;
+            }
+            if (degree < bestDegree
+                    || (degree == bestDegree && NAME_ORDER.compare(
+                    candidate.getName(), best == null ? null : best.getName()) < 0)) {
+                best = candidate;
+                bestDegree = degree;
             }
         }
         return best;
