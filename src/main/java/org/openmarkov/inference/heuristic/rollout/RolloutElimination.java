@@ -414,6 +414,12 @@ public class RolloutElimination extends EliminationHeuristic {
             return;
         }
         Node nodeToRemove = variablesNodes.get(variable);
+        if (nodeToRemove == null) {
+            // The edit refers to a variable not tracked by this heuristic instance
+            // (e.g., it was already removed, or the event comes from a network
+            // outside graphCopy). Nothing to triangulate.
+            return;
+        }
         List<Node> neighbors = new ArrayList<>(nodeToRemove.getNeighbors());
         int m = neighbors.size();
         for (int i = 0; i < m - 1; i++) {
