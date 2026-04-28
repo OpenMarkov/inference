@@ -96,6 +96,18 @@ import java.util.Map;
  *   </tr>
  * </table>
  *
+ * <h2>Adaptive depth on large networks</h2>
+ * <p>
+ * The configured {@code depth} is automatically capped at runtime depending on
+ * the number of active nodes remaining in the graph: above
+ * {@value #DEPTH_CAP_TO_ONE_THRESHOLD} nodes any {@code k ≥ 2} is reduced to
+ * {@code 1}; above {@value #DEPTH_CAP_TO_ZERO_THRESHOLD} nodes the algorithm
+ * falls back to {@code k = 0} (plain greedy). This prevents pathological
+ * running times on very large graphs (e.g., heavily expanded temporal networks)
+ * where the {@code O(n⁴)} per-call cost would otherwise dominate the whole
+ * inference. The improvement guarantee still holds: the produced order is at
+ * least as good as the underlying base policy.
+ *
  * <h2>Degenerate case: depth = 0</h2>
  * <p>
  * When {@code k = 0}, no simulation is performed. The algorithm reduces to a
@@ -173,6 +185,21 @@ public class RolloutElimination extends EliminationHeuristic {
 
     public static final int DEFAULT_DEPTH = 1;
     public static final int DEFAULT_BEAM  = 3;
+
+    /**
+     * Network sizes (active nodes remaining) above which the configured rollout
+     * {@code depth} is automatically capped, to keep per-call cost bounded.
+     * <p>
+     * Rationale: per call to {@link #getVariableToDelete()} the cost is
+     * {@code O(n² · b^k · n · C)} ≈ {@code O(n⁴)} with default {@code k=1, b=3}
+     * and weighted-min-fill. Above ~{@value #DEPTH_CAP_TO_ONE_THRESHOLD} active
+     * nodes the cost of {@code k≥2} becomes impractical; above
+     * {@value #DEPTH_CAP_TO_ZERO_THRESHOLD} even {@code k=1} would exhaust the
+     * budget on every elimination step (the method is invoked {@code n} times),
+     * so rollout falls back to the greedy base policy.
+     */
+    public static final int DEPTH_CAP_TO_ONE_THRESHOLD  = 100;
+    public static final int DEPTH_CAP_TO_ZERO_THRESHOLD = 250;
 
     private static final Comparator<String> NAME_ORDER =
             Comparator.nullsLast(Comparator.naturalOrder());
@@ -294,6 +321,16 @@ public class RolloutElimination extends EliminationHeuristic {
             }
         }
 
+        // Adapt depth to network size to keep per-call cost bounded. The cost grows
+        // roughly as O(n^3 · b^k); capping depth on large graphs prevents pathological
+        // running times on very large (e.g., heavily expanded temporal) networks.
+        int effectiveDepth = depth;
+        if (n >= DEPTH_CAP_TO_ZERO_THRESHOLD) {
+            effectiveDepth = 0;
+        } else if (n >= DEPTH_CAP_TO_ONE_THRESHOLD && effectiveDepth > 1) {
+            effectiveDepth = 1;
+        }
+
         // Evaluate each candidate
         Variable best = null;
         double bestScore = Double.MAX_VALUE;
@@ -304,9 +341,9 @@ public class RolloutElimination extends EliminationHeuristic {
                 continue;
             }
             // depth == 0: no rollout, just use base cost function (equivalent to base heuristic)
-            double s = (depth == 0)
+            double s = (effectiveDepth == 0)
                     ? costFunction.cost(adj, active, idx, cardinalities)
-                    : rolloutScore(adj, active, eligible, idx, depth, cardinalities);
+                    : rolloutScore(adj, active, eligible, idx, effectiveDepth, cardinalities);
             if (s < bestScore
                     || (s == bestScore && NAME_ORDER.compare(
                     candidate.getName(), best == null ? null : best.getName()) < 0)) {
