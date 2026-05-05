@@ -1,7 +1,5 @@
 package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
-import java.text.DecimalFormat;
-
 import org.openmarkov.core.model.decisiontree.DecisionTreeBranch;
 import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
 import org.openmarkov.core.model.network.CEP;
@@ -45,56 +43,5 @@ public class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
     public void setOnlyValueForUtility(Potential tablePotential) {
         setUtility(DANOperations.getOnlyValuePotentialCEP((GTablePotential) tablePotential));
     }
-    
-    /**
-     * Returns a string with the cost and effectiveness of the CEP intervals.
-     * For a single interval, shows "Cost=X / Effectiveness=Y".
-     * For multiple intervals, shows each interval with its threshold range.
-     *
-     * @param df                            DecimalFormat to format the cost and effectiveness values.
-     * @param addSlashPrefixIfItAddsContent If true, a slash is added at
-     *                                      the beginning of the string.
-     */
-    @Override
-    public String formatUtility(DecimalFormat df, boolean addSlashPrefixIfItAddsContent) {
-        CEP cep = getUtility();
-        if (!cep.hasStrategyTrees()) {
-            return " ";
-        }
-        String out = "";
-        if (addSlashPrefixIfItAddsContent) {
-            out += " /";
-        }
-        int numIntervals = cep.getNumIntervals();
-        if (numIntervals == 1) {
-            out += " Cost=" + df.format(cep.getCost(0)) + " / Effectiveness=" + df.format(cep.getEffectiveness(0));
-        } else {
-            double[] thresholds = cep.getThresholds();
-            for (int i = 0; i < numIntervals; i++) {
-                if (i > 0) {
-                    out += " |";
-                }
-                out += " λ∈[";
-                if (i == 0) {
-                    out += df.format(cep.getMinThreshold());
-                } else {
-                    out += df.format(thresholds[i - 1]);
-                }
-                out += ",";
-                if (i == numIntervals - 1) {
-                    if (cep.getMaxThreshold() == Double.POSITIVE_INFINITY) {
-                        out += "∞";
-                    } else {
-                        out += df.format(cep.getMaxThreshold());
-                    }
-                } else {
-                    out += df.format(thresholds[i]);
-                }
-                out += "): C=" + df.format(cep.getCost(i))
-                        + "/E=" + df.format(cep.getEffectiveness(i));
-            }
-        }
-        return out.toString();
-    }
-    
+
 }

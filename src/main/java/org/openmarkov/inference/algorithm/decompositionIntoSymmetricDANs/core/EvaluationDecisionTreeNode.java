@@ -1,7 +1,5 @@
 package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
-import java.text.DecimalFormat;
-
 import org.openmarkov.core.model.decisiontree.DecisionTreeBranch;
 import org.openmarkov.core.model.decisiontree.DecisionTreeElement;
 import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
@@ -47,20 +45,6 @@ public class EvaluationDecisionTreeNode extends DecisionTreeNode<Double> {
 	@Override
 	public void setOnlyValueForUtility(Potential tablePotential) {
 		this.setUtility(DANOperations.getOnlyValuePotential((TablePotential) tablePotential));
-	}
-
-	@Override
-	public String formatUtility(DecimalFormat df, boolean addSlashPrefixIfItAddsContent) {
-		double utility = getUtility();
-		if (Double.isNaN(utility)) {
-			utility = 0.0;
-		}
-		String auxStr = "";
-		if (addSlashPrefixIfItAddsContent) {
-			auxStr += " / ";
-		}
-		auxStr += " U=" + df.format(utility);
-		return auxStr;
 	}
 
 }
