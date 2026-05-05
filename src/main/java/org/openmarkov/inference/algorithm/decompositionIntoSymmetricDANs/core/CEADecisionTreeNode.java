@@ -35,7 +35,7 @@ public class CEADecisionTreeNode extends DecisionTreeNode<CEP> {
     }
     
     @Override
-    public boolean isBestDecision(DecisionTreeBranch treeBranch) {
+    public boolean isBestDecision(DecisionTreeBranch<CEP> treeBranch) {
         // In cost-effectiveness analysis there is no single "best" decision:
         // the optimal choice depends on the willingness-to-pay threshold.
         return false;

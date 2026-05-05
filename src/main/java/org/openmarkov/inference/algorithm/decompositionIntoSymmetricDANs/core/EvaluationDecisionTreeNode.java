@@ -30,13 +30,15 @@ public class EvaluationDecisionTreeNode extends DecisionTreeNode<Double> {
 	}
 
 	@Override
-	public boolean isBestDecision(DecisionTreeBranch branch) {
+	public boolean isBestDecision(DecisionTreeBranch<Double> branch) {
 		boolean isBestDecision = false;
 		if (nodeType == NodeType.DECISION) {
 			isBestDecision = true;
-			double thisUtility = (double) branch.getUtility();
+			double thisUtility = branch.getUtility();
 			for (DecisionTreeElement otherBranch : children) {
-				isBestDecision &= thisUtility >= (double) ((DecisionTreeBranch) otherBranch).getUtility();
+				@SuppressWarnings("unchecked")
+				DecisionTreeBranch<Double> typedBranch = (DecisionTreeBranch<Double>) otherBranch;
+				isBestDecision &= thisUtility >= typedBranch.getUtility();
 			}
 		}
 		return isBestDecision;
