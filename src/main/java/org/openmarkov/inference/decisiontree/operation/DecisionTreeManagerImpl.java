@@ -58,7 +58,6 @@ public class DecisionTreeManagerImpl implements DecisionTreeManager {
         NetworkType networkType = probNet.getNetworkType();
         if (networkType instanceof InfluenceDiagramType || networkType instanceof DecisionAnalysisNetworkType) {
             root = new DecisionTreeBranch(probNet);
-            root = new DecisionTreeBranch(probNet);
             GenerateDecisionTree genDT = taskFactory.createTask(probNet, depth);
             genDT.setPreResolutionEvidence(branchEvidence);
             root.setChild(genDT.getDecisionTree());
