@@ -90,7 +90,8 @@ public class VariableEliminationCore {
         initialize(markovDecisionNetwork, heuristic, isUnicriterion);
         try {
             performVariableElimination();
-        } catch (DoEditException e) {
+        } catch (DoEditException | IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther |
+                 NonProjectablePotentialException e) {
             throw new UnreachableException(e);
         }
     }
@@ -113,7 +114,8 @@ public class VariableEliminationCore {
         initialize(markovDecisionNetwork, heuristic, isUnicriterion);
         try {
             performVariableElimination();
-        } catch (DoEditException e) {
+        } catch (DoEditException | IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther |
+                 NonProjectablePotentialException e) {
             throw new UnreachableException(e);
         }
     }
@@ -124,7 +126,7 @@ public class VariableEliminationCore {
      * Executes the variable elimination loop, repeatedly asking the heuristic for
      * the next variable to eliminate until none remain.
      */
-    private void performVariableElimination() throws DoEditException {
+    private void performVariableElimination() throws DoEditException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         while (true) {
             Variable variableToDelete = heuristic.getVariableToDelete();
             if (variableToDelete == null) break;
@@ -137,10 +139,11 @@ public class VariableEliminationCore {
      * performs marginalization (sum out); for decision variables, performs maximization.
      *
      * @param variableToDelete the variable to eliminate
+     *
      * @throws DoEditException if the node removal edit fails
      */
     @SuppressWarnings("rawtypes") private void eliminateVariable(Variable variableToDelete)
-            throws DoEditException {
+            throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, DoEditException {
         NodeType nodeType = markovDecisionNetwork.getNode(variableToDelete).getNodeType();
         
         if (!isUnicriterion && nodeType == NodeType.DECISION && !thereIsCEPPotential) {
@@ -167,17 +170,12 @@ public class VariableEliminationCore {
             for (Potential potential : elimination.getUtilityPotentials()) {
                 markovDecisionNetwork.addPotential(potential);
             }
-
+            
         } else {
-            try {
-                DecisionVariableElimination elimination = new DecisionVariableElimination(variableToDelete, probPotentials, utilityPotentials);
-                markovDecisionNetwork.addPotential(elimination.getProjectedProbability());
-                markovDecisionNetwork.addPotential(elimination.getUtility());
-                optimalPolicies.put(variableToDelete, elimination.getOptimalPolicy());
-            } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther |
-                     NonProjectablePotentialException e) {
-                throw new DoEditException.CannotDoEditException(e);
-            }
+            DecisionVariableElimination elimination = new DecisionVariableElimination(variableToDelete, probPotentials, utilityPotentials);
+            markovDecisionNetwork.addPotential(elimination.getProjectedProbability());
+            markovDecisionNetwork.addPotential(elimination.getUtility());
+            optimalPolicies.put(variableToDelete, elimination.getOptimalPolicy());
         }
     }
     
@@ -237,6 +235,7 @@ public class VariableEliminationCore {
      * Returns the optimal policy for a specific decision variable.
      *
      * @param decisionVariable the decision variable whose policy is requested
+     *
      * @return the optimal policy potential, or {@code null} if not computed
      */
     public Potential getOptimalPolicy(Variable decisionVariable) {
@@ -255,6 +254,7 @@ public class VariableEliminationCore {
      * {@link TablePotential} (unicriterion) or a {@link GTablePotential} (bicriteria).</p>
      *
      * @param <P> inferred potential type — bound to {@link Potential} and {@link CEUtilityPotential}
+     *
      * @return the global utility potential
      */
     @SuppressWarnings("unchecked")
@@ -288,11 +288,12 @@ public class VariableEliminationCore {
      * Legacy version of {@link #getUtility()}. Retained for backward compatibility.
      *
      * @return the global utility potential
+     *
      * @deprecated use {@link #getUtility()} instead
      */
     public Potential getUtilityOld() {
         List<Potential> utilityPotentials = markovDecisionNetwork.getAdditivePotentials();
-
+        
         Potential utility;
         if (utilityPotentials.isEmpty()) {
             utility = isUnicriterion ? new TablePotential(null, PotentialRole.UNSPECIFIED) : createCEPPotential();
